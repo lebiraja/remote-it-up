@@ -1,0 +1,12 @@
+[Unit]
+Description=Ring the phone when it comes back after a walk-away lock
+
+[Socket]
+ListenStream=/run/phonesudo-return.sock
+# Anyone may knock. phonesudo checks who it was, and can only ring, never unlock without a signature.
+SocketMode=0666
+Accept=yes
+MaxConnections=2
+
+[Install]
+WantedBy=sockets.target

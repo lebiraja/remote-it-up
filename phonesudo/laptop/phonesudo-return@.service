@@ -1,0 +1,13 @@
+[Unit]
+Description=Ask the returned phone for a fingerprint
+
+[Service]
+ExecStart=-/usr/local/bin/phonesudo returned
+StandardInput=socket
+StandardOutput=null
+RuntimeMaxSec=180
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=-/etc/phonesudo

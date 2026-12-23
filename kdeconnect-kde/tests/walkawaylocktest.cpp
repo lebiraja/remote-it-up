@@ -103,6 +103,39 @@ private Q_SLOTS:
         QCOMPARE(m_session.lockCalls, 0);
     }
 
+    void returningAsksOnce()
+    {
+        const QBluetoothAddress phone(QStringLiteral("00:11:22:33:44:55"));
+        WalkAwayLock lock(GRACE_MS);
+        QSignalSpy returned(&lock, &WalkAwayLock::phoneReturned);
+        lock.phoneConnected(phone);
+        lock.phoneConnected(QBluetoothAddress(QStringLiteral("66:77:88:99:AA:BB")));
+        QVERIFY(!lock.isExpectingPhone());
+        leave(QStringLiteral("dev_00_11_22_33_44_55"), QStringLiteral("Timeout"));
+        QTRY_COMPARE(m_session.lockCalls, 1);
+        QVERIFY(lock.isExpectingPhone());
+        lock.phoneConnected(QBluetoothAddress(QStringLiteral("66:77:88:99:AA:BB")));
+        QCOMPARE(returned.count(), 0); // someone else's phone
+        lock.phoneConnected(phone);
+        QCOMPARE(returned.count(), 1);
+        QVERIFY(!lock.isExpectingPhone());
+        lock.phoneConnected(phone);
+        QCOMPARE(returned.count(), 1);
+    }
+
+    void noQuestionWithoutAWalkAwayLock()
+    {
+        const QBluetoothAddress phone(QStringLiteral("00:11:22:33:44:55"));
+        WalkAwayLock lock(GRACE_MS);
+        QSignalSpy returned(&lock, &WalkAwayLock::phoneReturned);
+        lock.phoneConnected(phone);
+        m_session.locked = true; // locked by hand before leaving
+        leave(QStringLiteral("dev_00_11_22_33_44_55"), QStringLiteral("Timeout"));
+        QTest::qWait(GRACE_MS * 2);
+        lock.phoneConnected(phone);
+        QCOMPARE(returned.count(), 0);
+    }
+
     void cleanupTestCase()
     {
         m_bus.kill();

@@ -22,6 +22,10 @@ package() {
   install -Dm755 "$_top/phonesudo/laptop/target/release/phonesudo" "$pkgdir/usr/local/bin/phonesudo"
   install -Dm755 "$_top/phonesudo/laptop/target/pam_phonesudo.so" "$pkgdir/usr/lib/security/pam_phonesudo.so"
   install -Dm644 "$startdir/50-remote-it-up.conf" "$pkgdir/usr/share/wireplumber/wireplumber.conf.d/50-remote-it-up.conf"
+  # Walk-back unlock: a socket that rings the phone, see phonesudo/README.md
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$_top/phonesudo/laptop/phonesudo-return.socket" "$_top/phonesudo/laptop/phonesudo-return@.service"
+  install -d "$pkgdir/usr/lib/systemd/system/sockets.target.wants"
+  ln -s ../phonesudo-return.socket "$pkgdir/usr/lib/systemd/system/sockets.target.wants/phonesudo-return.socket"
   install -Dm755 "$_top/mirror/mirrored" "$pkgdir/usr/bin/mirrored"
   install -Dm644 "$startdir/remote-it-up-modprobe.conf" "$pkgdir/usr/lib/modprobe.d/remote-it-up.conf"
   install -Dm644 "$startdir/remote-it-up-modules.conf" "$pkgdir/usr/lib/modules-load.d/remote-it-up.conf"

@@ -26,6 +26,9 @@ Typing the password takes the popup off the phone. Ctrl-C cancels.
 
 The phone app waits in a blocked `accept()`: no polling, keepalives or held locks.
 
+After a walk-away lock, the desktop service reports the returning phone on `/run/phonesudo-return.sock`.
+systemd then starts `phonesudo returned`, which rings the phone in the same way. `disable` turns this off too.
+
 ## When something goes wrong
 The password works from the first moment in every case below.
 

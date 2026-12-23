@@ -4,6 +4,7 @@ Nothing blocks work right now.
 
 ## Needs Lebi
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
+- Approve the walk-back ring before it is merged (issue 3, since 2026-12-24).
 - Walk away with the phone once and come back, to confirm the lock and the ring.
 - Use the phone as a webcam in a real call.
 - Use it for a day and compare battery.

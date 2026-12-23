@@ -57,6 +57,7 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 - Bluetooth stays connected beside Wi-Fi. Approval packets go over every link, numbered so copies are ignored.
 - When a trusted phone's Bluetooth link times out, a notice appears and the session locks 8 s later unless the phone returns. Turning Bluetooth off, a phone restart or laptop sleep does not count.
 
+- If the phone comes back after such a lock, the service knocks on root's return socket and the phone asks for a finger. The laptop calls it at least every 45 s for the first 30 minutes after the lock, then every 5 minutes as before. Being near never unlocks.
 
 ### Mirroring and webcam
 `plugins/mirror` starts `mirrored`, which finds the phone over adb and runs scrcpy. The service passes the address the phone is linked on. The webcam goes to a `v4l2loopback` device that the package loads at boot; apps see it only while the camera is on. The webcam has no sound. It needs USB or wireless debugging on the phone.
