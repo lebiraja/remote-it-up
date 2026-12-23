@@ -34,3 +34,6 @@ Chosen over submodules, which would need two more private repos. Pristine upstre
 
 ## 2026-12-24 A webcam through scrcpy, not our own camera code
 scrcpy already streams the camera over adb. The driver loads at boot, because asking for a password each time is worse than an idle module.
+
+## 2026-12-24 Coming back rings the phone, it never unlocks
+Bluetooth nearness can be relayed. Only a signed fingerprint approval unlocks, as before.

@@ -40,6 +40,9 @@ Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo
 ## Local socket
 `$XDG_RUNTIME_DIR/remote-it-up/<device id>`. Exists while the phone is connected. Accepts root only.
 
+## Return socket
+`/run/phonesudo-return.sock`, held by systemd. A connection from the paired user starts `phonesudo returned`, which rings the phone if the desktop is locked and fingerprint unlock is on. No data is read from it. Connecting proves nothing and cannot unlock.
+
 ## Pairing link
 `phonesudo://pair?k=<32 byte key, base64url>&h=<laptop name>` opened over adb by `sudo phonesudo pair`. Nothing changes until Pair is tapped on the phone.
 
@@ -52,5 +55,6 @@ Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo
 | `sudo phonesudo enable` / `disable` | Add or remove the PAM lines |
 | `sudo phonesudo unpair` | Disable and forget the phone |
 | `phonesudo auth`, `phonesudo unlock` | Called by PAM, not by people |
+| `phonesudo returned` | Called by systemd, not by people |
 
 Log: `journalctl -t phonesudo`

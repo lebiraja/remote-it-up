@@ -5,6 +5,7 @@ SemVer for the laptop package. The phone app still reports upstream's version, 1
 ## 0.2.0 (2026-12-24)
 - Lock, sleep, restart and shut down the laptop from the phone
 - See the phone's screen, or use its camera as a webcam, from the laptop app
+- The phone asks for a finger when it returns after a walk-away lock
 
 ## 0.1.0 (2026-12-24)
 Package release 6. First version with everything in one place.

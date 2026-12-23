@@ -6,6 +6,9 @@
 
 #include "bluetoothlinkprovider.h"
 
+#include <QCoreApplication>
+#include <QLocalSocket>
+
 #ifdef Q_OS_LINUX
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -139,6 +142,7 @@ void BluetoothLinkProvider::startBluezAsync()
 
 static const int FIRST_CALL_MS = 3000; // Wi-Fi gets a head start
 static const int SLOWEST_CALL_MS = 5 * 60 * 1000;
+static const int SLOWEST_CALL_AFTER_LOCK_MS = 45 * 1000; // someone is likely to walk back in
 static const int LOCK_GRACE_MS = 8000; // enough to connect again after a glitch
 
 void BluetoothLinkProvider::callPhonesSoon()
@@ -157,7 +161,22 @@ void BluetoothLinkProvider::callPhones()
         return;
     }
     wrappedInstance->dialPairedPhones();
-    connectTimer->start(qBound(FIRST_CALL_MS, connectTimer->interval() * 2, SLOWEST_CALL_MS));
+    const int slowest = walkAwayLock && walkAwayLock->isExpectingPhone() ? SLOWEST_CALL_AFTER_LOCK_MS : SLOWEST_CALL_MS;
+    connectTimer->start(qBound(FIRST_CALL_MS, connectTimer->interval() * 2, slowest));
+}
+
+/** Root's helper listens here. It rings the phone, and unlocks only for a signed fingerprint approval. */
+static void askForFinger()
+{
+    auto socket = new QLocalSocket(qApp);
+    QObject::connect(socket, &QLocalSocket::disconnected, socket, &QObject::deleteLater);
+    QObject::connect(socket, &QLocalSocket::errorOccurred, socket, [socket](QLocalSocket::LocalSocketError error) {
+        if (error != QLocalSocket::PeerClosedError) {
+            qCInfo(KDECONNECT_CORE) << "Not asking for a fingerprint:" << socket->errorString();
+            socket->deleteLater();
+        }
+    });
+    socket->connectToServer(QStringLiteral("/run/phonesudo-return.sock"));
 }
 
 void BluetoothLinkProvider::updateImpl()
@@ -183,6 +202,7 @@ void BluetoothLinkProvider::updateImpl()
                                                            QStringLiteral("system-lock-screen"));
                 connectTimer->start(0); // in case it was only a glitch
             });
+            connect(walkAwayLock, &WalkAwayLock::phoneReturned, this, &askForFinger);
         }
         if (walkAwayLock) {
             connect(wrappedInstance, &BluetoothLinkProviderImpl::trustedPhoneConnected, walkAwayLock, &WalkAwayLock::phoneConnected);

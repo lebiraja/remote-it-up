@@ -5,7 +5,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 ![Laptop page on the phone](design/phone-dark.png) ![Media page](design/media-dark.png)
 
 - Approve `sudo` and unlock the laptop with the phone's fingerprint reader. The password always works too.
-- The screen locks when the phone leaves Bluetooth range.
+- The screen locks when the phone leaves Bluetooth range, and the phone asks for your finger when it returns.
 - Lock, sleep, restart or shut down the laptop from the phone.
 - See and control the phone's screen, or use its camera as a webcam.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.

@@ -8,6 +8,7 @@
 
 #include <QBluetoothAddress>
 #include <QDBusMessage>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QSet>
 #include <QTimer>
@@ -30,9 +31,15 @@ public:
     /** A trusted phone is connected. Also calls off a lock that is about to happen. */
     void phoneConnected(const QBluetoothAddress &address);
 
+    /** The phone's absence locked the screen a short while ago, so it may well be on its way back. */
+    bool isExpectingPhone() const;
+
 Q_SIGNALS:
     /** The screen locks after the grace period, unless the phone connects again. */
     void aboutToLock();
+
+    /** The phone whose absence locked the screen is here again. This unlocks nothing by itself. */
+    void phoneReturned();
 
 private Q_SLOTS:
     void deviceDisconnected(const QDBusMessage &signal);
@@ -42,4 +49,7 @@ private:
 
     QSet<QBluetoothAddress> m_phones;
     QTimer m_grace;
+    QBluetoothAddress m_leaving;
+    QBluetoothAddress m_lockedBy; // null unless this class locked the screen
+    QElapsedTimer m_sinceLock;
 };

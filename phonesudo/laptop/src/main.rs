@@ -119,14 +119,16 @@ impl std::fmt::Display for Route {
     }
 }
 
+fn uid_of(user: &str) -> Option<u32> {
+    let name = std::ffi::CString::new(user).ok()?;
+    let pw = unsafe { libc::getpwnam(name.as_ptr()) };
+    (!pw.is_null()).then(|| unsafe { (*pw).pw_uid })
+}
+
 /// kdeconnectd keeps one socket here for each phone it is connected to right now.
 fn daemon_sockets(user: &str) -> Vec<PathBuf> {
-    let Ok(name) = std::ffi::CString::new(user) else { return vec![] };
-    let pw = unsafe { libc::getpwnam(name.as_ptr()) };
-    if pw.is_null() {
-        return vec![];
-    }
-    let dir = format!("/run/user/{}/remote-it-up", unsafe { (*pw).pw_uid });
+    let Some(uid) = uid_of(user) else { return vec![] };
+    let dir = format!("/run/user/{uid}/remote-it-up");
     std::fs::read_dir(dir).map(|d| d.flatten().map(|e| e.path()).take(8).collect()).unwrap_or_default()
 }
 
@@ -413,6 +415,33 @@ fn unlock() -> Res<()> {
         0 => unsafe { libc::setsid() },
         _ => return Ok(()),
     };
+    ring_to_unlock(&mut cfg)
+}
+
+/// Started by systemd when the desktop service reports that the phone is back after a
+/// walk-away lock. That report proves nothing: it only makes the phone ring, as opening
+/// the password prompt does. stdin is the socket it came in on.
+fn returned() -> Res<()> {
+    let mut cfg = Config::load()?;
+    if !gdm_is_ours()? {
+        return Err("fingerprint unlock is turned off".into());
+    }
+    if !uid_of(&cfg.user).is_some_and(|uid| peer_uid(0) == Some(uid)) {
+        return Err("not asked by the paired user".into());
+    }
+    ring_to_unlock(&mut cfg)
+}
+
+/// Who is at the other end of a local socket.
+fn peer_uid(fd: i32) -> Option<u32> {
+    let mut who = libc::ucred { pid: 0, uid: 0, gid: 0 };
+    let mut len = size_of::<libc::ucred>() as libc::socklen_t;
+    let ok = unsafe { libc::getsockopt(fd, libc::SOL_SOCKET, libc::SO_PEERCRED, (&raw mut who).cast(), &mut len) };
+    (ok == 0).then_some(who.uid)
+}
+
+/// Rings the phone if the user's desktop is locked, and unlocks it for a verified approval.
+fn ring_to_unlock(cfg: &mut Config) -> Res<()> {
     let session = loginctl(&["show-user", &cfg.user, "-p", "Display", "--value"]);
     let locked = || loginctl(&["show-session", &session, "-p", "LockedHint", "--value"]) == "yes";
     if session.is_empty() || !locked() {
@@ -433,7 +462,7 @@ fn unlock() -> Res<()> {
     };
     // Long enough for Wi-Fi to come back after the lid is opened.
     let window = Duration::from_secs(40);
-    if approve(&mut cfg, json!({"service": "unlock", "tty": "", "cmd": "Unlock the screen"}), window, &mut stop) && locked() {
+    if approve(cfg, json!({"service": "unlock", "tty": "", "cmd": "Unlock the screen"}), window, &mut stop) && locked() {
         // The password may have been asked on GDM's login screen, which is on another
         // virtual terminal. Bring the desktop to the front first, as GDM does.
         loginctl(&["activate", &session]);
@@ -621,6 +650,12 @@ fn main() -> ExitCode {
         let _ = unlock();
         return ExitCode::SUCCESS;
     }
+    if cmd == "returned" {
+        return match returned() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => { log(&format!("not ringing for the returned phone: {e}")); ExitCode::FAILURE }
+        };
+    }
     if !matches!(cmd, "pair" | "status" | "test" | "enable" | "disable" | "unpair") {
         eprintln!("phonesudo: approve sudo with your phone's fingerprint reader\n\n  \
             sudo phonesudo pair      pair a phone over adb (cable or mirrored)\n  \
@@ -655,6 +690,17 @@ mod tests {
     use super::*;
     use p256::ecdsa::{signature::Signer, Signature, SigningKey};
     use std::net::TcpListener;
+    use std::os::fd::AsRawFd;
+
+    #[test]
+    fn knows_who_is_asking() {
+        let (a, _b) = std::os::unix::net::UnixStream::pair().unwrap();
+        assert_eq!(peer_uid(a.as_raw_fd()), Some(unsafe { libc::geteuid() }));
+        let file = std::fs::File::open("/dev/null").unwrap();
+        assert_eq!(peer_uid(file.as_raw_fd()), None);
+        assert_eq!(uid_of("root"), Some(0));
+        assert_eq!(uid_of("no such user"), None);
+    }
 
     /// A pretend phone. `reply` gets the exact request bytes and builds the answer.
     fn run(reply: impl FnOnce(&SigningKey, &[u8]) -> Value + Send + 'static, phone_channel_key: [u8; 32]) -> Option<Outcome> {
