@@ -1,14 +1,16 @@
 # One package for the whole laptop side: the KDE Connect fork and the fingerprint helper.
 # Packages what is already built, see README.md.
 pkgname=remote-it-up
-pkgver=0.1.0
-pkgrel=6
+pkgver=0.2.0
+pkgrel=1
 pkgdesc="Phone and laptop link: KDE Connect fork with fingerprint sudo and unlock"
 arch=(x86_64)
 license=(GPL-2.0-only GPL-3.0-only)
 depends=(breeze breeze-icons kcolorscheme kcrash kdeclarative kguiaddons kio kirigami kirigami-addons kitemmodels knotifications kpeople
          kstatusnotifieritem kwindowsystem libei libevdev libfakekey modemmanager-qt pam pulseaudio-qt
          qqc2-desktop-style qt6-connectivity qt6-multimedia solid sshfs)
+optdepends=('scrcpy: mirroring and webcam' 'android-tools: mirroring and webcam' 'v4l2loopback-dkms: phone as webcam'
+            'v4l-utils: phone as webcam' 'nmap: finding the phone for mirroring' 'avahi: finding the phone on another address')
 provides=(kdeconnect)
 conflicts=(kdeconnect)
 options=(!debug)
@@ -20,4 +22,7 @@ package() {
   install -Dm755 "$_top/phonesudo/laptop/target/release/phonesudo" "$pkgdir/usr/local/bin/phonesudo"
   install -Dm755 "$_top/phonesudo/laptop/target/pam_phonesudo.so" "$pkgdir/usr/lib/security/pam_phonesudo.so"
   install -Dm644 "$startdir/50-remote-it-up.conf" "$pkgdir/usr/share/wireplumber/wireplumber.conf.d/50-remote-it-up.conf"
+  install -Dm755 "$_top/mirror/mirrored" "$pkgdir/usr/bin/mirrored"
+  install -Dm644 "$startdir/remote-it-up-modprobe.conf" "$pkgdir/usr/lib/modprobe.d/remote-it-up.conf"
+  install -Dm644 "$startdir/remote-it-up-modules.conf" "$pkgdir/usr/lib/modules-load.d/remote-it-up.conf"
 }

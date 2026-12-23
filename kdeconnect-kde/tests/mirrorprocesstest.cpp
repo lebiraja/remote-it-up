@@ -87,6 +87,20 @@ private Q_SLOTS:
         QVERIFY(run(QStringLiteral("screen")).startsWith(QLatin1String("No default gateway")));
     }
 
+    void onlyTriesTheKnownAddress()
+    {
+        write("adb", "echo \"$@\" >> " + at("calls").toUtf8());
+        write("ip", "echo default via 192.0.2.1 dev x");
+        write("nmap", "echo \"$@\" >> " + at("calls").toUtf8());
+        MirrorProcess process(QStringLiteral(MIRRORED), QStringLiteral("screen"), QStringLiteral("127.0.0.9"));
+        QSignalSpy ended(&process, &MirrorProcess::ended);
+        process.start();
+        QVERIFY(ended.wait(15000));
+        QVERIFY(read("calls").contains(QLatin1String("127.0.0.9")));
+        QVERIFY2(!read("calls").contains(QLatin1String("192.0.2.1")), qPrintable(read("calls")));
+        QVERIFY(ended[0][0].toString().startsWith(QLatin1String("Cannot find the phone")));
+    }
+
     void neverAsksForAPassword()
     {
         write("grep", "exit 1"); // the driver is not loaded

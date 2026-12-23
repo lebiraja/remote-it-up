@@ -57,6 +57,10 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 - Bluetooth stays connected beside Wi-Fi. Approval packets go over every link, numbered so copies are ignored.
 - When a trusted phone's Bluetooth link times out, a notice appears and the session locks 8 s later unless the phone returns. Turning Bluetooth off, a phone restart or laptop sleep does not count.
 
+
+### Mirroring and webcam
+`plugins/mirror` starts `mirrored`, which finds the phone over adb and runs scrcpy. The service passes the address the phone is linked on. The webcam goes to a `v4l2loopback` device that the package loads at boot; apps see it only while the camera is on. The webcam has no sound. It needs USB or wireless debugging on the phone.
+
 ## Code layering
 ```text
  Laptop                               Phone
@@ -90,7 +94,7 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 | Lock plugin | Remote lock allowed, remote unlock removed |
 | LAN | A dead connection is dropped after 10 s, not 60 s |
 | GNOME | Service runs on Xwayland so clipboard sync works; touchpad still uses the Wayland portal |
-| Approve plugin, walk-away lock | New |
+| Approve, power and mirror plugins, walk-away lock | New |
 | Design | New palette, type, icons and layouts |
 | Phone app | Own id `dev.remoteitup`, signed with this machine's key |
 
@@ -105,6 +109,7 @@ No environment variables are required at run time.
 | `lock_when_phone_leaves=false` turns off the walk-away lock | `~/.config/kdeconnect/config` |
 | Approval pairing | `/etc/phonesudo/` |
 | PAM lines | `/etc/pam.d/sudo`, `/etc/pam.d/gdm-password` |
+| Webcam driver | `/usr/lib/modprobe.d/remote-it-up.conf`, `/usr/lib/modules-load.d/remote-it-up.conf` |
 | Phone audio stays on the phone | `/usr/share/wireplumber/wireplumber.conf.d/50-remote-it-up.conf` |
 | Build only: `JAVA_HOME` (JDK 17), `ANDROID_HOME` | shell |
 

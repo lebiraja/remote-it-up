@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 01:50] — Lock and power, mirroring and webcam, walk-back ring
+**What:** Phone: "Lock laptop" and "Sleep or shut down" (`plugins/power`). Laptop app: "See its screen" and webcam from the back or front camera (`plugins/mirror`, script now in `mirror/mirrored`). Package 0.2.0-1.
+**Why:** Asked for by Lebi. Issues 1, 2 and 3.
+**State:** Built. Tested on an emulator and with stand-ins only: logind, the webcam driver, the lock state and Bluetooth were not the real ones.
+**Next:** installs, then tries each on the real devices.
+
 ## [2026-12-24 01:15] — Project moved into one private repo, with docs
 **What:** Both forks, the approval helper, the package and the design now live in one repo. Upstream was committed untouched first, our changes after it. Added README, CLAUDE, HANDOVER, DECISIONS, VERSIONS, BLOCKERS and `docs/`. The phone build with the new touchpad and media pages was installed on the phone and reconnected.
 **Why:** Nothing was committed or backed up before.

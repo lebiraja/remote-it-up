@@ -128,8 +128,9 @@ try_connect() { # ip:port — sets $target if the phone answers there
 # Wireless debugging uses a random high port. Find it by scanning.
 discover_port() { # host -> prints port, or nothing
     command -v nmap >/dev/null || return 1
+    [ -z "$(usb_device)" ] || return 1   # the cable is quicker than a long scan
     local candidate out
-    for candidate in $(nmap -Pn -T4 --open -p 30000-49999 "$1" 2>/dev/null \
+    for candidate in $(nmap -Pn -T4 --max-retries 1 --host-timeout 25s --open -p 30000-49999 "$1" 2>/dev/null \
                            | awk -F/ '/^[0-9]+\/tcp/ {print $1}'); do
         out=$(adb connect "$1:$candidate" 2>&1)
         if [[ $out == connected* ]]; then printf '%s' "$candidate"; return 0; fi
@@ -210,6 +211,16 @@ find_wireless() { # sets $target when the phone answers on this network
     say "looking for Wireless Debugging on this network..."
     if find_via_mdns; then
         ok "connected to $target (Wireless Debugging)"; return 0
+    fi
+
+    # Known to be at $hint, so no other device needs to be tried.
+    if [ -n "$hint" ]; then
+        say "looking for a wireless-debugging port on $hint..."
+        if port=$(discover_port "$hint") && [ -n "$port" ]; then
+            target="$hint:$port"
+            ok "connected to $target (Wireless Debugging)"; return 0
+        fi
+        return 1
     fi
 
     say "trying the gateway $gw (the phone, if this is its hotspot)"
