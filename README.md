@@ -1,0 +1,26 @@
+# Remote It Up
+
+Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetooth or USB. No server, no account.
+
+![Laptop page on the phone](design/phone-dark.png) ![Media page](design/media-dark.png)
+
+- Approve `sudo` and unlock the laptop with the phone's fingerprint reader. The password always works too.
+- The screen locks when the phone leaves Bluetooth range.
+- Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
+- Bluetooth takes over when Wi-Fi drops.
+
+Built for one setup: Arch Linux (CachyOS) with GNOME on Wayland, and an Android 12+ phone.
+
+| Folder | What it is |
+|---|---|
+| `kdeconnect-android/` | Phone app, a fork of KDE Connect Android. Installs as `dev.remoteitup` |
+| `kdeconnect-kde/` | Laptop service and app, a fork of KDE Connect |
+| `phonesudo/laptop/` | Root helper and PAM module for fingerprint approval |
+| `phonesudo/android/` | The first, separate phone app. Replaced by `plugins/approve`, kept for reference |
+| `package/` | One Arch package for the whole laptop side |
+| `design/` | Screenshots |
+
+Start with [docs/build.md](docs/build.md) to build and install, [docs/architecture.md](docs/architecture.md) for how it fits together, and [HANDOVER.md](HANDOVER.md) for where the work stands.
+
+## Licence
+The forks keep KDE Connect's licences (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL), and so do the files added to them. IBM Plex is under the SIL Open Font License, Lucide icons under ISC. This project is not affiliated with KDE.

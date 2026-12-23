@@ -1,0 +1,33 @@
+# Decisions
+
+Append-only. Newest at the bottom.
+
+## 2026-12-03 Short range only, no server
+Same Wi-Fi, hotspot, Wi-Fi Direct, Bluetooth or USB. Losing the link when out of range is accepted.
+
+## 2026-12-23 Build on KDE Connect instead of rebuilding
+Replaces "rebuild, not wrap" in `IDEA.md`. Upstream already has the plugins; reliability, battery and design are what needed work.
+
+## 2026-12-23 Own fingerprint approval, not an existing project
+The existing projects were weeks to months old with almost no users. A small helper with a signed challenge was easier to trust with PAM.
+
+## 2026-12-23 The password always works beside the fingerprint
+Every failure ends at the plain password prompt. Boot login stays on password, because the GNOME keyring needs it.
+
+## 2026-12-24 One phone app and one laptop package
+Fingerprint approval became a KDE Connect plugin. The separate Phone Sudo app was retired.
+
+## 2026-12-24 The service relays approvals but cannot make them
+Keys stay with the root helper and the phone's Keystore. Remote unlock through the lock plugin was removed.
+
+## 2026-12-24 Bluetooth on by default, without scanning
+Scanning is why upstream turns it off. Calling known phones avoids that and gives a backup link and the walk-away lock.
+
+## 2026-12-24 Phone audio stays on the phone
+The laptop no longer offers itself as a Bluetooth speaker. Phone sound is only heard on the laptop in `mirrored`.
+
+## 2026-12-24 Own design, not Material You colours
+Two devices on one desk, graphite with one lime accent, IBM Plex. Wallpaper colours are not used.
+
+## 2026-12-24 One private repo with both forks as plain folders
+Chosen over submodules, which would need two more private repos. Pristine upstream is committed first, so our changes stay visible as a diff.

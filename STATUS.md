@@ -1,0 +1,40 @@
+# Status
+
+## [2026-12-24 01:15] — Project moved into one private repo, with docs
+**What:** Both forks, the approval helper, the package and the design now live in one repo. Upstream was committed untouched first, our changes after it. Added README, CLAUDE, HANDOVER, DECISIONS, VERSIONS, BLOCKERS and `docs/`. The phone build with the new touchpad and media pages was installed on the phone and reconnected.
+**Why:** Nothing was committed or backed up before.
+**State:** DONE
+**Next:** Test the touchpad and speakers page on the real phone, then redo the commands and settings pages.
+
+## 2026-12-24: touchpad and media pages redesigned (phone)
+
+- Touchpad: `TouchpadView.kt` draws the pad, a line that follows each finger, and a lit edge while a drag is held. Hints come from the user's own tap settings (`gestureHints`). Left, Middle and Right are joined to the pad and stay above the keyboard.
+- Media: `LaptopScreenView.kt` shows the cover on the laptop's screen. One row of controls, player name beside shuffle, stop and repeat, a page for "nothing is playing", and scrolling when the screen is short. "Devices" tab is now "Speakers".
+- Tests: Android 150/150 (new `GestureHintsTest`). On an emulator, by eye and against the laptop service: next, previous, pause, stop, mute, speaker volume, choosing a player, hold and let go, landscape. Screenshots in `design/`.
+- Not checked: real phone, real mouse movement on GNOME, two-finger gestures, switching the default speaker. Commands and settings pages still have the old layout.
+
+## 2026-12-24: new design, phone and laptop
+
+- Direction: two devices on one desk, graphite with one lime accent, IBM Plex Sans/Mono. The link line shows the real route: solid Wi-Fi, dotted Bluetooth, broken out of reach.
+- Phone: new laptop page (`LinkScene.kt`, `PluginsScreen.kt`), device list, pairing and out-of-reach pages, app icon. Palette in `KdeTheme.kt` and `values*/colors_riu.xml` (keep in sync). Wallpaper colours are no longer used. `Device.linkNamesFlow` feeds the line. Fingerprint moved from the menu to the page.
+- Laptop: `app/theme/` (palette, fonts, icons), `LinkScene.qml`, `LinkMark.qml`, `DevicePage.qml`, `Main.qml`, `WelcomePage.qml`. Opens straight to the phone when there is only one. Package 0.1.0-6.
+- Tests: Android 148/148, KDE 8/8. Checked by eye on an emulator and a private X server; screenshots in `design/`.
+- Not done: inside pages (touchpad, media, commands, settings) only inherit colours and type. Only English text was renamed. Bluetooth line and the real phone not looked at yet.
+
+## 2026-12-24
+- One phone app (`dev.remoteitup`, KDE Connect fork) and one laptop package (`package/`, `remote-it-up`) now hold everything. The separate Phone Sudo app is gone; `phonesudo/android` is only its old source.
+- New: fingerprint approval as a KDE Connect plugin (`plugins/approve` on both sides), sent over Wi-Fi and Bluetooth at once; Bluetooth backup without scanning; screen locks when the phone leaves Bluetooth range (off switch: `lock_when_phone_leaves=false` in `~/.config/kdeconnect/config`).
+- Firewall: ports 1714-1764 open to private addresses only.
+- Rebuild: `ninja -C kdeconnect-kde/build`, `./gradlew assembleRelease` in `kdeconnect-android`, then `makepkg -f` in `package`.
+- Tested on the phone: approval over KDE Connect, deny, two sudos, app restart, encrypted ping over Bluetooth with Wi-Fi dropped. Tested on an emulator: ping, battery, files both ways, text, clipboard to phone, SMS both ways, calls, notifications, ring, keyboard, run command, SFTP read.
+- Lock-screen finger unlock and finger sudo confirmed by Lebi's own use (journal, 2026-12-24).
+- Open: walking away for real, touchpad, media control, clipboard from the phone, mounting phone files, a day of battery use.
+
+## 2026-12-23 (later)
+- phonesudo fault tolerance: plain password prompt until the phone is reached, retry on lost links, queue for parallel sudos, `status` command, system log. Cases listed in `phonesudo/README.md`.
+- Tested on the Nothing Phone (2): app dead, phone returning, 14 s of dropped packets, two sudos, deny, no terminal, forced deep sleep, missing PAM module.
+- Open: lock-screen retry after opening the lid, lock-screen unlock with a real finger after the login-screen fix, a day of battery use.
+
+## 2026-12-23
+- phonesudo works on Lebi's Nothing Phone (2): sudo by fingerprint, lock-screen unlock. Login-screen unlock fixed, see FIXES.md.
+- Open: fingerprint unlock from the login screen on the real phone after the fix, phone asleep for hours, battery over a day.
