@@ -713,4 +713,19 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <string name="fingerprint_not_set_up">Not set up</string>
     <string name="approve_plugin">Fingerprint approval</string>
     <string name="approve_plugin_desc">Approve sudo and unlock the laptop with this phone\'s fingerprint reader</string>
+    <string name="power_plugin">Lock and power</string>
+    <string name="power_plugin_desc">Lock, sleep, restart and shut down the laptop from this phone</string>
+    <string name="power_menu">Sleep or shut down</string>
+    <string name="power_choose">Choose one</string>
+    <string name="power_lock">Lock laptop</string>
+    <string name="power_sleep">Sleep</string>
+    <string name="power_restart">Restart</string>
+    <string name="power_shutdown">Shut down</string>
+    <string name="power_restart_explained">Restart, unsaved work is lost</string>
+    <string name="power_shutdown_explained">Shut down, unsaved work is lost</string>
+    <string name="power_lock_done">%1$s is locked</string>
+    <string name="power_sleep_done">%1$s is going to sleep</string>
+    <string name="power_restart_done">%1$s is restarting</string>
+    <string name="power_shutdown_done">%1$s is shutting down</string>
+    <string name="power_failed">%1$s refused. Something may be keeping it on</string>
 </resources>

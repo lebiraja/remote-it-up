@@ -1,0 +1,21 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "Lock, sleep, restart and shut down this computer from your phone",
+        "EnabledByDefault": true,
+        "Icon": "system-shutdown",
+        "License": "GPL",
+        "Name": "Lock and power"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.remoteitup.power"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.remoteitup.power.request"
+    ]
+}

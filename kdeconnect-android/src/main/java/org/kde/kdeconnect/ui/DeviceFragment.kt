@@ -51,6 +51,7 @@ import org.kde.kdeconnect.plugins.approve.Keys
 import org.kde.kdeconnect.plugins.battery.BatteryPlugin
 import org.kde.kdeconnect.plugins.mousepad.MousePadPlugin
 import org.kde.kdeconnect.plugins.mpris.MprisPlugin
+import org.kde.kdeconnect.plugins.power.PowerPlugin
 import org.kde.kdeconnect.plugins.runcommand.RunCommandPlugin
 import org.kde.kdeconnect.plugins.share.SharePlugin
 import org.kde.kdeconnect.ui.compose.KdeTheme
@@ -389,6 +390,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                 is SharePlugin -> 1
                 is MprisPlugin -> 2
                 is RunCommandPlugin -> 3
+                is PowerPlugin -> 4
                 is ApprovePlugin -> 9
                 else -> 5
             }
