@@ -2,6 +2,10 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.2.0 (2026-12-24)
+- Lock, sleep, restart and shut down the laptop from the phone
+- See the phone's screen, or use its camera as a webcam, from the laptop app
+
 ## 0.1.0 (2026-12-24)
 Package release 6. First version with everything in one place.
 - Fingerprint `sudo` and lock-screen unlock, over Wi-Fi, Bluetooth or USB

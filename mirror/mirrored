@@ -1,0 +1,371 @@
+#!/usr/bin/env bash
+# mirrored — mirror the phone over Wi-Fi (shared network or its own hotspot), cable only as a fallback.
+set -uo pipefail
+
+PORT=5555
+wired=
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/mirrored.d"
+LAST="$STATE_DIR/last"          # ip:port of the last working wireless link
+SERIAL_F="$STATE_DIR/serial"    # hardware serial of that phone
+NETWORKS="$STATE_DIR/networks"  # gateway MACs of networks where it was reached
+mkdir -p "$STATE_DIR"
+
+c_err=$'\e[31m'; c_ok=$'\e[32m'; c_dim=$'\e[2m'; c_off=$'\e[0m'
+[ -t 2 ] || { c_err=; c_ok=; c_dim=; c_off=; }
+
+say()  { printf '%smirrored:%s %s\n' "$c_dim" "$c_off" "$*" >&2; }
+ok()   { printf '%smirrored:%s %s\n' "$c_ok"  "$c_off" "$*" >&2; }
+die()  { printf '%smirrored:%s %s\n' "$c_err" "$c_off" "$1" >&2; shift
+         for l in "$@"; do printf '  %s\n' "$l" >&2; done; exit 1; }
+
+need() { command -v "$1" >/dev/null || die "$1 is not installed." "Install it, then rerun."; }
+need adb; need scrcpy; need ip
+
+# --- --web: expose the phone camera as a virtual webcam -------------------
+web=
+usb_only=
+scan=
+hint=
+args=()
+for a in "$@"; do
+    case "$a" in
+        --web) web=1 ;;
+        --usb) usb_only=1 ;;
+        --scan) scan=1 ;;
+        --at=*) hint=${a#--at=} ;;   # address the laptop service already knows
+        *)     args+=("$a") ;;
+    esac
+done
+set -- "${args[@]+"${args[@]}"}"
+
+LOOPBACK_LABEL="mirrored-cam"
+
+find_loopback_device() { # prints the /dev/videoN whose card label is $LOOPBACK_LABEL
+    for dev in /dev/video*; do
+        [ -e "$dev" ] || continue
+        [[ $(v4l2-ctl --device="$dev" --info 2>/dev/null) == *"Card type"*"$LOOPBACK_LABEL"* ]] \
+            && { printf '%s' "$dev"; return 0; }
+    done
+    return 1
+}
+
+setup_webcam_sink() {
+    need v4l2-ctl
+
+    if grep -q '^v4l2loopback ' /proc/modules; then
+        dev=$(find_loopback_device) && { printf '%s' "$dev"; return 0; }
+        die "v4l2loopback is loaded but no '$LOOPBACK_LABEL' device was found." \
+            "Another program may own the loopback module with different options." \
+            "Unload it first: sudo modprobe -r v4l2loopback"
+    fi
+
+    [ -t 0 ] || die "The webcam driver is not loaded." \
+        "Run once in a terminal: sudo modprobe v4l2loopback" \
+        "It loads by itself after a restart."
+    say "loading v4l2loopback kernel module (needs sudo)..."
+    sudo modprobe v4l2loopback exclusive_caps=1 card_label="$LOOPBACK_LABEL" \
+        || die "Could not load v4l2loopback." \
+               "Install it: sudo pacman -S v4l2loopback-dkms, then rerun."
+
+    for _ in 1 2 3 4 5; do
+        dev=$(find_loopback_device) && { printf '%s' "$dev"; return 0; }
+        sleep 1
+    done
+    die "v4l2loopback loaded but no device node appeared." "Check: sudo dmesg | tail"
+}
+
+# --- where is the phone? -------------------------------------------------
+gateway() { ip route show default 2>/dev/null | awk '{print $3; exit}'; }
+lan_dev() { ip route show default 2>/dev/null | awk '{print $5; exit}'; }
+
+# MAC of the default gateway. It identifies a network this laptop has used
+# before, which gates the subnet sweep below.
+gateway_mac() {
+    local gw
+    gw=$(gateway)
+    [ -n "$gw" ] || return 1
+    ping -c1 -W1 "$gw" >/dev/null 2>&1
+    ip neigh show "$gw" 2>/dev/null \
+        | awk '{for (i = 1; i < NF; i++) if ($i == "lladdr") { print $(i + 1); exit }}'
+}
+
+port_open() { # host port — returns 0 if something is listening
+    timeout 2 bash -c "cat < /dev/null > /dev/tcp/$1/$2" 2>/dev/null
+}
+
+# adb can list a dead network link as "device"; only a link that answers counts.
+alive() { timeout 5 adb -s "$1" shell true >/dev/null 2>&1; }
+
+usb_device() { adb devices | awk '/\tdevice$/ && !/:/ {print $1; exit}'; }
+unauthorized() { adb devices | awk '/\tunauthorized$/ {print $1; exit}'; }
+
+live_net_device() { # prints a working network link, dropping dead ones
+    local t
+    for t in $(adb devices | awk '/:[0-9]+\t/ {print $1}'); do
+        if alive "$t"; then printf '%s' "$t"; return 0; fi
+        adb disconnect "$t" >/dev/null 2>&1
+    done
+    return 1
+}
+
+refused=
+try_connect() { # ip:port — sets $target if the phone answers there
+    local out
+    # A stale "offline" entry makes `adb connect` answer "already connected"
+    # without reconnecting (e.g. right after `adb tcpip` restarts adbd).
+    adb disconnect "$1" >/dev/null 2>&1
+    out=$(timeout 8 adb connect "$1" 2>&1)
+    case "$out" in
+        connected*|already*)
+            if alive "$1"; then target=$1; return 0; fi ;;
+        *authenticat*|*unauthoriz*)
+            refused=$1 ;;
+    esac
+    adb disconnect "$1" >/dev/null 2>&1
+    return 1
+}
+
+# Wireless debugging uses a random high port. Find it by scanning.
+discover_port() { # host -> prints port, or nothing
+    command -v nmap >/dev/null || return 1
+    [ -z "$(usb_device)" ] || return 1   # the cable is quicker than a long scan
+    local candidate out
+    for candidate in $(nmap -Pn -T4 --max-retries 1 --host-timeout 25s --open -p 30000-49999 "$1" 2>/dev/null \
+                           | awk -F/ '/^[0-9]+\/tcp/ {print $1}'); do
+        out=$(adb connect "$1:$candidate" 2>&1)
+        if [[ $out == connected* ]]; then printf '%s' "$candidate"; return 0; fi
+    done
+    return 1
+}
+
+# Wireless Debugging advertises itself over mDNS under a random port, so the
+# phone can be found at any IP. (This adb build has no `adb mdns`; ask avahi.)
+wd_services() { # prints "host port name" for each service on this network
+    command -v avahi-browse >/dev/null || return 0
+    timeout 6 avahi-browse -rpt _adb-tls-connect._tcp 2>/dev/null \
+        | awk -F';' '$1 == "=" && $3 == "IPv4" {print $8, $9, $4}'
+}
+
+find_via_mdns() { # sets $target; services of the remembered phone go first
+    local serial= services host port name
+    [ -f "$SERIAL_F" ] && serial=$(<"$SERIAL_F")
+    services=$(wd_services | awk -v s="$serial" '
+        s != "" && index($3, s) { first = first $0 "\n"; next }
+        { rest = rest $0 "\n" }
+        END { printf "%s%s", first, rest }')
+    while read -r host port name; do
+        [ -n "$host" ] || continue
+        say "found Wireless Debugging at $host:$port ($name)"
+        try_connect "$host:$port" && return 0
+    done <<<"$services"
+    return 1
+}
+
+sweep_lan() { # prints hosts on this laptop's subnet with $PORT open
+    command -v nmap >/dev/null || return 1
+    local cidr
+    cidr=$(ip -4 route show dev "$(lan_dev)" scope link 2>/dev/null | awk 'NR == 1 {print $1}')
+    [[ $cidr == */* ]] && [ "${cidr#*/}" -ge 24 ] || return 1
+    nmap -Pn -n -T4 --open -p "$PORT" "$cidr" 2>/dev/null \
+        | awk '/^Nmap scan report/ {print $NF}'
+}
+
+known_network() {
+    local mac
+    mac=$(gateway_mac)
+    [ -n "$mac" ] && [ -f "$NETWORKS" ] && grep -qxF "$mac" "$NETWORKS"
+}
+
+remember() { # record what worked so the next run starts from it
+    local mac serial
+    printf '%s\n' "$target" > "$LAST"
+    mac=$(gateway_mac)
+    if [ -n "$mac" ] && ! grep -qxF "$mac" "$NETWORKS" 2>/dev/null; then
+        printf '%s\n' "$mac" >> "$NETWORKS"
+    fi
+    serial=$(adb -s "$target" shell getprop ro.serialno 2>/dev/null | tr -d '\r')
+    [ -n "$serial" ] && printf '%s\n' "$serial" > "$SERIAL_F"
+}
+
+# Same network, no cable: try the cheapest and safest paths first.
+find_wireless() { # sets $target when the phone answers on this network
+    local gw last host port
+    gw=$(gateway)
+    [ -n "$gw" ] || return 1
+
+    if [ -n "$hint" ]; then
+        say "trying $hint, where the phone is linked"
+        if port_open "$hint" "$PORT" && try_connect "$hint:$PORT"; then
+            ok "connected to $target"; return 0
+        fi
+    fi
+
+    if [ -f "$LAST" ]; then
+        last=$(<"$LAST")
+        say "trying last known address $last"
+        if port_open "${last%:*}" "${last##*:}" && try_connect "$last"; then
+            ok "connected to $target"; return 0
+        fi
+    fi
+
+    say "looking for Wireless Debugging on this network..."
+    if find_via_mdns; then
+        ok "connected to $target (Wireless Debugging)"; return 0
+    fi
+
+    # Known to be at $hint, so no other device needs to be tried.
+    if [ -n "$hint" ]; then
+        say "looking for a wireless-debugging port on $hint..."
+        if port=$(discover_port "$hint") && [ -n "$port" ]; then
+            target="$hint:$port"
+            ok "connected to $target (Wireless Debugging)"; return 0
+        fi
+        return 1
+    fi
+
+    say "trying the gateway $gw (the phone, if this is its hotspot)"
+    if port_open "$gw" "$PORT" && try_connect "$gw:$PORT"; then
+        ok "connected to $target"; return 0
+    fi
+
+    # Poking every device for an adb port is only done on networks this phone
+    # was reached on before, or when asked, so strangers' devices are left alone.
+    if [ -n "$scan" ] || known_network; then
+        say "sweeping this subnet for an open adb port ($PORT)..."
+        for host in $(sweep_lan); do
+            if try_connect "$host:$PORT"; then
+                ok "found the phone at $target"; return 0
+            fi
+        done
+    else
+        say "new network: not probing other devices (rerun with --scan to allow it)"
+    fi
+
+    say "scanning the gateway for a wireless-debugging port..."
+    if port=$(discover_port "$gw") && [ -n "$port" ]; then
+        target="$gw:$port"
+        ok "connected to $target (Wireless Debugging)"; return 0
+    fi
+    return 1
+}
+
+# Over USB, the phone's address on the network this laptop is on: the one of
+# its own addresses that is on-link here (not its mobile-data address).
+phone_lan_ip() { # usb-serial -> ip, or nothing
+    local cand route
+    for cand in $(adb -s "$1" shell ip -4 -o addr show 2>/dev/null \
+                      | tr -d '\r' | awk '$2 != "lo" {print $4}' | cut -d/ -f1); do
+        route=$(ip route get "$cand" 2>/dev/null)
+        if [[ -n $route && $route != *" via "* ]]; then
+            printf '%s' "$cand"; return 0
+        fi
+    done
+    return 1
+}
+
+# --- 1. already connected? ----------------------------------------------
+target=
+if [ -n "$usb_only" ]; then
+    target=$(usb_device)
+    [ -n "$target" ] || die "No authorized USB device found." \
+        "Plug in the cable, unlock the phone and accept 'Allow USB debugging?'."
+    wired=1
+    ok "using $target over USB"
+elif target=$(live_net_device); then
+    ok "already connected to $target"
+else
+    target=
+
+# --- 2. same network: find the phone without a cable --------------------
+    find_wireless
+
+    if [ -z "$target" ] && [ -n "$refused" ]; then
+        die "The phone refused this laptop's adb key." \
+            "Unlock the phone and accept the 'Allow USB debugging?' prompt," \
+            "ticking 'Always allow from this computer'. Then rerun: mirrored"
+    fi
+
+# --- 3. fall back to the cable ------------------------------------------
+    if [ -z "$target" ]; then
+        if u=$(unauthorized) && [ -n "$u" ]; then
+            die "USB device $u is connected but NOT authorized." \
+                "Unlock the phone, accept 'Allow USB debugging?'," \
+                "tick 'Always allow from this computer', then rerun: mirrored"
+        fi
+
+        usb=$(usb_device)
+        if [ -n "$usb" ]; then
+            phone=$(phone_lan_ip "$usb") || phone=$(gateway)
+            if [ -z "$phone" ]; then
+                say "no network to re-arm wireless on; mirroring over the cable"
+                target=$usb
+                wired=1
+            else
+                say "phone not reachable wirelessly; re-enabling it over USB ($usb)..."
+                if adb -s "$usb" tcpip "$PORT" >/dev/null 2>&1; then
+                    for _ in 1 2 3 4 5; do
+                        sleep 1
+                        port_open "$phone" "$PORT" && break
+                    done
+                    try_connect "$phone:$PORT" \
+                        && ok "connected to $target — you can unplug the cable now"
+                else
+                    say "'adb tcpip $PORT' failed on $usb"
+                fi
+                if [ -z "$target" ]; then
+                    say "wireless still refused; mirroring over the cable instead"
+                    adb -s "$usb" wait-for-device >/dev/null 2>&1
+                    target=$usb
+                    wired=1
+                    ok "connected to $usb over USB — keep the cable plugged in"
+                fi
+            fi
+        else
+            [ -n "$(gateway)" ] || die "No default gateway — this laptop isn't on any network." \
+                "Turn on the phone's hotspot and connect this laptop to it," \
+                "then run: mirrored"
+            die "Cannot find the phone on this network and no USB cable is connected." \
+                "" \
+                "The phone drops wireless adb every time it reboots. Pick one:" \
+                "" \
+                "  A) No cable (Android 11+):" \
+                "     Phone: Developer options > Wireless debugging > ON" \
+                "             > 'Pair device with pairing code'" \
+                "     Here:  adb pair <phone-ip>:<pairing-port>   (enter the 6-digit code)" \
+                "            mirrored" \
+                "" \
+                "  B) Cable, once:" \
+                "     Plug in USB, accept the debugging prompt, then: mirrored" \
+                "     (it re-enables wireless and you unplug again)"
+        fi
+    fi
+    [ -n "$wired" ] || remember
+fi
+
+# --- 5. mirror -----------------------------------------------------------
+if [ -n "$web" ]; then
+    sink=$(setup_webcam_sink) || exit 1
+    ok "phone camera exposed as webcam: $sink"
+    say "starting scrcpy on $target (camera -> $sink, no window)"
+    scrcpy -s "$target" --video-source=camera --camera-ar=16:9 -m 1920 \
+        --no-audio --v4l2-sink="$sink" --no-window "$@"
+else
+    say "starting scrcpy on $target"
+    scrcpy -s "$target" "$@"
+fi
+rc=$?
+
+if [ $rc -ne 0 ]; then
+    if [ -n "$wired" ]; then
+        [[ $(adb devices) == *"$target"$'\t'device* ]] || \
+            die "Lost the USB connection to $target (rc=$rc)." \
+                "Replug the cable and rerun: mirrored"
+    elif ! port_open "${target%:*}" "${target##*:}"; then
+        die "Lost the connection to $target (rc=$rc)." \
+            "The phone likely rebooted, left the hotspot, or slept its Wi-Fi." \
+            "Reconnect the laptop to the hotspot, then rerun: mirrored"
+    fi
+    die "scrcpy exited with code $rc while $target was still reachable." \
+        "If the screen is off or locked, unlock the phone and retry." \
+        "For a flaky hotspot link try: mirrored -m 1024 -b 4M"
+fi

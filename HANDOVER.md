@@ -26,9 +26,8 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 1. With Lebi's go-ahead, test the touchpad and speakers page on the real phone.
 2. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 3. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
-4. Add a "Lock laptop" button on the phone's laptop page. The laptop side already accepts `setLocked: true` in `plugins/lockdevice`. The phone has no lock plugin yet.
-5. Start and stop `mirrored` from the app.
-6. Wi-Fi Direct for mirroring without a shared network.
+4. Try package 0.2.0 on the real devices: power, webcam in a call, walking away and back.
+5. Wi-Fi Direct for mirroring without a shared network.
 
 ## Cold-start context
 Everything is in this repo; both forks are ordinary folders. Build with `docs/build.md`. The phone design pieces are `LinkScene.kt`, `TouchpadView.kt`, `LaptopScreenView.kt` and the `riu_*` resources; new pages should reuse them. Test on an emulator in a private network namespace, not on Lebi's phone, unless Lebi agrees first.

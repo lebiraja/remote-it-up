@@ -6,6 +6,8 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 
 - Approve `sudo` and unlock the laptop with the phone's fingerprint reader. The password always works too.
 - The screen locks when the phone leaves Bluetooth range.
+- Lock, sleep, restart or shut down the laptop from the phone.
+- See and control the phone's screen, or use its camera as a webcam.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.
 
@@ -17,6 +19,7 @@ Built for one setup: Arch Linux (CachyOS) with GNOME on Wayland, and an Android 
 | `kdeconnect-kde/` | Laptop service and app, a fork of KDE Connect |
 | `phonesudo/laptop/` | Root helper and PAM module for fingerprint approval |
 | `phonesudo/android/` | The first, separate phone app. Replaced by `plugins/approve`, kept for reference |
+| `mirror/` | `mirrored`, the script behind mirroring and the webcam |
 | `package/` | One Arch package for the whole laptop side |
 | `design/` | Screenshots |
 

@@ -31,3 +31,6 @@ Two devices on one desk, graphite with one lime accent, IBM Plex. Wallpaper colo
 
 ## 2026-12-24 One private repo with both forks as plain folders
 Chosen over submodules, which would need two more private repos. Pristine upstream is committed first, so our changes stay visible as a diff.
+
+## 2026-12-24 A webcam through scrcpy, not our own camera code
+scrcpy already streams the camera over adb. The driver loads at boot, because asking for a password each time is worse than an idle module.

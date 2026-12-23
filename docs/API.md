@@ -14,6 +14,13 @@ Carries an approval stream between the root helper and the phone. Both direction
 
 Limits: 8 sessions on each side, 4 requests served at once on the phone.
 
+## Packets `kdeconnect.remoteitup.power.request` and `kdeconnect.remoteitup.power`
+Phone to laptop: `action` is `lock`, `sleep`, `restart` or `shutdown`. Anything else is ignored. There is no unlock.
+Laptop to phone: the same `action`, and `done` (bool), false if logind refused.
+
+## D-Bus `org.kde.kdeconnect.device.mirror`
+At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
+
 ## Approval stream
 Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo/laptop/src/proto.rs`.
 

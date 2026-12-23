@@ -27,6 +27,7 @@
 #include "generated/remotesystemvolumeinterface.h"
 #include "generated/shareinterface.h"
 #include "generated/smsinterface.h"
+#include "generated/mirrorinterface.h"
 #include "generated/virtualmonitorinterface.h"
 
 /**
@@ -253,6 +254,16 @@ public:
     explicit VirtualmonitorDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:
     void activeChanged();
+};
+
+class KDECONNECTDBUSINTERFACES_EXPORT MirrorDbusInterface : public OrgKdeKdeconnectDeviceMirrorInterface
+{
+    Q_OBJECT
+    Q_PROPERTY(QStringList active READ active NOTIFY activeChangedProxy)
+public:
+    explicit MirrorDbusInterface(const QString &deviceId, QObject *parent = nullptr);
+Q_SIGNALS:
+    void activeChangedProxy();
 };
 
 class KDECONNECTDBUSINTERFACES_EXPORT ClipboardDbusInterface : public OrgKdeKdeconnectDeviceClipboardInterface
