@@ -81,6 +81,11 @@ class Device private constructor(
      */
     val isReachableFlow: StateFlow<Boolean> = _isReachableFlow.asStateFlow()
 
+    private val _linkNamesFlow = MutableStateFlow(emptySet<String>())
+
+    /** Names of the link providers that currently reach this device, so the UI can show the route. */
+    val linkNamesFlow: StateFlow<Set<String>> = _linkNamesFlow.asStateFlow()
+
     /**
      * Same as [name], but observable, so the UI can follow renames of the remote device.
      */
@@ -377,6 +382,7 @@ class Device private constructor(
         }
 
         _isReachableFlow.value = isReachable
+        _linkNamesFlow.value = links.mapTo(HashSet()) { it.linkProvider.name }
     }
 
     @WorkerThread
@@ -400,6 +406,7 @@ class Device private constructor(
         }
 
         _isReachableFlow.value = isReachable
+        _linkNamesFlow.value = links.mapTo(HashSet()) { it.linkProvider.name }
     }
 
     private fun drainSendChannel(): List<NetworkPacketWithCallback> = buildList {
@@ -583,6 +590,22 @@ class Device private constructor(
         }
 
         return success
+    }
+
+    /**
+     * Send `np`, which can't have a payload, over every connected link, eg: Wi-Fi and Bluetooth.
+     * A link can be dead for a while before anyone notices, so this is for packets that can't
+     * wait for that. The other side has to ignore the copies.
+     */
+    @WorkerThread
+    fun sendPacketOnAllLinks(np: NetworkPacket) {
+        for (link in links) {
+            try {
+                link.sendPacket(np, defaultCallback, false)
+            } catch (e: IOException) {
+                Log.w("KDE/sendPacket", "Failed to send packet", e)
+            }
+        }
     }
 
     //

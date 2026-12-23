@@ -184,6 +184,7 @@ class DeviceTest {
 
         val link = mockk<LanLink>()
         every { link.deviceInfo } returns device.deviceInfo
+        every { link.linkProvider.name } returns "LanLinkProvider"
         every { link.addPacketReceiver(any()) } answers {
             events.add("receiver registered")
         }
@@ -194,6 +195,7 @@ class DeviceTest {
             listOf("receiver registered", "plugins loaded"),
             events
         )
+        Assert.assertEquals(setOf("LanLinkProvider"), device.linkNamesFlow.value)
     }
 
     @Test

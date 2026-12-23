@@ -39,8 +39,8 @@ android {
     namespace = "org.kde.kdeconnect_tp"
     compileSdk = 37
     defaultConfig {
-        applicationId = "org.kde.kdeconnect_tp"
-        minSdk = 23 // https://apilevels.com/
+        applicationId = "dev.remoteitup"
+        minSdk = 31 // needed by plugins/approve
         targetSdk = 37
         versionCode = 13708
         versionName = "1.37.8"
@@ -81,6 +81,13 @@ android {
             keyPassword = "android"
         }
     }
+    // This build is only installed by hand. The keystore in the repo is public, so use this machine's own.
+    signingConfigs.create("personal") {
+        storeFile = file("${System.getProperty("user.home")}/.android/debug.keystore")
+        storePassword = "android"
+        keyAlias = "androiddebugkey"
+        keyPassword = "android"
+    }
     buildTypes {
         getByName("debug") {
             isMinifyEnabled = false
@@ -92,6 +99,7 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("personal")
         }
     }
     lint {

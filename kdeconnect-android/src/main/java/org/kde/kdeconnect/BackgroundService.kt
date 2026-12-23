@@ -31,6 +31,8 @@ import androidx.lifecycle.MutableLiveData
 import org.kde.kdeconnect.backends.BaseLinkProvider
 import org.kde.kdeconnect.backends.BaseLinkProvider.ConnectionReceiver
 import org.kde.kdeconnect.backends.bluetooth.BluetoothLinkProvider
+import org.kde.kdeconnect.plugins.approve.Approver
+import org.kde.kdeconnect.plugins.approve.DirectListener
 import org.kde.kdeconnect.backends.lan.LanLinkProvider
 import org.kde.kdeconnect.helpers.NotificationHelper
 import org.kde.kdeconnect.plugins.clipboard.ClipboardFloatingActivity
@@ -59,6 +61,10 @@ class BackgroundService : Service() {
     /** Indicates whether device is connected over wifi / usb / bluetooth / (anything other than cellular) */
     val isConnectedToNonCellularNetwork: LiveData<Boolean>
         field = MutableLiveData<Boolean>()
+
+    /** Fingerprint requests from the laptop, whichever way they arrive */
+    val approver by lazy { Approver(this) }
+    private var directListener: DirectListener? = null
 
     fun updateForegroundNotification() {
         if (NotificationHelper.isPersistentNotificationEnabled(this)) {
@@ -146,6 +152,8 @@ class BackgroundService : Service() {
         }.also {
             connectivityManager?.registerNetworkCallback(networkRequestBuilder.build(), it)
         }
+
+        directListener = DirectListener(this, approver).also { it.start() }
 
         registerLinkProviders()
         addConnectionListener(applicationInstance.connectionListener) // Link Providers need to be already registered
@@ -250,6 +258,8 @@ class BackgroundService : Service() {
     override fun onDestroy() {
         Log.d("KdeConnect/BgService", "onDestroy")
         initialized = false
+        directListener?.stop()
+        directListener = null
         for (linkProvider in linkProviders) {
             linkProvider.onStop()
         }
