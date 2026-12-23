@@ -8,66 +8,37 @@ import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
-import org.kde.kirigamiaddons.formcard as FormCard
+import org.kde.kdeconnect
 
-FormCard.FormCardPage {
+Kirigami.ScrollablePage {
     id: root
+    title: i18nc("@title", "Link a phone")
 
+    ColumnLayout {
+        spacing: 24
 
-    Kirigami.Icon {
-        source: "kdeconnect"
-        implicitWidth: Kirigami.Units.iconSizes.huge
-        implicitHeight: Kirigami.Units.iconSizes.huge
-
-        Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: Kirigami.Units.gridUnit
-    }
-
-    Kirigami.Heading {
-        text: i18nc("@title", "No Device Selected")
-        horizontalAlignment: Qt.AlignHCenter
-
-        Layout.fillWidth: true
-        Layout.topMargin: Kirigami.Units.largeSpacing
-    }
-
-    Controls.Label {
-        text: i18nc("@info", "Make sure to install KDE Connect on your other devices.")
-        horizontalAlignment: Qt.AlignHCenter
-        wrapMode: Text.WordWrap
-
-        Layout.fillWidth: true
-        Layout.topMargin: Kirigami.Units.largeSpacing
-    }
-
-    FormCard.FormHeader {
-        title: i18nc("@title:context", "KDE Connect Android App")
-
-        Layout.topMargin: Kirigami.Units.gridUnit
-    }
-
-    FormCard.FormCard {
-        FormCard.FormButtonDelegate {
-            text: i18nc("Android Application Store", "F-Droid")
-            onClicked: Qt.openUrlExternally("https://f-droid.org/repository/browse/?fdid=org.kde.kdeconnect_tp")
+        DBusProperty {
+            id: announcedName
+            object: DaemonDbusInterface
+            read: "announcedName"
+            defaultValue: ""
         }
 
-        FormCard.FormDelegateSeparator {}
-
-        FormCard.FormButtonDelegate {
-            text: i18nc("Android Application Store", "Play Store")
-            onClicked: Qt.openUrlExternally("https://play.google.com/store/apps/details?id=org.kde.kdeconnect_tp")
+        LinkScene {
+            Layout.fillWidth: true
+            Layout.maximumWidth: 640
+            Layout.topMargin: 24
+            Layout.alignment: Qt.AlignHCenter
+            laptopName: announcedName.value ?? ""
+            phoneName: i18n("No phone")
         }
-    }
 
-    FormCard.FormHeader {
-        title: i18nc("@title:context", "KDE Connect iOS App")
-    }
-
-    FormCard.FormCard {
-        FormCard.FormButtonDelegate {
-            text: i18n("App Store")
-            onClicked: Qt.openUrlExternally("https://apps.apple.com/us/app/kde-connect/id1580245991")
+        Controls.Label {
+            text: i18nc("@info", "Open Remote It Up on the phone, on the same Wi-Fi or hotspot as this laptop. It shows up in the list, ready to pair.")
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+            Layout.maximumWidth: 640
+            Layout.alignment: Qt.AlignHCenter
         }
     }
 }

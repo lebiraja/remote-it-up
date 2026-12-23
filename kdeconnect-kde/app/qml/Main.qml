@@ -69,6 +69,9 @@ Kirigami.ApplicationWindow {
         onBusyChanged: (busy) => {
             if (!busy && root.pendingDeviceId) {
                 root.openDevice(root.pendingDeviceId, root.pendingPluginConfig);
+            } else if (!busy && devicesModel.count === 1 && !(pageStack.items[0] instanceof DevicePage)) {
+                // With a single phone there is nothing to choose
+                root.openDevice(devicesModel.getDevice(0).id(), "");
             }
         }
     }
@@ -110,7 +113,9 @@ Kirigami.ApplicationWindow {
                     spacing: 0
 
                     Kirigami.Heading {
-                        text: i18nd("kdeconnect-app", "Devices")
+                        text: "Remote It Up"
+                        level: 3
+                        font.weight: Font.Medium
                         elide: Qt.ElideRight
 
                         Layout.fillWidth: true
@@ -153,21 +158,25 @@ Kirigami.ApplicationWindow {
 
                     section {
                         property: "status"
-                        delegate: Kirigami.ListSectionHeader {
+                        delegate: QQC2.Label {
                             width: ListView.view.width
+                            leftPadding: 16
+                            topPadding: 16
+                            bottomPadding: 6
+                            color: Kirigami.Theme.disabledTextColor
+                            Accessible.role: Accessible.Heading
                             text: switch (parseInt(section)) {
                             case DevicesModel.Paired:
-                                return i18nd("kdeconnect-app", "Remembered");
+                                return i18nd("kdeconnect-app", "Out of reach");
                             case DevicesModel.Reachable:
-                                return i18nd("kdeconnect-app", "Available");
+                                return i18nd("kdeconnect-app", "Nearby, not paired");
                             case (DevicesModel.Reachable | DevicesModel.Paired):
                                 return i18nd("kdeconnect-app", "Connected");
                             }
                         }
                     }
                     Kirigami.PlaceholderMessage {
-                        text: i18nd("kdeconnect-app", "No devices found")
-                        icon.name: 'edit-none-symbolic'
+                        text: i18nd("kdeconnect-app", "No phones nearby")
                         anchors.centerIn: parent
                         width: parent.width - (Kirigami.Units.largeSpacing * 4)
                         visible: devices.count === 0 && !devicesModel.busy
@@ -200,11 +209,40 @@ Kirigami.ApplicationWindow {
                             onActivated: clicked()
                         }
 
-                        contentItem: Kirigami.IconTitleSubtitle {
-                            title: delegate.text
-                            subtitle: toolTip
-                            selected: delegate.highlighted
-                            icon: icon.fromControlsIcon(delegate.icon)
+                        leftPadding: 16
+                        topPadding: 10
+                        bottomPadding: 10
+                        contentItem: RowLayout {
+                            spacing: 14
+                            LinkMark {
+                                id: mark
+                                links: device?.isPaired && device?.isReachable ? device.activeProviderNames : []
+                            }
+                            ColumnLayout {
+                                spacing: 2
+                                Layout.fillWidth: true
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: delegate.text
+                                    font.weight: Font.Medium
+                                    elide: Text.ElideRight
+                                }
+                                QQC2.Label {
+                                    Layout.fillWidth: true
+                                    text: device?.isPaired ? mark.label : i18n("Not paired")
+                                    color: Kirigami.Theme.disabledTextColor
+                                    font.family: "IBM Plex Mono"
+                                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                    elide: Text.ElideRight
+                                }
+                            }
+                        }
+                        background: Rectangle {
+                            anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                            radius: 10
+                            color: delegate.highlighted || delegate.hovered ? Kirigami.Theme.alternateBackgroundColor : "transparent"
+                            border.width: delegate.visualFocus ? 2 : 0
+                            border.color: Kirigami.Theme.textColor
                         }
 
                         onClicked: {

@@ -1,0 +1,21 @@
+<RCC>
+  <qresource prefix="/remoteitup">
+    <file>IBMPlexSans.ttf</file>
+    <file>IBMPlexMono-Regular.ttf</file>
+    <file>RemoteItUpDark.colors</file>
+    <file>RemoteItUpLight.colors</file>
+    <file>media.svg</file>
+    <file>notifications.svg</file>
+    <file>touchpad.svg</file>
+    <file>commands.svg</file>
+    <file>slides.svg</file>
+    <file>volume.svg</file>
+    <file>messages.svg</file>
+    <file>lock.svg</file>
+    <file>ring.svg</file>
+    <file>clipboard.svg</file>
+    <file>monitor.svg</file>
+    <file>signal.svg</file>
+    <file>address.svg</file>
+  </qresource>
+</RCC>

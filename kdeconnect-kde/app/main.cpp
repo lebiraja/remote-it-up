@@ -5,6 +5,11 @@
  */
 
 #include <QApplication>
+#include <QFontDatabase>
+#include <QStyleHints>
+
+#include <KColorScheme>
+#include <KSharedConfig>
 #include <QCommandLineParser>
 #include <QIcon>
 #include <QProcess>
@@ -23,15 +28,27 @@
 
 #include "raisewindow.h"
 
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
+// The app's own palette and typeface, following the desktop's light or dark setting.
+static void applyLook(Qt::ColorScheme scheme)
+{
+    const QString path = scheme == Qt::ColorScheme::Light ? QStringLiteral(":/remoteitup/RemoteItUpLight.colors") //
+                                                          : QStringLiteral(":/remoteitup/RemoteItUpDark.colors");
+    QIcon::setThemeName(scheme == Qt::ColorScheme::Light ? QStringLiteral("breeze") : QStringLiteral("breeze-dark"));
+    qApp->setProperty("KDE_COLOR_SCHEME_PATH", path);
+    qApp->setPalette(KColorScheme::createApplicationPalette(KSharedConfig::openConfig(path, KConfig::SimpleConfig)));
+}
+#endif
+
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     KLocalizedString::setApplicationDomain("kdeconnect-app");
     app.setWindowIcon(QIcon::fromTheme(QStringLiteral("kdeconnect")));
     KAboutData aboutData(QStringLiteral("kdeconnect.app"),
-                         i18n("KDE Connect"),
+                         QStringLiteral("Remote It Up"),
                          QStringLiteral(KDECONNECT_VERSION_STRING),
-                         i18n("KDE Connect"),
+                         i18n("A fork of KDE Connect"),
                          KAboutLicense::GPL,
                          i18n("© 2015–2025 KDE Connect Team"));
     aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), {}, QStringLiteral("aleixpol@kde.org"));
@@ -55,6 +72,16 @@ int main(int argc, char *argv[])
     QIcon::setThemeName(QStringLiteral("breeze"));
 #else
     QIcon::setFallbackThemeName(QStringLiteral("breeze"));
+    // Draws the few native parts, like scroll bars, with our palette. Ignored when Breeze is missing.
+    QApplication::setStyle(QStringLiteral("breeze"));
+    QFontDatabase::addApplicationFont(QStringLiteral(":/remoteitup/IBMPlexMono-Regular.ttf"));
+    if (QFontDatabase::addApplicationFont(QStringLiteral(":/remoteitup/IBMPlexSans.ttf")) != -1) {
+        QFont font(QStringLiteral("IBM Plex Sans"));
+        font.setPointSizeF(QApplication::font().pointSizeF());
+        QApplication::setFont(font);
+    }
+    applyLook(app.styleHints()->colorScheme());
+    QObject::connect(app.styleHints(), &QStyleHints::colorSchemeChanged, &app, applyLook);
 #endif
 
     // Default to org.kde.desktop style unless the user forces another style
