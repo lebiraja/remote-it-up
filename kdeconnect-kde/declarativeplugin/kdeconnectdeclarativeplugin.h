@@ -133,6 +133,14 @@ class ShareDbusInterfaceForeign
     QML_FOREIGN(ShareDbusInterface)
 };
 
+class MirrorDbusInterfaceForeign
+{
+    Q_GADGET
+    QML_NAMED_ELEMENT(MirrorDbusInterface)
+    QML_UNCREATABLE("")
+    QML_FOREIGN(MirrorDbusInterface)
+};
+
 class VirtualmonitorDbusInterfaceForeign
 {
     Q_GADGET
@@ -286,6 +294,18 @@ public:
     Q_INVOKABLE ShareDbusInterface *create(const QString &deviceId)
     {
         return new ShareDbusInterface(deviceId);
+    }
+};
+
+class MirrorDbusInterfaceFactory : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+public:
+    Q_INVOKABLE MirrorDbusInterface *create(const QString &deviceId)
+    {
+        return new MirrorDbusInterface(deviceId);
     }
 };
 

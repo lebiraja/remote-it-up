@@ -1,0 +1,17 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "See the phone's screen and use its camera as a webcam",
+        "EnabledByDefault": true,
+        "Icon": "camera-web",
+        "License": "GPL",
+        "Name": "Mirror and webcam"
+    },
+    "X-KdeConnect-OutgoingPacketType": [],
+    "X-KdeConnect-SupportedPacketType": []
+}

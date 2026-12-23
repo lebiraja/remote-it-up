@@ -191,6 +191,15 @@ VirtualmonitorDbusInterface::VirtualmonitorDbusInterface(const QString &deviceId
     connect(this, &OrgKdeKdeconnectDeviceVirtualmonitorInterface::activeChanged, this, &VirtualmonitorDbusInterface::activeChanged);
 }
 
+MirrorDbusInterface::MirrorDbusInterface(const QString &deviceId, QObject *parent)
+    : OrgKdeKdeconnectDeviceMirrorInterface(DaemonDbusInterface::activatedService(),
+                                            QLatin1String("/modules/kdeconnect/devices/%1/mirror").arg(deviceId),
+                                            QDBusConnection::sessionBus(),
+                                            parent)
+{
+    connect(this, &OrgKdeKdeconnectDeviceMirrorInterface::activeChanged, this, &MirrorDbusInterface::activeChangedProxy);
+}
+
 ClipboardDbusInterface::ClipboardDbusInterface(const QString &deviceId, QObject *parent)
     : OrgKdeKdeconnectDeviceClipboardInterface(DaemonDbusInterface::activatedService(),
                                                QLatin1String("/modules/kdeconnect/devices/%1/clipboard").arg(deviceId),
