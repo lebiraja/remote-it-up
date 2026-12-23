@@ -35,6 +35,7 @@ import org.kde.kdeconnect.ui.PluginSettingsActivity
 import org.kde.kdeconnect.ui.compose.components.addDeviceDisconnectedOverlay
 import org.kde.kdeconnect_tp.R
 import org.kde.kdeconnect_tp.databinding.ActivityMousepadBinding
+import org.kde.kdeconnect_tp.databinding.ItemPadHintBinding
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -52,6 +53,11 @@ class MousePadActivity :
     private var mPrevX: Float = 0f
     private var mPrevY: Float = 0f
     private var dragging: Boolean = false
+        set(value) {
+            field = value
+            binding.touchpad.holding = value
+            binding.padHolding.visibility = if (value) View.VISIBLE else View.GONE
+        }
     private var maybeDragging: Boolean = false
     private var accumulatedDragDistance2: Float = 0.0f
     private var mCurrentSensitivity: Float = 1.0f
@@ -279,6 +285,7 @@ class MousePadActivity :
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        binding.touchpad.follow(ev)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> fingerDown = true
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingerDown = false
@@ -307,6 +314,7 @@ class MousePadActivity :
 
         when (actionType) {
             MotionEvent.ACTION_DOWN -> {
+                hideHints()
                 mPrevX = event.x
                 mPrevY = event.y
             }
@@ -586,7 +594,7 @@ class MousePadActivity :
                 return
             }
         }
-        if (p.getBoolean("pref_mousepad_show_keyboard", true)) {
+        if (p.getBoolean("pref_mousepad_show_keyboard", false)) {
             if (hasWindowFocus()) {
                 showKeyboard()
             } else {
@@ -597,19 +605,34 @@ class MousePadActivity :
             hideKeyboard()
         }
 
-        if (p.getBoolean(getString(R.string.mousepad_mouse_buttons_enabled_pref), true)) {
-            binding.mouseButtons.visibility = View.VISIBLE
-        } else {
-            binding.mouseButtons.visibility = View.GONE
-        }
+        val showButtons = p.getBoolean(getString(R.string.mousepad_mouse_buttons_enabled_pref), true)
+        binding.mouseButtons.visibility = if (showButtons) View.VISIBLE else View.GONE
+        binding.touchpad.joined = showButtons
 
         doubleTapDragEnabled = p.getBoolean(getString(R.string.mousepad_doubletap_drag_enabled_pref), true)
-        binding.mousepadInfo.setText(
-            if (doubleTapDragEnabled) R.string.mousepad_info_double_tap
-            else R.string.mousepad_info
+        binding.padHolding.setText(
+            if (singleTapAction == ClickType.LEFT) R.string.pad_holding_tap else R.string.pad_holding_button
         )
+        showHints(gestureHints(singleTapSetting, doubleTapSetting, tripleTapSetting, doubleTapDragEnabled))
 
         prefsApplied = true
+    }
+
+    private fun showHints(hints: List<Pair<Int, Int>>) {
+        val hintViews = binding.padHints
+        hintViews.removeAllViews()
+        for ((gesture, action) in hints) {
+            val row = ItemPadHintBinding.inflate(layoutInflater, hintViews, true)
+            row.gesture.setText(gesture)
+            row.action.setText(action)
+        }
+        hintViews.animate().cancel()
+        hintViews.alpha = 1f
+    }
+
+    /** The hints have done their job once a finger is on the pad. They are back the next time it opens. */
+    private fun hideHints() {
+        if (binding.padHints.alpha == 1f) binding.padHints.animate().alpha(0f).setDuration(160)
     }
 
     private fun isGyroSensorAvailable(): Boolean {

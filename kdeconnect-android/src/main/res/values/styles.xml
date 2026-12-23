@@ -6,8 +6,39 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- NoActionBar because we use a Toolbar widget as ActionBar -->
-    <style name="KdeConnectThemeBase" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
-        <!-- The main color attributes -->
+    <style name="KdeConnectThemeBase" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- The main color attributes. Keep in sync with ui/compose/KdeTheme.kt -->
+        <item name="colorPrimary">@color/riu_primary</item>
+        <item name="colorOnPrimary">@color/riu_on_primary</item>
+        <item name="colorPrimaryContainer">@color/riu_lime</item>
+        <item name="colorOnPrimaryContainer">@color/riu_on_lime</item>
+        <item name="colorSecondary">@color/riu_text_secondary</item>
+        <item name="colorOnSecondary">@color/riu_background</item>
+        <item name="colorSecondaryContainer">@color/riu_raised</item>
+        <item name="colorOnSecondaryContainer">@color/riu_text</item>
+        <item name="colorTertiary">@color/riu_primary</item>
+        <item name="colorOnTertiary">@color/riu_on_primary</item>
+        <item name="colorTertiaryContainer">@color/riu_raised</item>
+        <item name="colorOnTertiaryContainer">@color/riu_text</item>
+        <item name="android:colorBackground">@color/riu_background</item>
+        <item name="colorOnBackground">@color/riu_text</item>
+        <item name="colorSurface">@color/riu_background</item>
+        <item name="colorOnSurface">@color/riu_text</item>
+        <item name="colorSurfaceVariant">@color/riu_raised</item>
+        <item name="colorOnSurfaceVariant">@color/riu_text_secondary</item>
+        <item name="colorSurfaceContainerLowest">@color/riu_background</item>
+        <item name="colorSurfaceContainerLow">@color/riu_card</item>
+        <item name="colorSurfaceContainer">@color/riu_card</item>
+        <item name="colorSurfaceContainerHigh">@color/riu_card</item>
+        <item name="colorSurfaceContainerHighest">@color/riu_raised</item>
+        <item name="colorControlNormal">@color/riu_text_secondary</item>
+        <item name="colorOutline">@color/riu_text_muted</item>
+        <item name="colorOutlineVariant">@color/riu_hairline</item>
+        <item name="colorError">@color/riu_error</item>
+        <item name="fontFamily">@font/plex_sans</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="toolbarStyle">@style/RiuToolbar</item>
+        <item name="seekBarStyle">@style/RiuSeekBar</item>
         <!-- Drawable definitions and overrides -->
 
         <item name="materialCardViewStyle">@style/KdeConnectCardStyle</item>
@@ -56,14 +87,72 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <style name="MainNavigationView">
     </style>
 
+    <style name="RiuNavItemShape" parent="">
+        <item name="cornerSize">10dp</item>
+    </style>
+
+    <style name="RiuToolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/RiuToolbarTitle</item>
+    </style>
+    <style name="RiuToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/plex_sans</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
     <style name="KdeConnectButton.IconButton" parent="Widget.Material3.Button.IconButton.Filled">
         <item name="iconGravity">textStart</item>
-        <item name="cornerRadius">24dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="backgroundTint">@color/riu_lime</item>
+        <item name="iconTint">@color/riu_on_lime</item>
     </style>
 
     <style name="KdeConnectButton.IconButton.Secondary" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="iconGravity">textStart</item>
         <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- One half of the touchpad's lower edge. Corners are set per button, so the outer ones follow the pad -->
+    <style name="RiuPadButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/riu_text</item>
+        <item name="backgroundTint">@color/riu_raised</item>
+    </style>
+    <style name="RiuPadCorners" parent="">
+        <item name="cornerSize">4dp</item>
+    </style>
+    <style name="RiuPadCorners.Left">
+        <item name="cornerSizeBottomLeft">20dp</item>
+    </style>
+    <style name="RiuPadCorners.Right">
+        <item name="cornerSizeBottomRight">20dp</item>
+    </style>
+
+    <style name="RiuIconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="iconTint">@color/riu_icon</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+    <style name="RiuSeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/riu_seek_track</item>
+        <item name="android:thumb">@drawable/riu_seek_thumb</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:minHeight">4dp</item>
+        <item name="android:maxHeight">4dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:thumbOffset">8dp</item>
     </style>
 
     <style name="ActionModeStyle" parent="Widget.AppCompat.ActionMode">
@@ -90,5 +179,14 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
         <item name="android:drawablePadding">4dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="ApproveSetup" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E0F0D</item>
+        <item name="android:colorAccent">#D4F25A</item>
+    </style>
+    <style name="ApproveInvisible" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
     </style>
 </resources>

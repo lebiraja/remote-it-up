@@ -5,6 +5,7 @@
  */
 package org.kde.kdeconnect.ui
 
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -17,9 +18,14 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.OnBackPressedCallback
-import androidx.annotation.StringRes
 import androidx.annotation.UiThread
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.getSystemService
@@ -29,8 +35,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import kotlinx.coroutines.launch
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 import org.kde.kdeconnect.BackgroundService
 import org.kde.kdeconnect.Device
 import org.kde.kdeconnect.Device.PluginsChangedListener
@@ -40,12 +46,21 @@ import org.kde.kdeconnect.base.BaseFragment
 import org.kde.kdeconnect.extensions.setupBottomPadding
 import org.kde.kdeconnect.helpers.security.SslHelper
 import org.kde.kdeconnect.plugins.Plugin
+import org.kde.kdeconnect.plugins.approve.ApprovePlugin
+import org.kde.kdeconnect.plugins.approve.Keys
 import org.kde.kdeconnect.plugins.battery.BatteryPlugin
-import org.kde.kdeconnect.plugins.connectivityreport.ConnectivityReportPlugin
+import org.kde.kdeconnect.plugins.mousepad.MousePadPlugin
+import org.kde.kdeconnect.plugins.mpris.MprisPlugin
+import org.kde.kdeconnect.plugins.runcommand.RunCommandPlugin
+import org.kde.kdeconnect.plugins.share.SharePlugin
 import org.kde.kdeconnect.ui.compose.KdeTheme
+import org.kde.kdeconnect.ui.compose.components.Route
+import org.kde.kdeconnect.ui.compose.screen.device.DeviceAction
 import org.kde.kdeconnect.ui.compose.screen.device.DeviceErrorScreen
 import org.kde.kdeconnect.ui.compose.screen.device.DevicePairingScreen
 import org.kde.kdeconnect.ui.compose.screen.device.DeviceViewModel
+import org.kde.kdeconnect.ui.compose.screen.device.LaptopState
+import org.kde.kdeconnect.ui.compose.screen.device.NowPlaying
 import org.kde.kdeconnect.ui.compose.screen.device.PluginsScreen
 import org.kde.kdeconnect_tp.R
 import org.kde.kdeconnect_tp.databinding.ActivityDeviceBinding
@@ -190,6 +205,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
             (activity as? MainActivity)?.onDeviceSelected(null)
         }
         activity?.addMenuProvider(menuProvider, viewLifecycleOwner)
+        createContent()
         refreshUI()
     }
 
@@ -227,32 +243,21 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
         }
     }
 
-    @UiThread
-    private fun refreshUI() {
-        if (!hasBinding) return // in case onDestroyView has already been called
-        val device = device ?: return
+    private val revision = mutableIntStateOf(0)
 
-        //Once in-app, there is no point in keep displaying the notification if any
-        device.hidePairingNotification()
-
-        if (device.isPaired && device.isReachable) {
-            displayBatteryInfoIfPossible()
-        } else {
-            setActionBarSubtitle(null)
-        }
-
+    private fun createContent() {
         binding.deviceView.apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 KdeTheme(context) {
+                    revision.intValue // read here, so refreshUI() draws this again
+                    val device = device ?: return@KdeTheme
                     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
                     val pairingErrorMessage by viewModel.pairingErrorMessage.collectAsStateWithLifecycle()
 
                     when (device.pairStatus) {
                         PairingHandler.PairState.Paired -> {
                             if (device.isReachable) {
-                                val pluginsWithButtons =
-                                    device.loadedPlugins.values.flatMap { plugin -> plugin.getUiButtons() }
                                 val pluginsNeedPermissions =
                                     device.pluginsWithoutPermissions.values.filter { plugin ->
                                         device.isPluginEnabled(plugin.pluginKey)
@@ -261,11 +266,19 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                                     device.pluginsWithoutOptionalPermissions.values.filter { plugin ->
                                         device.isPluginEnabled(plugin.pluginKey)
                                     }
+                                val linkNames by device.linkNamesFlow.collectAsStateWithLifecycle()
+                                val nowPlaying = nowPlaying(device)
                                 PluginsScreen(
-                                    pluginsWithButtons = pluginsWithButtons,
+                                    laptop = laptopState(device, Route.of(linkNames), nowPlaying),
+                                    actions = actions(device),
                                     pluginsNeedPermissions = pluginsNeedPermissions,
                                     pluginsNeedOptionalPermissions = pluginsNeedOptionalPermissions,
-                                    onButtonClick = { button -> button.onClick(requireActivity()) },
+                                    onOpenMedia = {
+                                        device.getPlugin<MprisPlugin>()?.getUiButtons()?.firstOrNull()?.onClick(requireActivity())
+                                    },
+                                    onPlayPause = {
+                                        device.getPlugin<MprisPlugin>()?.let { shownPlayer(it)?.sendPlayPause() }
+                                    },
                                     actionNeedPermissions = { plugin ->
                                         plugin.permissionExplanationDialog.show(
                                             childFragmentManager,
@@ -281,6 +294,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                                 )
                             } else {
                                 DeviceErrorScreen(
+                                    name = device.name,
                                     message = stringResource(id = R.string.unreachable_description),
                                     isRefreshing = isRefreshing,
                                     onRefresh = { refreshDevicesAction() }
@@ -290,12 +304,14 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
 
                         else -> if (!device.isReachable) {
                             DeviceErrorScreen(
+                                name = device.name,
                                 message = stringResource(id = R.string.unreachable_unpaired_description),
                                 isRefreshing = isRefreshing,
                                 onRefresh = { refreshDevicesAction() }
                             )
                         } else {
                             DevicePairingScreen(
+                                name = device.name,
                                 pairStatus = device.pairStatus,
                                 verificationKey = device.verificationKey ?: "",
                                 pairMessage = pairingErrorMessage,
@@ -323,6 +339,71 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                 }
             }
         }
+    }
+
+    private fun shownPlayer(plugin: MprisPlugin): MprisPlugin.MprisPlayer? =
+        plugin.playingPlayer ?: plugin.playerList.firstNotNullOfOrNull { name -> plugin.getPlayerStatus(name)?.takeIf { it.title.isNotEmpty() } }
+
+    /** What the laptop is playing, kept up to date while the screen is shown. */
+    @Composable
+    private fun nowPlaying(device: Device): NowPlaying? {
+        val plugin = device.getPlugin<MprisPlugin>()
+        var playing by remember(plugin) { mutableStateOf<NowPlaying?>(null) }
+        DisposableEffect(plugin) {
+            val update = {
+                playing = plugin?.let(::shownPlayer)?.let { NowPlaying(it.title, it.artist, it.isPlaying) }
+            }
+            plugin?.setPlayerStatusUpdatedHandler(TAG, update)
+            plugin?.setPlayerListUpdatedHandler(TAG, update)
+            onDispose {
+                plugin?.removePlayerStatusUpdatedHandler(TAG)
+                plugin?.removePlayerListUpdatedHandler(TAG)
+            }
+        }
+        return playing
+    }
+
+    private fun laptopState(device: Device, route: Route, nowPlaying: NowPlaying?): LaptopState {
+        // A laptop without a battery reports -1
+        val battery = device.getPlugin<BatteryPlugin>()?.remoteBatteryInfo?.takeIf { it.currentCharge in 0..100 }
+        val phoneCharge = requireContext().getSystemService<BatteryManager>()
+            ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+        return LaptopState(device.name, route, battery?.currentCharge, battery?.isCharging == true, phoneCharge, nowPlaying)
+    }
+
+    /** Touchpad and sending files are what this is opened for most, so they come first and large. */
+    private fun actions(device: Device): List<DeviceAction> = device.loadedPlugins.values.flatMap { plugin ->
+        plugin.getUiButtons().map { button ->
+            DeviceAction(
+                name = button.name,
+                icon = button.iconRes,
+                main = plugin is MousePadPlugin || plugin is SharePlugin,
+                reading = when (plugin) {
+                    is RunCommandPlugin -> plugin.commandList.size.takeIf { it > 0 }?.toString()
+                    is ApprovePlugin -> getString(if (Keys.laptop(requireContext()) != null) R.string.fingerprint_ready else R.string.fingerprint_not_set_up)
+                    else -> null
+                },
+                onClick = { button.onClick(requireActivity()) },
+            ) to when (plugin) {
+                is MousePadPlugin -> 0
+                is SharePlugin -> 1
+                is MprisPlugin -> 2
+                is RunCommandPlugin -> 3
+                is ApprovePlugin -> 9
+                else -> 5
+            }
+        }
+    }.sortedWith(compareBy({ it.second }, { it.first.name })).map { it.first }
+
+    @UiThread
+    private fun refreshUI() {
+        if (!hasBinding) return // in case onDestroyView has already been called
+        val device = device ?: return
+
+        //Once in-app, there is no point in keep displaying the notification if any
+        device.hidePairingNotification()
+
+        revision.intValue++
         activity?.invalidateOptionsMenu()
     }
 
@@ -362,46 +443,4 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
             }
         }
 
-
-    /**
-     * This method tries to display status info (battery and connectivity) for the remote device.
-     */
-    private fun displayBatteryInfoIfPossible() {
-        val batteryPlugin = device?.getPlugin<BatteryPlugin>()
-        val connectivityPlugin = device?.getPlugin<ConnectivityReportPlugin>()
-
-        val batteryInfo = batteryPlugin?.remoteBatteryInfo
-        val batteryStatus = if (batteryInfo != null) {
-            @StringRes
-            val resId = when {
-                batteryInfo.isCharging -> R.string.battery_status_charging_format
-                BatteryPlugin.isLowBattery(batteryInfo) -> R.string.battery_status_low_format
-                else -> R.string.battery_status_format
-            }
-            activity?.getString(resId, batteryInfo.currentCharge)
-        } else {
-            null
-        }
-
-        val connectivityInfoMap = connectivityPlugin?.remoteConnectivityInfo
-        val connectivityStatus = if (!connectivityInfoMap.isNullOrEmpty()) {
-            connectivityInfoMap.values
-                .map { it.networkType }
-                .filter { it.isNotEmpty() }
-                .distinct()
-                .joinToString(", ")
-                .ifEmpty { null }
-        } else {
-            null
-        }
-
-        val fullSubtitle = when {
-            batteryStatus != null && connectivityStatus != null -> "$batteryStatus  •  $connectivityStatus"
-            batteryStatus != null -> batteryStatus
-            connectivityStatus != null -> connectivityStatus
-            else -> null
-        }
-
-        setActionBarSubtitle(fullSubtitle)
-    }
 }

@@ -83,7 +83,7 @@ class RunCommandPlugin : Plugin() {
     }
 
     override fun getUiButtons(): List<PluginUiButton> {
-        return listOf(PluginUiButton(context.getString(R.string.pref_plugin_runcommand), R.drawable.run_command_plugin_icon_24dp) { parentActivity ->
+        return listOf(PluginUiButton(context.getString(R.string.pref_plugin_runcommand), R.drawable.riu_commands) { parentActivity ->
             val intent = Intent(parentActivity, RunCommandActivity::class.java).apply {
                 putExtra(RunCommandActivity.EXTRA_DEVICE_ID, device.deviceId)
             }

@@ -223,7 +223,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
     }
 
     private fun bluetoothSupportPref(context: Context) = SwitchPreference(context).apply {
-        setDefaultValue(false)
+        setDefaultValue(true)
         key = KEY_BLUETOOTH_ENABLED
         setTitle(R.string.enable_bluetooth)
         onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _: Preference?, newValue: Any ->

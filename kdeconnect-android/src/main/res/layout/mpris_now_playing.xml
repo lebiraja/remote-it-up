@@ -1,32 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <!--
-SPDX-FileCopyrightText: 2021 Art Pinch <leonardo906@mail.ru>
+SPDX-FileCopyrightText: 2014 Albert Vaca Cintora <albertvaka@gmail.com>
+SPDX-FileCopyrightText: 2026 Lebi
 
 SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 -->
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:baselineAligned="false"
     android:orientation="@integer/mpris_now_playing_orientation"
-    android:paddingHorizontal="@dimen/activity_horizontal_margin"
-    android:paddingVertical="@dimen/activity_vertical_margin">
+    android:padding="16dp">
 
-    <ImageView
+    <org.kde.kdeconnect.plugins.mpris.LaptopScreenView
         android:id="@+id/album_art"
         android:layout_width="@dimen/mpris_now_playing_album_width"
         android:layout_height="@dimen/mpris_now_playing_album_height"
-        android:layout_margin="25dp"
+        android:layout_margin="8dp"
         android:layout_weight="@integer/mpris_now_playing_album_weight"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter" />
+        android:importantForAccessibility="no" />
 
-    <include
-        android:id="@+id/mpris_control"
-        layout="@layout/mpris_control"
+    <LinearLayout
+        android:id="@+id/no_players"
+        android:layout_width="@dimen/mpris_now_playing_controls_width"
+        android:layout_height="@dimen/mpris_now_playing_album_height"
+        android:layout_weight="@integer/mpris_now_playing_album_weight"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/no_players_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/riu_text"
+            android:textFontWeight="500"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/mpris_nothing_playing_hint"
+            android:textColor="@color/riu_text_secondary"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <!-- Scrolls when the screen is too short for every control, like in landscape -->
+    <ScrollView
+        android:id="@+id/controls_scroll"
         android:layout_width="@dimen/mpris_now_playing_controls_width"
         android:layout_height="@dimen/mpris_now_playing_controls_height"
-        android:layout_weight="@integer/mpris_now_playing_controls_weight" />
+        android:layout_weight="@integer/mpris_now_playing_controls_weight"
+        android:fillViewport="true"
+        android:visibility="gone">
 
+        <include
+            android:id="@+id/mpris_control"
+            layout="@layout/mpris_control"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
 </LinearLayout>

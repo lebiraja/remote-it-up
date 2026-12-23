@@ -30,7 +30,7 @@ class DigitizerPlugin : Plugin() {
     override fun getUiButtons(): List<PluginUiButton> = listOf(
         PluginUiButton(
             context.getString(R.string.use_digitizer),
-            R.drawable.ic_draw_24dp
+            R.drawable.riu_pen
         ) { parentActivity ->
             val intent = Intent(parentActivity, DigitizerActivity::class.java).apply {
                 putExtra(DigitizerActivity.EXTRA_DEVICE_ID, device.deviceId)

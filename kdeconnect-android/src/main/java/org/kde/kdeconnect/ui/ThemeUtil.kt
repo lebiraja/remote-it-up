@@ -12,7 +12,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.preference.PreferenceManager
-import com.google.android.material.color.DynamicColors
 import org.kde.kdeconnect_tp.R
 
 /**
@@ -64,8 +63,6 @@ object ThemeUtil {
         val appTheme = PreferenceManager
             .getDefaultSharedPreferences(application)
             .getString("theme_pref", DEFAULT_MODE)!!
-        DynamicColors.applyToActivitiesIfAvailable(application)
-        // Registered after DynamicColors so the black overlay wins over the dynamic colors
         application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (isBlack) {

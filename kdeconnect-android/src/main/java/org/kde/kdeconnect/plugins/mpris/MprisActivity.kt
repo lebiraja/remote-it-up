@@ -102,9 +102,9 @@ class MprisActivity : BaseActivity<ActivityMprisBinding>() {
 
         @StringRes
         fun getTitle(position: Int): Int = if (position == 1) {
-            R.string.devices
+            R.string.mpris_tab_speakers
         } else {
-            R.string.mpris_play
+            R.string.mpris_tab_playing
         }
 
         fun onVolumeUp(page: Int) {

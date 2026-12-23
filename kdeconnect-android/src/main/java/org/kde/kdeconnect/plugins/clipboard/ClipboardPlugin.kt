@@ -115,7 +115,7 @@ class ClipboardPlugin : Plugin() {
 
     override fun getUiButtons(): List<PluginUiButton> {
         return if (!canSyncAutomatically(context)) {
-            listOf(PluginUiButton(context.getString(R.string.send_clipboard), R.drawable.ic_baseline_content_paste_24) { _: Activity? ->
+            listOf(PluginUiButton(context.getString(R.string.send_clipboard), R.drawable.riu_clipboard) { _: Activity? ->
                 userInitiatedSendClipboard()
             })
         } else {

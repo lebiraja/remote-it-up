@@ -14,14 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.kde.kdeconnect.PairingHandler
@@ -30,9 +28,17 @@ import org.kde.kdeconnect.ui.compose.components.KdeBodyMediumText
 import org.kde.kdeconnect.ui.compose.components.KdeThemePreviews
 import org.kde.kdeconnect.ui.compose.components.KdeTitleMediumText
 import org.kde.kdeconnect_tp.R
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.unit.sp
+import org.kde.kdeconnect.ui.compose.PlexMono
+import org.kde.kdeconnect.ui.compose.components.LinkScene
+import org.kde.kdeconnect.ui.compose.components.Route
 
 @Composable
 fun DevicePairingScreen(
+    name: String,
     pairStatus: PairingHandler.PairState,
     verificationKey: String,
     pairMessage: String? = null,
@@ -41,6 +47,7 @@ fun DevicePairingScreen(
     onRejectPairing: () -> Unit
 ) {
     DevicePairingScreenContent(
+        name = name,
         pairStatus = pairStatus,
         verificationKey = verificationKey,
         pairMessage = pairMessage,
@@ -52,6 +59,7 @@ fun DevicePairingScreen(
 
 @Composable
 private fun DevicePairingScreenContent(
+    name: String,
     pairStatus: PairingHandler.PairState,
     verificationKey: String,
     pairMessage: String? = null,
@@ -62,8 +70,11 @@ private fun DevicePairingScreenContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = 16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
+        LinkScene(name, Route.NONE, laptopCharge = null, laptopCharging = false, phoneCharge = null)
+
         val finalPairMessage = pairMessage ?: when (pairStatus) {
             PairingHandler.PairState.NotPaired -> stringResource(id = R.string.device_not_paired)
             else -> stringResource(id = R.string.pair_requested)
@@ -71,27 +82,23 @@ private fun DevicePairingScreenContent(
 
         KdeTitleMediumText(
             text = finalPairMessage,
-            modifier = Modifier.padding(bottom = 8.dp)
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 20.sp,
+            modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
         )
 
         KdeBodyMediumText(
             text = stringResource(id = R.string.pairing_explanation),
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 20.dp)
         )
 
         if (pairStatus != PairingHandler.PairState.NotPaired) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 8.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_key),
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 5.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                KdeTitleMediumText(text = verificationKey)
-            }
+            Text(
+                text = verificationKey,
+                fontFamily = PlexMono,
+                fontSize = 32.sp,
+                modifier = Modifier.padding(bottom = 20.dp)
+            )
         }
 
         if (pairStatus == PairingHandler.PairState.Requested) {
@@ -124,7 +131,7 @@ private fun DevicePairingScreenContent(
                     Text(text = stringResource(id = R.string.pairing_accept))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(
+                OutlinedButton(
                     onClick = onRejectPairing,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -140,6 +147,7 @@ private fun DevicePairingScreenContent(
 private fun DevicePairingScreenNotPairedPreview() {
     KdeTheme(context = LocalContext.current) {
         DevicePairingScreenContent(
+            name = "rog",
             pairStatus = PairingHandler.PairState.NotPaired,
             verificationKey = "",
             onRequestPairing = { /* Do nothing */ },
@@ -154,6 +162,7 @@ private fun DevicePairingScreenNotPairedPreview() {
 private fun DevicePairingScreenRequestedPreview() {
     KdeTheme(context = LocalContext.current) {
         DevicePairingScreenContent(
+            name = "rog",
             pairStatus = PairingHandler.PairState.Requested,
             verificationKey = "123456",
             onRequestPairing = { /* Do nothing */ },
@@ -168,6 +177,7 @@ private fun DevicePairingScreenRequestedPreview() {
 private fun DevicePairingScreenRequestedByPeerPreview() {
     KdeTheme(context = LocalContext.current) {
         DevicePairingScreenContent(
+            name = "rog",
             pairStatus = PairingHandler.PairState.RequestedByPeer,
             verificationKey = "123456",
             onRequestPairing = { /* Do nothing */ },

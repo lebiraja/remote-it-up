@@ -220,7 +220,7 @@ class MprisPlugin : Plugin() {
     override fun getUiButtons(): List<PluginUiButton> = listOf(
         PluginUiButton(
             context.getString(R.string.open_mpris_controls),
-            R.drawable.mpris_plugin_action_24dp
+            R.drawable.riu_media
         ) { parentActivity ->
             val intent = Intent(parentActivity, MprisActivity::class.java).apply {
                 putExtra(MprisActivity.EXTRA_DEVICE_ID, device.deviceId)

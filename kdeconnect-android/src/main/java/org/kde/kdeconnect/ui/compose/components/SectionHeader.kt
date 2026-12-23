@@ -22,9 +22,7 @@ fun SectionHeader(title: String) {
         text = title,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(
-            top = 16.dp,
-            start = 16.dp,
-            end = 16.dp
+            top = 24.dp
         ),
     )
 }

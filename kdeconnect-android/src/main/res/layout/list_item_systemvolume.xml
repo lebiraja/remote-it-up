@@ -1,63 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <!--
 SPDX-FileCopyrightText: 2018 Nicolas Fella <nicolas.fella@gmx.de
+SPDX-FileCopyrightText: 2026 Lebi
 
 SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 -->
-
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/sink_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="@color/riu_card"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:contentPadding="8dp"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="8dp">
 
         <RadioButton
             android:id="@+id/systemvolume_label"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
+            android:layout_height="48dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:paddingStart="14dp"
-            android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+            android:paddingHorizontal="8dp"
+            android:textColor="@color/riu_text"
+            android:textSize="16sp"
             tools:text="Device name" />
 
         <LinearLayout
             android:id="@+id/systemvolume_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginTop="8dip"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageButton
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/systemvolume_mute"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@android:color/transparent"
+                style="@style/RiuIconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:contentDescription="@string/mute"
-                android:scaleType="fitXY"
-                android:src="@drawable/ic_volume"/>
+                app:icon="@drawable/riu_volume" />
 
             <SeekBar
                 android:id="@+id/systemvolume_seek"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/mpris_volume"
                 android:max="100" />
-
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

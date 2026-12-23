@@ -11,14 +11,14 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
     <item
         android:id="@+id/menu_show_keyboard"
-        android:icon="@drawable/ic_action_keyboard_24dp"
+        android:icon="@drawable/riu_keyboard"
         android:title="@string/show_keyboard"
         kdeconnect:iconTint="?colorOnBackground"
         kdeconnect:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/menu_open_compose_send"
-        android:icon="@drawable/ic_edit_note_24dp"
+        android:icon="@drawable/riu_compose"
         android:title="@string/open_compose_send"
         kdeconnect:iconTint="?colorOnBackground"
         kdeconnect:showAsAction="ifRoom" />
@@ -26,7 +26,7 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <item
         android:id="@+id/menu_open_mousepad_settings"
         android:title="@string/device_menu_plugins"
-        android:icon="@drawable/ic_settings_24dp"
+        android:icon="@drawable/riu_settings"
         kdeconnect:iconTint="?colorOnBackground"
         kdeconnect:showAsAction="ifRoom"/>
 

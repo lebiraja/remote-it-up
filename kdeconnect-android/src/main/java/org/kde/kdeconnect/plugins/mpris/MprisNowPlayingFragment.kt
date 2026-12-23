@@ -7,6 +7,8 @@ package org.kde.kdeconnect.plugins.mpris
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,11 +24,12 @@ import android.widget.ArrayAdapter
 import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.Toast
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.core.view.MenuProvider
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
+import com.google.android.material.button.MaterialButton
 import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.base.BaseFragment
 import org.kde.kdeconnect.helpers.DEFAULT_MAX_VOLUME
@@ -64,6 +67,7 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
     private var targetPlayerName = ""
     private var targetPlayer: MprisPlayer? = null
     private var showRemainingTime = false
+    private var laptopName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,6 +101,8 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
             return
         }
         targetPlayer = plugin.getPlayerStatus(targetPlayerName)
+        laptopName = device.name
+        binding.noPlayersTitle.text = getString(R.string.mpris_nothing_playing, laptopName)
         registerPluginHandlers()
 
         // Despite being a number, mpris_time_key is a ListPreference, which are always stored as String
@@ -168,8 +174,6 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
             }
         })
 
-        mprisControlBinding.nowPlayingTextview.isSelected = true
-
         addOpenUrlMenuProvider()
     }
 
@@ -215,22 +219,19 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
                 val playerList = plugin.playerList
                 val adapter = ArrayAdapter(
                     activity,
-                    android.R.layout.simple_spinner_item,
+                    R.layout.item_player,
                     playerList.toTypedArray()
                 )
 
-                adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                adapter.setDropDownViewResource(R.layout.item_player)
 
                 mprisControlBinding.playerSpinner.adapter = adapter
 
-                if (playerList.isEmpty()) {
-                    mprisControlBinding.noPlayers.visibility = View.VISIBLE
-                    mprisControlBinding.playerSpinner.visibility = View.GONE
-                    mprisControlBinding.nowPlayingTextview.text = ""
-                } else {
-                    mprisControlBinding.noPlayers.visibility = View.GONE
-                    mprisControlBinding.playerSpinner.visibility = View.VISIBLE
-                }
+                binding.noPlayers.visibility = if (playerList.isEmpty()) View.VISIBLE else View.GONE
+                binding.controlsScroll.visibility = if (playerList.isEmpty()) View.GONE else View.VISIBLE
+                // With one player there is nothing to choose, so its name is only a label
+                mprisControlBinding.playerSpinner.isEnabled = playerList.size > 1
+                mprisControlBinding.playerSpinner.background.alpha = if (playerList.size > 1) 255 else 0
 
                 mprisControlBinding.playerSpinner.onItemSelectedListener =
                     object : AdapterView.OnItemSelectedListener {
@@ -301,22 +302,12 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
             playerStatus = plugin.getEmptyPlayer()
         }
 
-        val song = if (playerStatus.artist.isEmpty()) {
-            playerStatus.title
-        } else {
-            "${playerStatus.title} - ${playerStatus.artist}"
-        }
-        if (mprisControlBinding.nowPlayingTextview.text.toString() != song) {
-            mprisControlBinding.nowPlayingTextview.text = song
-        }
+        mprisControlBinding.nowPlayingTextview.text = playerStatus.title
+        mprisControlBinding.artistTextview.text = playerStatus.artist
+        mprisControlBinding.artistTextview.visibility = if (playerStatus.artist.isEmpty()) View.GONE else View.VISIBLE
 
-        val albumArt = playerStatus.getAlbumArt()
-        if (albumArt == null) {
-            val drawable = ContextCompat.getDrawable(activity, R.drawable.ic_album_art_placeholder)!!
-            binding.albumArt.setImageDrawable(DrawableCompat.wrap(drawable))
-        } else {
-            binding.albumArt.setImageBitmap(albumArt)
-        }
+        binding.albumArt.art = playerStatus.getAlbumArt()
+        binding.albumArt.caption = laptopName
 
         if (playerStatus.isSeekAllowed) {
             mprisControlBinding.positionSeek.max = playerStatus.length.toInt()
@@ -329,15 +320,14 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
 
         val volume = playerStatus.volume
         mprisControlBinding.volumeSeek.progress = volume
-        if (!playerStatus.isSetVolumeAllowed) {
-            mprisControlBinding.volumeSeek.isEnabled = false
-        }
         val isPlaying = playerStatus.isPlaying
         if (isPlaying) {
-            mprisControlBinding.playButton.setIconResource(R.drawable.ic_pause_black)
+            mprisControlBinding.playButton.setIconResource(R.drawable.riu_pause)
+            mprisControlBinding.playButton.contentDescription = getString(R.string.mpris_pause)
             mprisControlBinding.playButton.isEnabled = playerStatus.isPauseAllowed
         } else {
-            mprisControlBinding.playButton.setIconResource(R.drawable.ic_play_black)
+            mprisControlBinding.playButton.setIconResource(R.drawable.riu_play)
+            mprisControlBinding.playButton.contentDescription = getString(R.string.mpris_play)
             mprisControlBinding.playButton.isEnabled = playerStatus.isPlayAllowed
         }
 
@@ -348,17 +338,21 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
         }
 
         val loopStatus = playerStatus.loopStatus
-        when (loopStatus) {
-            "None" -> mprisControlBinding.loopButton.setIconResource(R.drawable.ic_loop_none_black)
-            "Track" -> mprisControlBinding.loopButton.setIconResource(R.drawable.ic_loop_track_black)
-            "Playlist" -> mprisControlBinding.loopButton.setIconResource(R.drawable.ic_loop_playlist_black)
-        }
-        val shuffle = playerStatus.shuffle
-        if (shuffle) {
-            mprisControlBinding.shuffleButton.setIconResource(R.drawable.ic_shuffle_on_black)
-        } else {
-            mprisControlBinding.shuffleButton.setIconResource(R.drawable.ic_shuffle_off_black)
-        }
+        mprisControlBinding.loopButton.setIconResource(
+            if (loopStatus == "Track") R.drawable.riu_repeat_one else R.drawable.riu_repeat
+        )
+        showState(
+            mprisControlBinding.loopButton, loopStatus == "Track" || loopStatus == "Playlist",
+            when (loopStatus) {
+                "Track" -> R.string.mpris_state_track
+                "Playlist" -> R.string.mpris_state_playlist
+                else -> R.string.mpris_state_off
+            },
+        )
+        showState(
+            mprisControlBinding.shuffleButton, playerStatus.shuffle,
+            if (playerStatus.shuffle) R.string.mpris_state_on else R.string.mpris_state_off,
+        )
 
         mprisControlBinding.loopButton.visibility = if (playerStatus.isLoopStatusAllowed) View.VISIBLE else View.GONE
         mprisControlBinding.shuffleButton.visibility = if (playerStatus.isShuffleAllowed) View.VISIBLE else View.GONE
@@ -380,6 +374,14 @@ class MprisNowPlayingFragment : BaseFragment<MprisNowPlayingBinding>(), VolumeKe
             mprisControlBinding.prevButton.visibility = View.GONE
             mprisControlBinding.nextButton.visibility = View.GONE
         }
+    }
+
+    /** Marks a toggle as on with the accent and a raised surface, and says so to a screen reader. */
+    private fun showState(button: MaterialButton, on: Boolean, @StringRes state: Int) {
+        val context = button.context
+        button.iconTint = ColorStateList.valueOf(context.getColor(if (on) R.color.riu_primary else R.color.riu_text_secondary))
+        button.backgroundTintList = ColorStateList.valueOf(if (on) context.getColor(R.color.riu_raised) else Color.TRANSPARENT)
+        ViewCompat.setStateDescription(button, getString(state))
     }
 
     private fun updateTimeViews() {

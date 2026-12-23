@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Remote It Up palette: graphite with one lime accent. Keep in sync with ui/compose/KdeTheme.kt -->
+<resources>
+    <color name="riu_background">#0E0F0D</color>
+    <color name="riu_card">#171816</color>
+    <color name="riu_raised">#232521</color>
+    <color name="riu_text">#F1F2EC</color>
+    <color name="riu_text_secondary">#A3A79A</color>
+    <color name="riu_text_muted">#8A8E81</color>
+    <color name="riu_hairline">#14F1F2EC</color>
+    <color name="riu_primary">#D4F25A</color>
+    <color name="riu_on_primary">#171815</color>
+    <color name="riu_lime">#D4F25A</color>
+    <color name="riu_on_lime">#171815</color>
+    <color name="riu_error">#F2796F</color>
+    <color name="riu_track">#3A3D36</color>
+</resources>

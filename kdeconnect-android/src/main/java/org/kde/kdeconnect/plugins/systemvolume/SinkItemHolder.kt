@@ -5,6 +5,7 @@ import android.widget.SeekBar
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import org.kde.kdeconnect_tp.R.drawable
+import org.kde.kdeconnect_tp.R.string
 import org.kde.kdeconnect_tp.databinding.ListItemSystemvolumeBinding
 
 class SinkItemHolder(
@@ -52,8 +53,8 @@ class SinkItemHolder(
             systemvolumeLabel.isChecked = sink.isDefault
             systemvolumeLabel.text = sink.description
             //Icon
-            val iconRes = if (sink.mute) drawable.ic_volume_mute else drawable.ic_volume
-            systemvolumeMute.setImageResource(iconRes)
+            systemvolumeMute.setIconResource(if (sink.mute) drawable.riu_volume_off else drawable.riu_volume)
+            systemvolumeMute.contentDescription = root.context.getString(if (sink.mute) string.unmute else string.mute)
         }
     }
 

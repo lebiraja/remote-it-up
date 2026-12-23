@@ -16,68 +16,102 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
 
     <include layout="@layout/toolbar" android:id="@+id/toolbar_layout" />
 
-    <RelativeLayout
+    <FrameLayout
         android:id="@+id/mousepad_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:keepScreenOn="true"
-        android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <TextView
-            android:id="@+id/mousepad_info"
-            style="@android:style/TextAppearance.Medium"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
-            android:gravity="center"
-            android:padding="12dip"
-            android:importantForAccessibility="no"
-            android:text="@string/mousepad_info" />
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
 
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <org.kde.kdeconnect.plugins.mousepad.TouchpadView
+                    android:id="@+id/touchpad"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:id="@+id/pad_hints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp" />
+
+                <TextView
+                    android:id="@+id/pad_holding"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/mouse_buttons"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="4dp"
+                android:layoutDirection="ltr"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mouse_click_left"
+                    style="@style/RiuPadButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="3"
+                    android:contentDescription="@string/left_click"
+                    android:text="@string/pad_left"
+                    app:shapeAppearanceOverlay="@style/RiuPadCorners.Left" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mouse_click_middle"
+                    style="@style/RiuPadButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="2"
+                    android:contentDescription="@string/middle_click"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/pad_middle"
+                    app:shapeAppearanceOverlay="@style/RiuPadCorners" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/mouse_click_right"
+                    style="@style/RiuPadButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="3"
+                    android:contentDescription="@string/right_click"
+                    android:text="@string/pad_right"
+                    app:shapeAppearanceOverlay="@style/RiuPadCorners.Right" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Takes the typed keys. It covers the pad but never handles a touch -->
         <org.kde.kdeconnect.plugins.mousepad.KeyListenerView
             android:id="@+id/keyListener"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:focusedByDefault="true"
-            android:layout_above="@id/mouse_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:contentDescription="@string/mousepad_info_no_gestures"
-            />
-
-        <LinearLayout
-                android:id="@+id/mouse_buttons"
-                android:layoutDirection="ltr"
-                android:layout_width="match_parent"
-                android:layout_height="70dp"
-                android:orientation="horizontal"
-                android:layout_alignParentBottom="true">
-
-            <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mouse_click_left"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@string/left_click"
-                    android:layout_weight="3"
-                    app:icon="@drawable/left_click_48dp"
-                    style="@style/KdeConnectButton.IconButton" />
-
-            <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mouse_click_middle"
-                    android:layout_width="wrap_content"
-                    android:contentDescription="@string/middle_click"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    style="@style/KdeConnectButton.IconButton.Secondary" />
-
-            <com.google.android.material.button.MaterialButton
-                    android:id="@+id/mouse_click_right"
-                    android:layout_width="wrap_content"
-                    android:contentDescription="@string/right_click"
-                    android:layout_height="match_parent"
-                    android:layout_weight="3"
-                    app:icon="@drawable/right_click_48dp"
-                    style="@style/KdeConnectButton.IconButton" />
-
-        </LinearLayout>
-    </RelativeLayout>
+            android:defaultFocusHighlightEnabled="false"
+            android:focusedByDefault="true" />
+    </FrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
