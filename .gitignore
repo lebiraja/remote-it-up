@@ -1,0 +1,26 @@
+# Upstream histories of the two forks, kept on this machine only (docs/build.md)
+/.upstream/
+
+# Reference checkout and links to tools that live elsewhere
+/rustdesk/
+/mirrored
+/scrcpy
+
+# Build output
+/package/pkg/
+/package/src/
+/package/*.pkg.tar.zst
+/phonesudo/laptop/target/
+/phonesudo/android/**/build/
+/phonesudo/android/.gradle/
+.kotlin/
+__pycache__/
+
+# Machine-local and secret files
+local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.pem
+*.p12
