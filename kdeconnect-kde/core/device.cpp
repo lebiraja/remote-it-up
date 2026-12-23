@@ -383,6 +383,16 @@ void Device::removeLink(DeviceLink *link)
     Q_EMIT linksChanged();
 }
 
+bool Device::sendPacketOnAllLinks(NetworkPacket &np) const
+{
+    Q_ASSERT(isPaired() && !np.hasPayload());
+    bool sent = false;
+    for (DeviceLink *link : std::as_const(d->m_deviceLinks)) {
+        sent |= link->sendPacket(np);
+    }
+    return sent;
+}
+
 bool Device::sendPacket(NetworkPacket &np)
 {
     Q_ASSERT(isPaired() || np.type() == PACKET_TYPE_PAIR);

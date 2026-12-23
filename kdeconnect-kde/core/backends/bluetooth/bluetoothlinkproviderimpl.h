@@ -7,10 +7,9 @@
 #pragma once
 
 #include <QBluetoothAddress>
-#include <QBluetoothDeviceDiscoveryAgent>
 #include <QBluetoothLocalDevice>
 #include <QBluetoothServer>
-#include <QBluetoothServiceDiscoveryAgent>
+#include <QSet>
 #include <QBluetoothSocket>
 #include <QBluetoothUuid>
 #include <QObject>
@@ -34,13 +33,18 @@ public:
 
     void enable();
     void disable();
+    bool hasLinks() const
+    {
+        return !mLinks.isEmpty();
+    }
 
 public Q_SLOTS:
     virtual void onNetworkChange();
     virtual void onStart();
     virtual void onStop();
     virtual void onLinkDestroyed(const QString &deviceId, DeviceLink *oldPtr);
-    void onStartDiscovery();
+    /** Calls paired phones directly, without scanning */
+    void dialPairedPhones();
     void connectError();
 
 private Q_SLOTS:
@@ -51,25 +55,25 @@ private Q_SLOTS:
     void clientConnected(QPointer<QBluetoothSocket> socket);
     void clientIdentityReceived(const QBluetoothAddress &peerAddress, QSharedPointer<MultiplexChannel> socket);
 
-    void serviceDiscovered(const QBluetoothServiceInfo &info);
-
 Q_SIGNALS:
     void connectionReceived(DeviceLink *);
+    void trustedPhoneConnected(const QBluetoothAddress &address);
 
 private:
-    void addLink(BluetoothDeviceLink *deviceLink, const QString &deviceId);
+    void addLink(BluetoothDeviceLink *deviceLink, const QString &deviceId, const QBluetoothAddress &peer);
     bool isCertificateValid(const DeviceInfo &deviceInfo);
     void tryToInitialise();
     void handleIncomingSocket(QBluetoothSocket *socket);
+    void dial(const QBluetoothAddress &address);
 
     QBluetoothUuid mServiceUuid;
     QPointer<QBluetoothServer> mBluetoothServer;
     QBluetoothServiceInfo mKdeconnectService;
-    QBluetoothServiceDiscoveryAgent *mServiceDiscoveryAgent;
     bool mDisabled;
 
     QMap<QString, DeviceLink *> mLinks;
 
     QMap<QBluetoothAddress, ConnectionMultiplexer *> mSockets;
+    QSet<QBluetoothAddress> mDialing;
     BluetoothLinkProvider *mParent;
 };

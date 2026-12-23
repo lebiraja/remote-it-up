@@ -1,0 +1,21 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "Approve sudo and unlock this computer with your phone's fingerprint reader",
+        "EnabledByDefault": true,
+        "Icon": "fingerprint",
+        "License": "GPL",
+        "Name": "Fingerprint approval"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.remoteitup.approve"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.remoteitup.approve"
+    ]
+}

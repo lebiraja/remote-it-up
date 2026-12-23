@@ -7,6 +7,12 @@
 #include "bluetoothlinkproviderimpl.h"
 
 #include <QBluetoothServiceInfo>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusMetaType>
+#include <QDBusObjectPath>
+#include <QDBusPendingCallWatcher>
+#include <QDBusPendingReply>
 
 #include "bluetoothdevicelink.h"
 #include "bluetoothlinkprovider.h"
@@ -19,14 +25,10 @@
 BluetoothLinkProviderImpl::BluetoothLinkProviderImpl(bool isDisabled, BluetoothLinkProvider *parent)
     : QObject(parent)
     , mServiceUuid(QBluetoothUuid(QStringLiteral("185f3df4-3268-4e3f-9fca-d4d5059915bd")))
-    , mServiceDiscoveryAgent(new QBluetoothServiceDiscoveryAgent(this))
     , mDisabled(isDisabled)
     , mParent(parent)
 {
     qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::ctor executed";
-
-    mServiceDiscoveryAgent->setUuidFilter(mServiceUuid);
-    connect(mServiceDiscoveryAgent, &QBluetoothServiceDiscoveryAgent::serviceDiscovered, this, &BluetoothLinkProviderImpl::serviceDiscovered);
 
     qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::ctor finished";
 }
@@ -39,12 +41,38 @@ void BluetoothLinkProviderImpl::onStart()
     }
 }
 
-void BluetoothLinkProviderImpl::onStartDiscovery()
+using BluezInterfaces = QMap<QString, QVariantMap>;
+using BluezObjects = QMap<QDBusObjectPath, BluezInterfaces>;
+
+void BluetoothLinkProviderImpl::dialPairedPhones()
 {
-    if (!mDisabled && mServiceDiscoveryAgent != nullptr) {
-        qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::onStartDiscovery executed";
-        mServiceDiscoveryAgent->start();
-    }
+    // Service discovery would scan for every device around, which breaks up headphone
+    // audio and drains both batteries. BlueZ already knows which phones are paired.
+    qDBusRegisterMetaType<BluezInterfaces>();
+    qDBusRegisterMetaType<BluezObjects>();
+    const auto query = QDBusMessage::createMethodCall(QStringLiteral("org.bluez"),
+                                                      QStringLiteral("/"),
+                                                      QStringLiteral("org.freedesktop.DBus.ObjectManager"),
+                                                      QStringLiteral("GetManagedObjects"));
+    auto watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(query), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        const QDBusPendingReply<BluezObjects> reply = *watcher;
+        if (reply.isError()) {
+            qCWarning(KDECONNECT_CORE) << "Could not list Bluetooth devices:" << reply.error().message();
+            return;
+        }
+        const BluezObjects objects = reply.value();
+        for (const BluezInterfaces &interfaces : objects) {
+            const QVariantMap device = interfaces.value(QStringLiteral("org.bluez.Device1"));
+            const QVariantMap adapter =
+                objects.value(device.value(QStringLiteral("Adapter")).value<QDBusObjectPath>()).value(QStringLiteral("org.bluez.Adapter1"));
+            const bool isPhone = ((device.value(QStringLiteral("Class")).toUInt() >> 8) & 0x1f) == 0x02;
+            if (isPhone && device.value(QStringLiteral("Paired")).toBool() && adapter.value(QStringLiteral("Powered")).toBool()) {
+                dial(QBluetoothAddress(device.value(QStringLiteral("Address")).toString()));
+            }
+        }
+    });
 }
 
 void BluetoothLinkProviderImpl::tryToInitialise()
@@ -96,8 +124,6 @@ void BluetoothLinkProviderImpl::disable()
         onStop();
         mDisabled = true;
         mBluetoothServer = nullptr;
-
-        mServiceDiscoveryAgent->stop();
     }
 }
 
@@ -122,11 +148,11 @@ void BluetoothLinkProviderImpl::connectError()
     disconnect(socket, &QBluetoothSocket::readyRead, this, nullptr);
     disconnect(socket, QOverload<QBluetoothSocket::SocketError>::of(&QBluetoothSocket::errorOccurred), this, nullptr);
 
-    mSockets.remove(socket->peerAddress());
+    // mSockets is left alone: it may hold a working connection that the phone made meanwhile
     socket->deleteLater();
 }
 
-void BluetoothLinkProviderImpl::addLink(BluetoothDeviceLink *deviceLink, const QString &deviceId)
+void BluetoothLinkProviderImpl::addLink(BluetoothDeviceLink *deviceLink, const QString &deviceId, const QBluetoothAddress &peer)
 {
     qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::addLink executed";
     // Delete the old link first, so Device never holds both
@@ -134,48 +160,37 @@ void BluetoothLinkProviderImpl::addLink(BluetoothDeviceLink *deviceLink, const Q
     mLinks[deviceId] = deviceLink;
 
     Q_EMIT connectionReceived(deviceLink);
+
+    if (KdeConnectConfig::instance().trustedDevices().contains(deviceId)) {
+        Q_EMIT trustedPhoneConnected(peer);
+    }
 }
 
-void BluetoothLinkProviderImpl::serviceDiscovered(const QBluetoothServiceInfo &old_info)
+void BluetoothLinkProviderImpl::dial(const QBluetoothAddress &address)
 {
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered executed ";
-
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered info: " << old_info.device().address() << old_info.serviceName()
-                             << old_info.serviceDescription() << old_info.socketProtocol() << old_info.isValid() << old_info.isComplete()
-                             << old_info.isRegistered() << old_info.serviceClassUuids();
-
-    auto info = *(new QBluetoothServiceInfo(old_info));
-    info.setServiceUuid(mServiceUuid);
-    if (mSockets.contains(info.device().address())) {
-        qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered sockets contains address, returning";
+    if (address.isNull() || mSockets.contains(address) || mDialing.contains(address)) {
         return;
     }
+    qCDebug(KDECONNECT_CORE) << "Calling paired phone" << address;
+    mDialing.insert(address);
 
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered before creating socket";
-    QBluetoothSocket *socket = new QBluetoothSocket(QBluetoothServiceInfo::RfcommProtocol);
+    QBluetoothSocket *socket = new QBluetoothSocket(QBluetoothServiceInfo::RfcommProtocol, this);
     socket->setPreferredSecurityFlags(QBluetooth::Security::Encryption | QBluetooth::Security::Secure);
+    connect(socket, &QObject::destroyed, this, [this, address] {
+        mDialing.remove(address);
+    });
 
     // Delay before sending data
     QPointer<QBluetoothSocket> deleteableSocket = socket;
-    connect(socket, &QBluetoothSocket::connected, this, [this, deleteableSocket]() {
-        QTimer::singleShot(500, this, [this, deleteableSocket]() {
-            qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered after delay, executing clientConnected";
+    connect(socket, &QBluetoothSocket::connected, this, [this, deleteableSocket, address]() {
+        QTimer::singleShot(500, this, [this, deleteableSocket, address]() {
+            mDialing.remove(address);
             clientConnected(deleteableSocket);
         });
     });
+    connect(socket, &QBluetoothSocket::errorOccurred, this, &BluetoothLinkProviderImpl::connectError);
 
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered about to call connect";
-    connect(socket, QOverload<QBluetoothSocket::SocketError>::of(&QBluetoothSocket::errorOccurred), this, &BluetoothLinkProviderImpl::connectError);
-
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl::serviceDiscovered about to call connectToService";
-
-    socket->connectToService(info);
-
-    qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl Connecting to" << info.device().address();
-
-    if (socket->error() != QBluetoothSocket::SocketError::NoSocketError) {
-        qCWarning(KDECONNECT_CORE) << "BluetoothLinkProviderImpl Socket connection error:" << socket->errorString();
-    }
+    socket->connectToService(address, mServiceUuid);
 }
 
 // I'm the new device and I'm connected to the existing device. Time to get data.
@@ -265,7 +280,7 @@ void BluetoothLinkProviderImpl::clientIdentityReceived(const QBluetoothAddress &
         qCDebug(KDECONNECT_CORE) << "BluetoothLinkProviderImpl Handshaking done (I'm the new device)";
 
         // We kill any possible link from this same device
-        addLink(deviceLink, deviceInfo.id);
+        addLink(deviceLink, deviceInfo.id, peer);
 
     } else {
         // Connection might be lost. Delete it.
@@ -389,7 +404,7 @@ void BluetoothLinkProviderImpl::serverDataReceived(const QBluetoothAddress &peer
     }
     BluetoothDeviceLink *deviceLink = new BluetoothDeviceLink(deviceInfo, mParent, mSockets[peer], socket);
 
-    addLink(deviceLink, deviceInfo.id);
+    addLink(deviceLink, deviceInfo.id, peer);
 }
 
 bool BluetoothLinkProviderImpl::isCertificateValid(const DeviceInfo &deviceInfo)

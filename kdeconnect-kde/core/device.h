@@ -115,6 +115,13 @@ public:
     /// virtual for testing purposes.
     virtual bool sendPacket(NetworkPacket &np);
 
+    /**
+     * Sends a packet without payload over every link, eg: Wi-Fi and Bluetooth. A link can be dead
+     * for a while before anyone notices, so this is for packets that can't wait for that. The
+     * other side has to ignore the copies.
+     */
+    bool sendPacketOnAllLinks(NetworkPacket &np) const;
+
     // Dbus operations
 public Q_SLOTS:
     Q_SCRIPTABLE void requestPairing();

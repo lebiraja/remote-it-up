@@ -12,6 +12,7 @@
 #include "../linkprovider.h"
 
 class BluetoothLinkProviderImpl;
+class WalkAwayLock;
 
 class BluetoothLinkProvider : public LinkProvider
 {
@@ -44,9 +45,12 @@ public:
 
 private:
     void updateImpl();
+    void callPhones();
+    void callPhonesSoon();
 
     BluetoothLinkProviderImpl *wrappedInstance;
     QTimer *connectTimer;
+    WalkAwayLock *walkAwayLock = nullptr;
     bool started;
     bool enabled;
 

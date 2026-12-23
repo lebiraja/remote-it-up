@@ -1159,6 +1159,12 @@ Comment[zh_TW]=繪圖平板外掛程式發生錯誤
 Action=Popup
 Urgency=Critical
 
+[Event/phoneLeft]
+Name=Phone out of reach
+Comment=The phone went out of Bluetooth range and the screen is about to lock
+Action=Popup
+Urgency=Critical
+
 [Event/error]
 Name=Error
 Name[ar]=خطأ

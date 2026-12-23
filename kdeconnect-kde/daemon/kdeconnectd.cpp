@@ -46,7 +46,10 @@ static void detectPlatform(int argc, char **argv)
         return;
     }
     if (qstrcmp(sessionType.constData(), "wayland") == 0) {
-        qputenv("QT_QPA_PLATFORM", "wayland");
+        // GNOME only lets a focused Wayland window see the clipboard, so clipboard sync would do
+        // nothing. It keeps the X11 clipboard in sync for everyone.
+        const bool gnome = qgetenv("XDG_CURRENT_DESKTOP").contains("GNOME") && qEnvironmentVariableIsSet("DISPLAY");
+        qputenv("QT_QPA_PLATFORM", gnome ? "xcb" : "wayland");
     } else if (qstrcmp(sessionType.constData(), "x11") == 0) {
         qputenv("QT_QPA_PLATFORM", "xcb");
     }

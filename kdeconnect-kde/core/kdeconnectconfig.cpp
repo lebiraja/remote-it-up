@@ -95,13 +95,16 @@ void KdeConnectConfig::setDisabledLinkProviders(const QStringList disabledProvid
     d->m_config->sync();
 }
 
+bool KdeConnectConfig::lockWhenPhoneLeaves() const
+{
+    return d->m_config->value(QStringLiteral("lock_when_phone_leaves"), true).toBool();
+}
+
 QStringList KdeConnectConfig::disabledLinkProviders() const
 {
-    // BluetoothLinkProvider is disabled by default because it causes
-    // issues with other BT devices:
-    // - https://bugs.kde.org/show_bug.cgi?id=520578
-    // - https://bugs.kde.org/show_bug.cgi?id=513536
-    return d->m_config->value(QStringLiteral("disabled_providers_v2"), QStringList{QStringLiteral("bluetooth"), QStringLiteral("loopback")}).toStringList();
+    // Upstream also disables bluetooth, because its scanning disturbs other devices
+    // (https://bugs.kde.org/show_bug.cgi?id=513536). This fork does not scan.
+    return d->m_config->value(QStringLiteral("disabled_providers_v2"), QStringList{QStringLiteral("loopback")}).toStringList();
 }
 
 static DeviceType detectPlatformDeviceType()

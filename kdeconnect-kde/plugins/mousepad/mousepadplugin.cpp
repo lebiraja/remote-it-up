@@ -33,11 +33,13 @@ MousepadPlugin::MousepadPlugin(QObject *parent, const QVariantList &args)
 #elif defined(Q_OS_MACOS)
     m_impl = new MacOSRemoteInput(this);
 #else
-    if (QGuiApplication::platformName().startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
+    // On GNOME the daemon runs on Xwayland, but X11 events would only reach X11 windows
+    const bool waylandSession = qgetenv("XDG_SESSION_TYPE") == "wayland";
+    if (waylandSession || QGuiApplication::platformName().startsWith(QLatin1String("wayland"), Qt::CaseInsensitive)) {
         m_impl = new WaylandRemoteInput(this);
     }
 #if WITH_X11
-    if (QGuiApplication::platformName() == QLatin1String("xcb")) {
+    if (!waylandSession && QGuiApplication::platformName() == QLatin1String("xcb")) {
         m_impl = new X11RemoteInput(this);
     }
 #endif

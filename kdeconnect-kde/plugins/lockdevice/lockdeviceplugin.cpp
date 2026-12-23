@@ -96,15 +96,12 @@ void LockDevicePlugin::receivePacket(const NetworkPacket &np)
     }
 
     if (np.has(QStringLiteral("setLocked"))) {
-        const bool lock = np.get<bool>(QStringLiteral("setLocked"));
-        bool success = false;
-        if (lock) {
-            m_login1Interface.Lock();
-            success = m_login1Interface.lockedHint();
-            NetworkPacket np(PACKET_TYPE_LOCK, {{QStringLiteral("lockResult"), success}});
+        // Unlocking needs a signed fingerprint approval, see plugins/approve. Being paired is not enough.
+        if (np.get<bool>(QStringLiteral("setLocked"))) {
+            QDBusPendingReply<> reply = m_login1Interface.Lock();
+            reply.waitForFinished();
+            NetworkPacket np(PACKET_TYPE_LOCK, {{QStringLiteral("lockResult"), !reply.isError()}});
             sendPacket(np);
-        } else {
-            m_login1Interface.Unlock();
         }
 
         sendState();

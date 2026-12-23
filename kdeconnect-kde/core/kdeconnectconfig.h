@@ -38,6 +38,9 @@ public:
     void setDisabledLinkProviders(const QStringList disabledProviders);
     QStringList disabledLinkProviders() const;
 
+    /** Lock the screen when a paired phone goes out of Bluetooth range */
+    bool lockWhenPhoneLeaves() const;
+
     /*
      * Trusted devices
      */

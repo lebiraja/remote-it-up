@@ -685,9 +685,9 @@ void LanLinkProvider::enableKeepAlive(QSslSocket *socket)
         setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &cnt, sizeof(cnt));
 #endif
 #ifdef TCP_USER_TIMEOUT
-        // Force unacknowledged retransmissions to abort after 60s
-        // (matches idle + intvl * cnt), preventing 15-minute retransmit delays
-        unsigned int userTimeout = 60000; // milliseconds
+        // Force unacknowledged retransmissions to abort after 10s, preventing 15-minute
+        // retransmit delays. Short, so that Bluetooth takes over while someone waits for sudo.
+        unsigned int userTimeout = 10000; // milliseconds
         setsockopt(fd, IPPROTO_TCP, TCP_USER_TIMEOUT, &userTimeout, sizeof(userTimeout));
 #endif
     }

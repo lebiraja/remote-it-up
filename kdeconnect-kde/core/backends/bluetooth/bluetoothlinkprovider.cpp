@@ -15,6 +15,9 @@
 
 #include "bluetoothlinkproviderimpl.h"
 #include "core_debug.h"
+#include "daemon.h"
+#include "kdeconnectconfig.h"
+#include "walkawaylock.h"
 
 #ifdef Q_OS_LINUX
 static const QString BLUEZ_SERVICE = QStringLiteral("org.bluez");
@@ -29,7 +32,8 @@ BluetoothLinkProvider::BluetoothLinkProvider(bool isDisabled)
     , bluezRunning(false)
 #endif
 {
-    connectTimer->setInterval(30000);
+    connectTimer->setSingleShot(true);
+    connect(connectTimer, &QTimer::timeout, this, &BluetoothLinkProvider::callPhones);
 
 #ifdef Q_OS_LINUX
     // Qt Bluetooth makes blocking DBus calls to BlueZ, which gets DBus-activated if it's not running.
@@ -94,6 +98,7 @@ void BluetoothLinkProvider::onNetworkChange()
 {
     if (wrappedInstance) {
         wrappedInstance->onNetworkChange();
+        callPhonesSoon();
     }
 }
 
@@ -101,6 +106,7 @@ void BluetoothLinkProvider::onLinkDestroyed(const QString &a, DeviceLink *b)
 {
     if (wrappedInstance) {
         wrappedInstance->onLinkDestroyed(a, b);
+        callPhonesSoon();
     }
 }
 
@@ -131,6 +137,29 @@ void BluetoothLinkProvider::startBluezAsync()
 }
 #endif
 
+static const int FIRST_CALL_MS = 3000; // Wi-Fi gets a head start
+static const int SLOWEST_CALL_MS = 5 * 60 * 1000;
+static const int LOCK_GRACE_MS = 8000; // enough to connect again after a glitch
+
+void BluetoothLinkProvider::callPhonesSoon()
+{
+    if (wrappedInstance) {
+        connectTimer->start(FIRST_CALL_MS);
+    }
+}
+
+void BluetoothLinkProvider::callPhones()
+{
+    // Wi-Fi is preferred, but Bluetooth stays connected as well: it takes over at once and it is
+    // what tells that the phone left. Calling an absent phone keeps the radio busy for some
+    // seconds, so do it less and less often until something changes.
+    if (!wrappedInstance || wrappedInstance->hasLinks()) {
+        return;
+    }
+    wrappedInstance->dialPairedPhones();
+    connectTimer->start(qBound(FIRST_CALL_MS, connectTimer->interval() * 2, SLOWEST_CALL_MS));
+}
+
 void BluetoothLinkProvider::updateImpl()
 {
     // Creates or destroys wrappedInstance, which should exist only when started, enabled and BlueZ is running
@@ -144,9 +173,22 @@ void BluetoothLinkProvider::updateImpl()
         qCDebug(KDECONNECT_CORE) << "Starting the Bluetooth link provider";
         wrappedInstance = new BluetoothLinkProviderImpl(false, this);
         connect(wrappedInstance, &BluetoothLinkProviderImpl::connectionReceived, this, &BluetoothLinkProvider::onNewDeviceLink);
-        connect(connectTimer, &QTimer::timeout, wrappedInstance, &BluetoothLinkProviderImpl::onStartDiscovery);
         wrappedInstance->onStart();
-        connectTimer->start();
+        if (!walkAwayLock && KdeConnectConfig::instance().lockWhenPhoneLeaves()) {
+            walkAwayLock = new WalkAwayLock(LOCK_GRACE_MS, this);
+            connect(walkAwayLock, &WalkAwayLock::aboutToLock, this, [this] {
+                Daemon::instance()->sendSimpleNotification(QStringLiteral("phoneLeft"),
+                                                           i18n("Phone out of reach"),
+                                                           i18n("Locking the screen in a few seconds"),
+                                                           QStringLiteral("system-lock-screen"));
+                connectTimer->start(0); // in case it was only a glitch
+            });
+        }
+        if (walkAwayLock) {
+            connect(wrappedInstance, &BluetoothLinkProviderImpl::trustedPhoneConnected, walkAwayLock, &WalkAwayLock::phoneConnected);
+        }
+        connect(Daemon::instance(), &Daemon::deviceVisibilityChanged, this, &BluetoothLinkProvider::callPhonesSoon, Qt::UniqueConnection);
+        callPhonesSoon();
     } else if (!shouldRun && wrappedInstance) {
 #ifdef Q_OS_MACOS
         // QtBluetooth on macOS keeps a dangling listener after the QBluetoothServer is destroyed,
