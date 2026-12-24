@@ -40,3 +40,6 @@ Bluetooth nearness can be relayed. Only a signed fingerprint approval unlocks, a
 
 ## 2026-12-24 Desktop widgets as our own GNOME extension
 eww and similar need the layer-shell protocol, which GNOME does not support.
+
+## 2026-12-24 The desktop panel follows Ship Console, not the app
+It shares the desktop with Lebi's own teal widgets, so it uses their look. Graphite and lime stay in the phone and laptop apps.
