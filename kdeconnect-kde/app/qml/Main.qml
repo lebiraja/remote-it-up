@@ -64,12 +64,26 @@ Kirigami.ApplicationWindow {
         }
     }
 
+    /** Shows the copied notes, one of them if @p key is given. Works without the phone. */
+    function openNotes(key) {
+        root.pendingDeviceId = "";
+        const page = pageStack.items[0];
+        if (page instanceof NotesPage) {
+            if (key) {
+                page.open(key);
+            }
+            return;
+        }
+        pageStack.clear();
+        pageStack.push(Qt.resolvedUrl("NotesPage.qml"), {selected: key});
+    }
+
     DevicesModel {
         id: devicesModel
         onBusyChanged: (busy) => {
             if (!busy && root.pendingDeviceId) {
                 root.openDevice(root.pendingDeviceId, root.pendingPluginConfig);
-            } else if (!busy && devicesModel.count === 1 && !(pageStack.items[0] instanceof DevicePage)) {
+            } else if (!busy && devicesModel.count === 1 && !(pageStack.items[0] instanceof DevicePage) && !(pageStack.items[0] instanceof NotesPage)) {
                 // With a single phone there is nothing to choose
                 root.openDevice(devicesModel.getDevice(0).id(), "");
             }
@@ -255,9 +269,43 @@ Kirigami.ApplicationWindow {
                 }
             }
 
-            Item {
-                Layout.fillHeight: true
+            QQC2.ItemDelegate {
+                id: notesButton
                 Layout.fillWidth: true
+                Layout.bottomMargin: 6
+                text: i18nd("kdeconnect-app", "Notes")
+                highlighted: pageStack.items[0] instanceof NotesPage
+                leftPadding: 16
+                topPadding: 10
+                bottomPadding: 10
+                onClicked: {
+                    root.openNotes("");
+                    if (drawer.modal) {
+                        drawer.close();
+                    }
+                }
+                contentItem: RowLayout {
+                    spacing: 14
+                    Kirigami.Icon {
+                        source: "qrc:/remoteitup/notes.svg"
+                        isMask: true
+                        color: Kirigami.Theme.textColor
+                        Layout.preferredWidth: 20
+                        Layout.preferredHeight: 20
+                    }
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: notesButton.text
+                        font.weight: Font.Medium
+                    }
+                }
+                background: Rectangle {
+                    anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                    radius: 10
+                    color: notesButton.highlighted || notesButton.hovered ? Kirigami.Theme.alternateBackgroundColor : "transparent"
+                    border.width: notesButton.visualFocus ? 2 : 0
+                    border.color: Kirigami.Theme.textColor
+                }
             }
 
             QQC2.ToolBar {

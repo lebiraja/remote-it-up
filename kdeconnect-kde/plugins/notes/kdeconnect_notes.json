@@ -1,0 +1,17 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "Copies your Edge Notes from the phone. The diary stays on the phone.",
+        "EnabledByDefault": true,
+        "Icon": "view-pim-notes",
+        "License": "GPL",
+        "Name": "Notes"
+    },
+    "X-KdeConnect-OutgoingPacketType": ["kdeconnect.remoteitup.notes.request"],
+    "X-KdeConnect-SupportedPacketType": ["kdeconnect.remoteitup.notes"]
+}
