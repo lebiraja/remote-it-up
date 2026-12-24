@@ -27,7 +27,7 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 2. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 3. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
 4. Try package 0.3.0 on the real devices: notes, camera window, power, webcam in a call, walking away and back.
-5. Wi-Fi Direct for mirroring without a shared network.
+5. Wi-Fi Direct for mirroring without a shared network. Tried and possible, see `docs/wifi-direct.md`.
 
 ## Cold-start context
 Everything is in this repo; both forks are ordinary folders. Build with `docs/build.md`. The phone design pieces are `LinkScene.kt`, `TouchpadView.kt`, `LaptopScreenView.kt` and the `riu_*` resources; new pages should reuse them. Test on an emulator in a private network namespace, not on Lebi's phone, unless Lebi agrees first.

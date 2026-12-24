@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 13:15] — Wi-Fi Direct tried with the real phone
+**What:** It works: a separate link beside the laptop's Wi-Fi, no root, no pop-up seen, 50 to 130 Mbit/s. Not possible while the phone's hotspot is on. Findings and build steps in `docs/wifi-direct.md`.
+**Why:** Asked for by Lebi. Lebi's rule: everything has to work over the phone's hotspot, as it does today.
+**State:** Research only, no code. The laptop on another Wi-Fi during the link is not tested.
+**Next:** Later. First test that missing case, then build.
+
 ## [2026-12-24 12:50] — Tasks from the notes, and Wi-Fi Direct looked into
 **What:** The laptop takes the list under "Action items" or "To do" out of each summary. The widget shows the three newest open tasks above the notes, the Notes page all of them with "Show done". Ticks are kept on the laptop only. Package 0.4.0-1. `docs/wifi-direct.md` has the Wi-Fi Direct findings; nothing of it is built.
 **Why:** Asked for by Lebi.
