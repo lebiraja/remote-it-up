@@ -9,6 +9,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 - Lock, sleep, restart or shut down the laptop from the phone.
 - The phone on the GNOME desktop: battery, notifications and quick buttons.
 - See and control the phone's screen, or use its camera as a webcam.
+- Notes and recordings from Edge Notes, copied to the laptop.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.
 
@@ -21,7 +22,7 @@ Built for one setup: Arch Linux (CachyOS) with GNOME on Wayland, and an Android 
 | `phonesudo/laptop/` | Root helper and PAM module for fingerprint approval |
 | `phonesudo/android/` | The first, separate phone app. Replaced by `plugins/approve`, kept for reference |
 | `mirror/` | `mirrored`, the script behind mirroring and the webcam |
-| `gnome/` | GNOME extension: the phone panel on the desktop |
+| `gnome/` | GNOME extension: the phone panel and the notes on the desktop |
 | `package/` | One Arch package for the whole laptop side |
 | `design/` | Screenshots |
 
