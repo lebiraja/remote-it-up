@@ -8,6 +8,8 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {Tank} from './tank.js';
+
 const APP = 'org.kde.kdeconnect.app.desktop';
 const FLASH_MS = 2500;
 
@@ -57,7 +59,7 @@ class RiuLinkLine extends St.DrawingArea {
     }
 });
 
-/** A button like the ones in Quick Settings, optionally with a second part at its end. */
+/** A button with an icon and a line or two of text, optionally with a second part at its end. */
 const Pill = GObject.registerClass(
 class RiuPill extends St.BoxLayout {
     constructor({title, subtitle = '', icon, onClick, extra = null}) {
@@ -152,41 +154,52 @@ class RiuNotificationRow extends St.BoxLayout {
     }
 });
 
+/** One sheet of glass: the outer actor carries the blurred wallpaper, the inner one the tint. */
+const Pane = GObject.registerClass(
+class RiuPane extends St.Bin {
+    constructor(...children) {
+        super({style_class: 'riu-glass', reactive: true, x_expand: true});
+        const box = column({style_class: 'riu-pane', x_expand: true});
+        children.forEach(child => box.add_child(child));
+        this.set_child(box);
+    }
+});
+
 export const PhonePanel = GObject.registerClass(
-class RiuPhonePanel extends St.Bin {
+class RiuPhonePanel extends St.BoxLayout {
     /** @param phone where state and actions come from; it calls update() */
     constructor(phone) {
-        // The outer actor carries the blurred wallpaper, the inner one the tint
-        super({style_class: 'riu-backdrop', reactive: true});
+        super({style_class: 'riu-backdrop', orientation: Clutter.Orientation.VERTICAL});
         this._phone = phone;
         this._camera = 'back';
 
-        const box = column({style_class: 'riu-panel'});
-        this.set_child(box);
-
         const header = new St.BoxLayout({style_class: 'riu-header'});
-        const names = column({x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        this._name = label('riu-name');
-        this._route = label('riu-route');
-        names.add_child(this._name);
-        names.add_child(this._route);
-        header.add_child(names);
-        this._battery = new St.BoxLayout({style_class: 'riu-battery', y_align: Clutter.ActorAlign.CENTER});
-        this._batteryIcon = new St.Icon({style_class: 'riu-pill-icon', y_align: Clutter.ActorAlign.CENTER});
-        this._batteryText = label('riu-battery-text');
-        this._battery.add_child(this._batteryIcon);
-        this._battery.add_child(this._batteryText);
-        header.add_child(this._battery);
+        this._name = label('riu-name', {x_expand: true});
+        header.add_child(this._name);
         const open = new St.Button({
             style_class: 'riu-round', can_focus: true, y_align: Clutter.ActorAlign.CENTER, accessible_name: 'Open Remote It Up',
             child: new St.Icon({icon_name: 'view-app-grid-symbolic', style_class: 'riu-pill-icon'}),
         });
         open.connect('clicked', () => Shell.AppSystem.get_default().lookup_app(APP)?.activate());
         header.add_child(open);
-        box.add_child(header);
 
+        this._route = label('riu-route');
+        this._charge = new St.BoxLayout({style_class: 'riu-charge', y_expand: true, y_align: Clutter.ActorAlign.END});
+        this._chargeText = label('riu-charge-text');
+        this._chargeNote = label('riu-caption', {text: 'Charging'});
+        this._charge.add_child(this._chargeText);
+        this._charge.add_child(this._chargeNote);
+
+        const facts = column({x_expand: true});
+        facts.add_child(header);
+        facts.add_child(this._route);
+        facts.add_child(this._charge);
+        this._tank = new Tank();
+        const top = new St.BoxLayout({style_class: 'riu-phone'});
+        top.add_child(this._tank);
+        top.add_child(facts);
         this._line = new LinkLine();
-        box.add_child(this._line);
+        this.add_child(new Pane(top, this._line));
 
         this._screen = new Pill({
             title: 'See screen', icon: 'phone-symbolic',
@@ -210,19 +223,35 @@ class RiuPhonePanel extends St.Bin {
             onClick: () => this._do(this._files, () => phone.sendFiles(),
                 count => count === 0 ? '' : count === 1 ? 'Sending 1 file' : `Sending ${count} files`),
         });
-        this._actions = column({style_class: 'riu-actions'});
-        for (const pills of [[this._screen, this._webcam], [this._ring, this._clipboard], [this._files]]) {
+        const actions = column({style_class: 'riu-actions'});
+        for (const pills of [[this._screen, this._ring], [this._webcam], [this._clipboard, this._files]]) {
             const row = new St.BoxLayout({style_class: 'riu-row'});
             row.layout_manager.homogeneous = true;
             pills.forEach(pill => row.add_child(pill));
-            this._actions.add_child(row);
+            actions.add_child(row);
         }
-        box.add_child(this._actions);
+        this._actions = new Pane(actions);
+        this.add_child(this._actions);
 
         this._notifications = column({style_class: 'riu-notifications'});
-        box.add_child(this._notifications);
+        this._inbox = new Pane(this._notifications);
+        this.add_child(this._inbox);
 
         this.update(phone.state);
+    }
+
+    /** Puts the blurred wallpaper, one picture as big as the whole panel, behind each pane. */
+    setBackdrop(uri) {
+        if (uri)
+            this.remove_style_class_name('riu-plain');
+        else
+            this.add_style_class_name('riu-plain');
+        const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
+        const px = v => `${Math.round(v / scaleFactor)}px`;
+        for (const pane of this.get_children()) {
+            pane.set_style(uri ? `background-image: url("${uri}"); background-position: 0px ${px(-pane.y)}; ` +
+                `background-size: ${px(this.width)} ${px(this.height)};` : null);
+        }
     }
 
     update(state) {
@@ -237,25 +266,32 @@ class RiuPhonePanel extends St.Bin {
         else
             this.add_style_class_name('away');
 
-        this._battery.visible = charge >= 0;
-        this._batteryText.text = `${charge}%`;
-        const level = Math.min(100, Math.max(0, Math.floor(charge / 10) * 10));
-        this._batteryIcon.icon_name = level === 100 && charging ? 'battery-level-100-charged-symbolic'
-            : `battery-level-${level}${charging ? '-charging' : ''}-symbolic`;
+        this._charge.visible = charge >= 0;
+        this._chargeText.text = `${charge}%`;
+        this._chargeNote.visible = charging && reachable;
+        this._tank.setCharge(charge);
+        // Out of reach it is only the last known level
+        this._tank.opacity = this._charge.opacity = reachable ? 255 : 120;
 
         this._screen.setOn(mirror.includes('screen'));
-        this._screen.setText(mirror.includes('screen') ? 'Close screen' : 'See screen', '');
+        this._screen.setText('See screen', mirror.includes('screen') ? 'On' : '');
         this._showWebcam();
 
         this._actions.visible = reachable;
-        this._notifications.visible = reachable;
+        this._inbox.visible = reachable;
         this._notifications.destroy_all_children();
-        for (const n of notifications) {
-            this._notifications.add_child(new NotificationRow(n,
-                () => this._phone.dismiss(n.id).catch(e => console.warn(`Remote It Up: ${e.message}`))));
-        }
-        if (notifications.length === 0)
+        if (notifications.length === 0) {
             this._notifications.add_child(label('riu-empty', {text: 'No phone notifications'}));
+            return;
+        }
+        this._notifications.add_child(label('riu-heading', {text: 'Notifications'}));
+        notifications.forEach((n, i) => {
+            const row = new NotificationRow(n,
+                () => this._phone.dismiss(n.id).catch(e => console.warn(`Remote It Up: ${e.message}`)));
+            if (i > 0)
+                row.add_style_class_name('riu-ruled');
+            this._notifications.add_child(row);
+        });
     }
 
     _webcamOn() {

@@ -103,7 +103,7 @@ export default class RemoteItUpExtension extends Extension {
         const [width, height] = this._panel.get_size();
         const zoomed = this._background.get_string('picture-options') === 'zoom';
         if (!monitor || !this._wallpaper || !zoomed || width < 1 || height < 1) {
-            this._panel.set_style(null);
+            this._panel.setBackdrop(null);
             return;
         }
         const cancellable = this._cancellable;
@@ -113,7 +113,7 @@ export default class RemoteItUpExtension extends Extension {
             file.delete_async(GLib.PRIORITY_LOW, null, null);
             return;
         }
-        this._panel.set_style(`background-image: url("${file.get_uri()}");`);
+        this._panel.setBackdrop(file.get_uri());
         forgetOthers(file);
     }
 }
