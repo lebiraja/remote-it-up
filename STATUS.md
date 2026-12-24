@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 10:50] — Phone panel moved to the left edge
+**What:** 30px from the left and 60px from the top, the same margins as Lebi's own widgets on the right (`ship-console@lebi`, a separate project).
+**Why:** Asked for by Lebi after seeing it on the real desktop.
+**State:** Installed, loads at the next login. Position checked in a headless GNOME.
+**Next:** The right side is already taken by Lebi's own widgets, so the clock, music, calendar and to-do idea needs a new decision.
+
 ## [2026-12-24 10:40] — Phone panel on the desktop
 **What:** GNOME extension `gnome/remote-it-up@lebi`: battery, link line, last 3 notifications, and buttons for screen, webcam, ring, clipboard and files. Quick Settings shapes, our graphite and lime.
 **Why:** Asked for by Lebi, for the empty desktop.

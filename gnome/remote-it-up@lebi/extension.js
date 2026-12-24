@@ -13,9 +13,9 @@ import {blurredWallpaper, forgetOthers} from './backdrop.js';
 import {PhonePanel} from './panel.js';
 import {Phone} from './phone.js';
 
-// Where the panel's top left corner goes, in fractions of the main screen
-const LEFT = 0.21;
-const TOP = 0.13;
+// Gap to the main screen's left and top edge, the same as Lebi's widgets on the right
+const LEFT = 30;
+const TOP = 60;
 
 export default class RemoteItUpExtension extends Extension {
     enable() {
@@ -60,7 +60,7 @@ export default class RemoteItUpExtension extends Extension {
         this._panel.visible = Boolean(monitor);
         if (!monitor)
             return;
-        this._panel.set_position(monitor.x + Math.round(monitor.width * LEFT), monitor.y + Math.round(monitor.height * TOP));
+        this._panel.set_position(monitor.x + LEFT, monitor.y + TOP);
         this._drawSoon();
     }
 
