@@ -38,4 +38,5 @@ set_tests_properties(notificationstest pluginloadtest PROPERTIES ENVIRONMENT "QT
 if (LINUX)
     ecm_add_test(camerafeedtest.cpp ../app/camera/camerafeed.cpp ../app/camera/cameracontrol.cpp TEST_NAME camerafeedtest LINK_LIBRARIES Qt::DBus Qt::Multimedia Qt::Qml Qt::Test)
     ecm_add_test(notesstoretest.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesstoretest LINK_LIBRARIES Qt::Core Qt::Test)
+    ecm_add_test(notesplugintest.cpp testdevice.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesplugintest LINK_LIBRARIES ${kdeconnect_libraries})
 endif()
