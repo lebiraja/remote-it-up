@@ -67,6 +67,7 @@ The camera window (`app/camera`) reads the same device as any video call would. 
 ### Notes
 Edge Notes is Lebi's own recorder app for the phone. `plugins/notes` on the laptop asks for the list 3 s after the phone connects (at most every 10 minutes) and when the phone says something changed. It then fetches what is new, one note at a time, and the recordings after the texts. Recordings only come over Wi-Fi, and only while 2 GB stay free. Nothing polls.
 
+- A note is copied once it is finished: transcript, speakers and summary. While it is summarized again, the laptop keeps the copy it has.
 - A note deleted on the phone stays on the laptop, marked as no longer on the phone.
 - A note moved into the diary is removed from the laptop. Edge Notes remembers such notes even after they are deleted, and the laptop asks again after each recording, in case one moved meanwhile.
 - A note deleted on the laptop but still on the phone is copied again.

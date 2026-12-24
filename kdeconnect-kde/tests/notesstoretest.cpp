@@ -36,9 +36,9 @@ class NotesStoreTest : public QObject
                 {u"summary"_s, u"## Summary\n- **Ship** the panel\n\n## Action items\n- [ ] Buy tea"_s},
                 {u"segments"_s, QJsonArray{QJsonObject{{u"start"_s, 61000}, {u"end"_s, 64000}, {u"speaker"_s, u"Priya"_s}, {u"text"_s, u"Hello there"_s}}}}};
     }
-    static QJsonArray phone(const QString &key, const QString &revision = u"r1"_s, qint64 audio = 0)
+    static QJsonArray phone(const QString &key, const QString &revision = u"r1"_s, qint64 audio = 0, const QString &status = u"done"_s)
     {
-        return {QJsonObject{{u"key"_s, key}, {u"revision"_s, revision}, {u"audioBytes"_s, audio}}};
+        return {QJsonObject{{u"key"_s, key}, {u"revision"_s, revision}, {u"audioBytes"_s, audio}, {u"status"_s, status}}};
     }
     QStringList folders() const
     {
@@ -87,6 +87,23 @@ private Q_SLOTS:
         QVERIFY(notes.compare(phone(u"1-5"_s)).notes.isEmpty());
         QVERIFY(store().compare(phone(u"1-5"_s)).notes.isEmpty()); // also after a restart
         QCOMPARE(notes.compare(phone(u"1-5"_s, u"r2"_s)).notes, QStringList{u"1-5"_s});
+    }
+
+    void waitsUntilTheNoteIsFinished()
+    {
+        NotesStore notes = store();
+        for (const QString &status : {u"working"_s, u"no_text"_s, u"no_summary"_s, u"failed"_s, QString()}) {
+            const auto wanted = notes.compare(phone(u"1-5"_s, u"r1"_s, 9, status));
+            QVERIFY(wanted.notes.isEmpty() && wanted.audio.isEmpty());
+        }
+        QCOMPARE(notes.compare(phone(u"1-5"_s, u"r1"_s, 9)).audio, QStringList{u"1-5"_s});
+        // Summarized again: the copy stays, and is not taken for deleted
+        QVERIFY(notes.save(note(u"1-5"_s, u"Plan"_s)));
+        QVERIFY(notes.compare(phone(u"1-5"_s, u"r2"_s, 0, u"working"_s)).notes.isEmpty());
+        QVERIFY(notes.contains(u"1-5"_s));
+        QFile index(m_dir->filePath(u"data/notes.json"_s));
+        QVERIFY(index.open(QIODevice::ReadOnly));
+        QVERIFY(!index.readAll().contains("\"onPhone\":false"));
     }
 
     void writesPrivateReadableFiles()

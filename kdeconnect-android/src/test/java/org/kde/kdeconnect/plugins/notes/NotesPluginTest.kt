@@ -72,9 +72,9 @@ class NotesPluginTest {
         override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor {
             begin()
             if (uri.pathSegments.size == 1) {
-                return cursor("key", "revision", "audioBytes").apply {
-                    addRow(arrayOf<Any?>("1-100", "a", 5L))
-                    addRow(arrayOf<Any?>("2-200", "b", 0L))
+                return cursor("key", "status", "revision", "audioBytes").apply {
+                    addRow(arrayOf<Any?>("1-100", "done", "a", 5L))
+                    addRow(arrayOf<Any?>("2-200", "working", "b", 0L))
                 }
             }
             return cursor("key", "revision", "title", "createdAt", "durationMs", "status", "summary", "segments").apply {
@@ -173,8 +173,9 @@ class NotesPluginTest {
         assertEquals("list", np.getString("kind"))
         assertTrue(np.getBoolean("ok"))
         val entry = np.getJsonArray("notes")!!.single().jsonObject
-        assertEquals(setOf("key", "revision", "audioBytes"), entry.keys)
+        assertEquals(setOf("key", "status", "revision", "audioBytes"), entry.keys)
         assertEquals("1-100", entry["key"]!!.jsonPrimitive.content)
+        assertEquals("done", entry["status"]!!.jsonPrimitive.content)
         assertEquals("5", entry["audioBytes"].toString())
         assertEquals(listOf("2-200", "3-300"), np.getStringList("withdrawn"))
         assertEquals(listOf("1-100", "3-300"), notes.askedKeys)

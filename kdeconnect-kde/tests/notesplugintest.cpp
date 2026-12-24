@@ -63,7 +63,7 @@ class NotesPluginTest : public QObject
     }
     static QVariantMap listed(const QString &key, int audio = 0, const QString &revision = u"r"_s)
     {
-        return {{u"key"_s, key}, {u"revision"_s, revision}, {u"audioBytes"_s, audio}};
+        return {{u"key"_s, key}, {u"revision"_s, revision}, {u"audioBytes"_s, audio}, {u"status"_s, u"done"_s}};
     }
     void answerNote(const QString &key, const QString &revision = u"r"_s)
     {

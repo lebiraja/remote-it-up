@@ -91,6 +91,7 @@ class NotesReader(private val resolver: ContentResolver) {
 
     private fun entry(cursor: Cursor): JsonObject = buildJsonObject {
         put("key", JsonPrimitive(cursor.text("key")))
+        put("status", JsonPrimitive(cursor.text("status")))
         put("revision", JsonPrimitive(cursor.text("revision")))
         put("audioBytes", JsonPrimitive(cursor.number("audioBytes")))
     }

@@ -158,6 +158,9 @@ NotesStore::Wanted NotesStore::compare(const QJsonArray &phone)
             continue;
         }
         onPhone << key;
+        if (note["status"_L1].toString() != "done"_L1) {
+            continue; // Copied when it is finished. An older copy stays as it is until then.
+        }
         const auto entry = m_entries.constFind(key);
         if (entry == m_entries.constEnd() || entry->revision != note["revision"_L1].toString()) {
             wanted.notes << key;

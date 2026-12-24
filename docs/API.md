@@ -27,13 +27,13 @@ Laptop to phone, one at a time, by `want`:
 - `audio` with `key`, asked for over Wi-Fi only
 
 Phone to laptop, by `kind`:
-- `list` with `ok` true, `notes` (`key`, `revision`, `audioBytes`) and `withdrawn`, the held keys that are now in the diary or were deleted from there. With `ok` false, `why` is `missing`, `denied` or `failed`.
+- `list` with `ok` true, `notes` (`key`, `status`, `revision`, `audioBytes`) and `withdrawn`, the held keys that are now in the diary or were deleted from there. With `ok` false, `why` is `missing`, `denied` or `failed`.
 - `note` with `key`, `revision`, `title`, `createdAt`, `durationMs`, `status`, `summary` (left out if there is none) and `segments` (`start`, `end`, `speaker`, `language`, `text`)
 - `audio` with `key` and the WAV as payload
 - `gone` with `key`: it no longer exists or cannot be read
 - `changed`: ask for the list again
 
-`status` is `working`, `done`, `no_summary`, `no_text` or `failed`. A new `revision` means the copy is out of date.
+`status` is `working`, `done`, `no_summary`, `no_text` or `failed`. A new `revision` means the copy is out of date. Only a `done` note is copied; `note` and `audio` answer `gone` for any other.
 
 ## Edge Notes provider `app.edgenotes.notes`
 Where the phone app reads the notes. It needs `app.edgenotes.permission.READ_NOTES`, which Android gives only to apps signed with Edge Notes' key or ours: Edge Notes lists the SHA-256 of our certificate. `notes`, `notes/<key>` and `notes/<key>/audio` have the fields above; `call("withdrawn")` takes and returns `keys`. The diary does not exist there.
