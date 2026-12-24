@@ -10,6 +10,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {blurredWallpaper, forgetOthers} from './backdrop.js';
+import {Mirrors} from './mirror.js';
 import {Notes} from './notes.js';
 import {NotesPanel, PhonePanel} from './panel.js';
 import {Phone} from './phone.js';
@@ -22,6 +23,7 @@ const GAP = 16;
 
 export default class RemoteItUpExtension extends Extension {
     enable() {
+        this._mirrors = new Mirrors();
         this._cancellable = new Gio.Cancellable();
         this._phone = new Phone(state => this._panel?.update(state));
         this._panel = new PhonePanel(this._phone);
@@ -45,6 +47,8 @@ export default class RemoteItUpExtension extends Extension {
     }
 
     disable() {
+        this._mirrors.destroy();
+        this._mirrors = null;
         this._cancellable.cancel();
         if (this._drawTimer)
             GLib.source_remove(this._drawTimer);

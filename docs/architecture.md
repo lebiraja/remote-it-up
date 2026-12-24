@@ -62,6 +62,8 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 ### Mirroring and webcam
 `plugins/mirror` starts `mirrored`, which finds the phone over adb and runs scrcpy. The service passes the address the phone is linked on. The webcam goes to a `v4l2loopback` device that the package loads at boot; apps see it only while the camera is on. The webcam has no sound. It needs USB or wireless debugging on the phone.
 
+The mirrored screen looks like a phone: `gnome/remote-it-up@lebi/mirror.js` rounds the corners of scrcpy's window, puts a body around it and shows a bar above it while the pointer is near the top, with close, minimize, back, home and recent apps. The buttons type scrcpy's own shortcuts (Alt and a letter), so a changed `--shortcut-mod` breaks them. The bar and the body move the window, the body's corners resize it. The extension leaves a file, `$XDG_RUNTIME_DIR/remote-it-up-frame`; only then does `mirrored` start scrcpy without a title bar and as `org.kde.remoteitup.mirror`. Without the extension the window is scrcpy's own.
+
 The camera window (`app/camera`) reads the same device as any video call would. It lets go of the device while the camera changes, because the driver keeps the picture size as long as someone reads. Closing the window turns the camera off, also for a call that is using it.
 
 ### Notes

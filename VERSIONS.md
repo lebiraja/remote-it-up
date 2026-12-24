@@ -2,6 +2,9 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.3.1 (2026-12-24)
+- The mirrored screen looks like a phone: round corners, a thin body, and a bar that shows near the top. Needs the desktop extension of the same version
+
 ## 0.3.0 (2026-12-24)
 - Notes from Edge Notes: copied when the phone connects, read in the laptop app, the newest on the desktop. Needs the new phone app and an Edge Notes with the notes provider
 - Phone panel on the GNOME desktop (extension version 1, installed apart from the package)

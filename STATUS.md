@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 12:35] — The mirrored screen looks like a phone
+**What:** Round corners with the radius of Lebi's phone, a thin black body, no title bar. A bar with close, minimize, back, home and recent apps shows near the top. Package 0.3.1-1 and the extension.
+**Why:** Asked for by Lebi, in the style of iPhone Mirroring.
+**State:** Extension files installed, loads at the next login. Tested in a headless GNOME with a stand-in window made with scrcpy's toolkit (SDL 3): every button, moving, resizing, fullscreen, sideways, overview. Not tried with scrcpy and the real phone.
+**Next:** Install 0.3.1, log in again and open the phone's screen.
+
 ## [2026-12-24 11:55] — Notes from Edge Notes on the laptop
 **What:** The laptop copies finished notes (transcript, speakers, summary, recording) when the phone connects or a note is finished. Notes page in the app with search, a transcript that plays from a clicked line, and a small widget at the bottom left. Package 0.3.0-1. The Edge Notes side is merged into its `main`.
 **Why:** Asked for by Lebi. Lebi's rules: only finished notes, the diary never, deleted notes stay on the laptop.

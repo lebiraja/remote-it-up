@@ -1,7 +1,7 @@
 # One package for the whole laptop side: the KDE Connect fork and the fingerprint helper.
 # Packages what is already built, see README.md.
 pkgname=remote-it-up
-pkgver=0.3.0
+pkgver=0.3.1
 pkgrel=1
 pkgdesc="Phone and laptop link: KDE Connect fork with fingerprint sudo and unlock"
 arch=(x86_64)
@@ -27,6 +27,7 @@ package() {
   install -d "$pkgdir/usr/lib/systemd/system/sockets.target.wants"
   ln -s ../phonesudo-return.socket "$pkgdir/usr/lib/systemd/system/sockets.target.wants/phonesudo-return.socket"
   install -Dm755 "$_top/mirror/mirrored" "$pkgdir/usr/bin/mirrored"
+  install -Dm644 -t "$pkgdir/usr/share/applications" "$_top/mirror/org.kde.remoteitup.mirror.desktop"
   install -Dm644 "$startdir/remote-it-up-modprobe.conf" "$pkgdir/usr/lib/modprobe.d/remote-it-up.conf"
   install -Dm644 "$startdir/remote-it-up-modules.conf" "$pkgdir/usr/lib/modules-load.d/remote-it-up.conf"
 }

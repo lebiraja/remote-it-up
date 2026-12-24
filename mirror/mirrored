@@ -351,7 +351,14 @@ if [ -n "$web" ]; then
         --no-audio --v4l2-sink="$sink" --no-window "$@"
 else
     say "starting scrcpy on $target"
-    scrcpy -s "$target" "$@"
+    frame=()
+    if [ -e "${XDG_RUNTIME_DIR:-/nonexistent}/remote-it-up-frame" ]; then
+        # The desktop extension draws a phone around this window, with its own bar
+        name=$(adb -s "$target" shell settings get global device_name </dev/null 2>/dev/null | tr -d '\r')
+        frame=(--window-borderless --window-title="${name:-Phone}")
+        export SDL_APP_ID=org.kde.remoteitup.mirror
+    fi
+    scrcpy -s "$target" "${frame[@]+"${frame[@]}"}" "$@"
 fi
 rc=$?
 
