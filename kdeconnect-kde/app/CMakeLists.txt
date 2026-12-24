@@ -29,7 +29,7 @@ if (APPLE)
 endif()
 
 ecm_add_qml_module(kdeconnect-app URI org.kde.kdeconnect.app)
-target_sources(kdeconnect-app PRIVATE notes/noteslibrary.cpp notes/noteslibrary.h ../plugins/notes/notesstore.cpp)
+target_sources(kdeconnect-app PRIVATE notes/noteslibrary.cpp notes/noteslibrary.h notes/notestodos.cpp notes/notestodos.h ../plugins/notes/notesstore.cpp)
 target_include_directories(kdeconnect-app PRIVATE notes)
 
 ecm_target_qml_sources(kdeconnect-app SOURCES

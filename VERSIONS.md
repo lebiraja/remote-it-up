@@ -2,6 +2,9 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.4.0 (2026-12-24)
+- Tasks from the notes: a list to tick off in the desktop widget and on the Notes page
+
 ## 0.3.1 (2026-12-24)
 - The mirrored screen looks like a phone: round corners, a thin body, and a bar that shows near the top. Needs the desktop extension of the same version
 

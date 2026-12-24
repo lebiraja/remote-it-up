@@ -48,6 +48,7 @@ public:
     /** Everything about one note, or an empty map. "segments" is the transcript, "audio" a URL or empty. */
     Q_INVOKABLE QVariantMap note(const QString &key) const;
     Q_INVOKABLE QString keyAt(int row) const;
+    Q_INVOKABLE QString titleOf(const QString &key) const;
     Q_INVOKABLE void openFolder(const QString &key) const;
     /** 65000 becomes "1:05" */
     Q_INVOKABLE static QString clock(qint64 ms);

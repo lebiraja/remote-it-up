@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 12:50] — Tasks from the notes, and Wi-Fi Direct looked into
+**What:** The laptop takes the list under "Action items" or "To do" out of each summary. The widget shows the three newest open tasks above the notes, the Notes page all of them with "Show done". Ticks are kept on the laptop only. Package 0.4.0-1. `docs/wifi-direct.md` has the Wi-Fi Direct findings; nothing of it is built.
+**Why:** Asked for by Lebi.
+**State:** Tested with made-up notes in a headless GNOME: ticking and undoing in both places, both follow each other. Not tried with a real note: Lebi's phone answered, but had no finished note to send.
+**Next:** Install 0.4.0, log in again, finish one note in Edge Notes. Wi-Fi Direct needs a trial with the real phone.
+
 ## [2026-12-24 12:35] — The mirrored screen looks like a phone
 **What:** Round corners with the radius of Lebi's phone, a thin black body, no title bar. A bar with close, minimize, back, home and recent apps shows near the top. Package 0.3.1-1 and the extension.
 **Why:** Asked for by Lebi, in the style of iPhone Mirroring.

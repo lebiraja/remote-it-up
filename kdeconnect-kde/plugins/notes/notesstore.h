@@ -28,6 +28,8 @@ public:
         QString title;
         QString status;
         QString excerpt;
+        /** The tasks in the summary, as plain text */
+        QStringList todos;
         /** Name inside folder() */
         QString directory;
         qint64 createdAt = 0;
@@ -83,6 +85,10 @@ public:
     static QString toMarkdown(const QJsonObject &note);
     /** The first words of the summary, or of the transcript */
     static QString excerpt(const QJsonObject &note);
+    /** The list under "Action items" or "To do" in a summary */
+    static QStringList todos(const QString &summary);
+    /** Stays the same while the text does. It does not contain the text, as it outlives the note. */
+    static QString todoId(const QString &key, const QString &text);
 
 private:
     bool writeIndex() const;

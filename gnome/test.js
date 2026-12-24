@@ -6,7 +6,7 @@ import System from 'system';
 
 import {cropBehind} from './remote-it-up@lebi/backdrop.js';
 import {barTop, cornerAt, fit, revealsBar} from './remote-it-up@lebi/frame.js';
-import {length, parseNotes, when} from './remote-it-up@lebi/notes.js';
+import {length, parseDone, parseNotes, parseTodos, when} from './remote-it-up@lebi/notes.js';
 import {linkKinds, newest} from './remote-it-up@lebi/phone.js';
 
 let failed = 0;
@@ -37,6 +37,11 @@ same('three newest notes', parseNotes(JSON.stringify({notes: [note(1, 10), note(
 same('a key that is not one is left out', parseNotes(JSON.stringify({notes: [note(1, 10, {key: '1-1; reboot'}), note(1, 10, {key: '--x'}), null]})).notes, []);
 same('broken index', parseNotes('{"notes": 7'), {state: 'idle', waiting: 0, notes: []});
 same('index of another shape', parseNotes('[1]'), {state: 'idle', waiting: 0, notes: []});
+const todos = JSON.stringify({notes: [note(1, 10, {todos: [{id: 'a', text: 'A'}, {id: 'b', text: 'B'}]}), note(2, 40, {todos: [{id: 'c', text: 'C'}, {id: 'd', text: 'D'}, {id: 7}]}), note(3, 50)]});
+same('tasks of the newest note first', parseTodos(todos, ['d']), {left: 3, todos: [{id: 'c', text: 'C'}, {id: 'a', text: 'A'}, {id: 'b', text: 'B'}]});
+same('only three tasks are shown', [parseTodos(todos, []).left, parseTodos(todos, []).todos.length], [4, 3]);
+same('no tasks in a broken index', [parseTodos('{', []), parseTodos('null', [])], [{left: 0, todos: []}, {left: 0, todos: []}]);
+same('done ids', [parseDone('{"done": ["a", 3]}'), parseDone(''), parseDone('null'), parseDone('{"done": 7}')], [['a'], [], [], []]);
 const now = GLib.DateTime.new_local(2026, 1, 1, 0, 30, 0);
 const at = (...d) => GLib.DateTime.new_local(...d, 0).to_unix() * 1000;
 same('today, just after midnight', when(at(2026, 1, 1, 0, 5), {now}), '00:05');
