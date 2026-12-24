@@ -8,7 +8,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {Tank} from './tank.js';
+import {BatteryRing} from './ring.js';
 
 const APP = 'org.kde.kdeconnect.app.desktop';
 const FLASH_MS = 2500;
@@ -173,33 +173,34 @@ class RiuPhonePanel extends St.BoxLayout {
         this._phone = phone;
         this._camera = 'back';
 
-        const header = new St.BoxLayout({style_class: 'riu-header'});
-        this._name = label('riu-name', {x_expand: true});
-        header.add_child(this._name);
+        this._name = label('riu-name');
         const open = new St.Button({
             style_class: 'riu-round', can_focus: true, y_align: Clutter.ActorAlign.CENTER, accessible_name: 'Open Remote It Up',
             child: new St.Icon({icon_name: 'view-app-grid-symbolic', style_class: 'riu-pill-icon'}),
         });
         open.connect('clicked', () => Shell.AppSystem.get_default().lookup_app(APP)?.activate());
-        header.add_child(open);
 
         this._route = label('riu-route');
-        this._charge = new St.BoxLayout({style_class: 'riu-charge', y_expand: true, y_align: Clutter.ActorAlign.END});
-        this._chargeText = label('riu-charge-text');
-        this._chargeNote = label('riu-caption', {text: 'Charging'});
-        this._charge.add_child(this._chargeText);
-        this._charge.add_child(this._chargeNote);
+        this._charging = label('riu-route', {text: 'Charging'});
 
-        const facts = column({x_expand: true});
-        facts.add_child(header);
+        const facts = column({x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        facts.add_child(this._name);
         facts.add_child(this._route);
-        facts.add_child(this._charge);
-        this._tank = new Tank();
+        facts.add_child(this._charging);
+        this._ring = new BatteryRing();
+        this._chargeText = label('riu-charge-text', {x_align: Clutter.ActorAlign.CENTER});
+        this._battery = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        this._battery.add_child(this._ring);
+        this._battery.add_child(this._chargeText);
         const top = new St.BoxLayout({style_class: 'riu-phone'});
-        top.add_child(this._tank);
+        top.add_child(this._battery);
         top.add_child(facts);
         this._line = new LinkLine();
-        this.add_child(new Pane(top, this._line));
+        this._line.y_align = Clutter.ActorAlign.CENTER;
+        const bottom = new St.BoxLayout({style_class: 'riu-bottom'});
+        bottom.add_child(this._line);
+        bottom.add_child(open);
+        this.add_child(new Pane(top, bottom));
 
         this._screen = new Pill({
             title: 'See screen', icon: 'phone-symbolic',
@@ -210,9 +211,9 @@ class RiuPhonePanel extends St.BoxLayout {
             onClick: () => this._do(this._webcam, () => phone.toggleMirror(this._webcamOn() ?? this._camera)),
             extra: {name: 'Switch camera', icon: 'camera-switch-symbolic', onClick: () => this._switchCamera()},
         });
-        this._ring = new Pill({
+        this._ringer = new Pill({
             title: 'Ring it', icon: 'audio-volume-high-symbolic',
-            onClick: () => this._do(this._ring, () => phone.ring(), () => 'Ringing'),
+            onClick: () => this._do(this._ringer, () => phone.ring(), () => 'Ringing'),
         });
         this._clipboard = new Pill({
             title: 'Clipboard', icon: 'edit-copy-symbolic',
@@ -224,7 +225,7 @@ class RiuPhonePanel extends St.BoxLayout {
                 count => count === 0 ? '' : count === 1 ? 'Sending 1 file' : `Sending ${count} files`),
         });
         const actions = column({style_class: 'riu-actions'});
-        for (const pills of [[this._screen, this._ring], [this._webcam], [this._clipboard, this._files]]) {
+        for (const pills of [[this._screen, this._ringer], [this._webcam], [this._clipboard, this._files]]) {
             const row = new St.BoxLayout({style_class: 'riu-row'});
             row.layout_manager.homogeneous = true;
             pills.forEach(pill => row.add_child(pill));
@@ -266,12 +267,11 @@ class RiuPhonePanel extends St.BoxLayout {
         else
             this.add_style_class_name('away');
 
-        this._charge.visible = charge >= 0;
-        this._chargeText.text = `${charge}%`;
-        this._chargeNote.visible = charging && reachable;
-        this._tank.setCharge(charge);
+        this._chargeText.text = charge >= 0 ? `${charge}%` : '--';
+        this._charging.visible = charging && reachable;
+        this._ring.setCharge(charge);
         // Out of reach it is only the last known level
-        this._tank.opacity = this._charge.opacity = reachable ? 255 : 120;
+        this._battery.opacity = reachable ? 255 : 120;
 
         this._screen.setOn(mirror.includes('screen'));
         this._screen.setText('See screen', mirror.includes('screen') ? 'On' : '');

@@ -15,13 +15,12 @@
 /* No blur to soften the wallpaper */
 .riu-plain .riu-pane { background-color: rgba(6, 19, 21, 0.75); }
 
-.riu-phone { spacing: 16px; }
-.riu-tank { width: 46px; height: 112px; }
-.riu-header { spacing: 8px; }
+.riu-phone { spacing: 14px; }
+.riu-ring { width: 104px; height: 104px; }
+.riu-bottom { spacing: 10px; }
 .riu-name { font-size: 15px; font-weight: 600; }
-.riu-route, .riu-caption, .riu-empty { font-size: 12px; color: #a3c9d1; }
-.riu-charge { spacing: 8px; }
-.riu-charge-text { font-family: "JetBrainsMono Nerd Font"; font-size: 24px; font-weight: 700; }
+.riu-route, .riu-empty { font-size: 12px; color: #a3c9d1; }
+.riu-charge-text { font-family: "JetBrainsMono Nerd Font"; font-size: 19px; font-weight: 700; }
 .riu-link { height: 8px; color: #b5e1ea; }
 .away .riu-link { color: rgba(77, 157, 169, 0.8); }
 

@@ -63,7 +63,7 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 `plugins/mirror` starts `mirrored`, which finds the phone over adb and runs scrcpy. The service passes the address the phone is linked on. The webcam goes to a `v4l2loopback` device that the package loads at boot; apps see it only while the camera is on. The webcam has no sound. It needs USB or wireless debugging on the phone.
 
 ### Desktop panel
-`gnome/remote-it-up@lebi` runs inside GNOME Shell. It reads the service over D-Bus only when a signal says something changed, and never starts it. It sits above the desktop icons and below every window. The blur is one small picture made from the wallpaper, not a live effect. GNOME turns it off on the lock screen. GNOME gives extensions no access to dropped files, so files are chosen in a dialog. Its colours are not the app's: they follow Lebi's Ship Console widgets (a separate project) and live in `stylesheet.css` and `tank.js`.
+`gnome/remote-it-up@lebi` runs inside GNOME Shell. It reads the service over D-Bus only when a signal says something changed, and never starts it. It sits above the desktop icons and below every window. The blur is one small picture made from the wallpaper, not a live effect. GNOME turns it off on the lock screen. GNOME gives extensions no access to dropped files, so files are chosen in a dialog. Its colours are not the app's: they follow Lebi's Ship Console widgets (a separate project) and live in `stylesheet.css` and `ring.js`.
 
 ## Code layering
 ```text
