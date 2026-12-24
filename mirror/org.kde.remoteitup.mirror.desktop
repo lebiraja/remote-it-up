@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Phone screen
+Exec=mirrored
+Icon=kdeconnect
+Type=Application
+Terminal=false
+Categories=Qt;KDE;AudioVideo;Video
+NoDisplay=true

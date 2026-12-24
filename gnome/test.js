@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import System from 'system';
 
 import {cropBehind} from './remote-it-up@lebi/backdrop.js';
+import {barTop, cornerAt, fit, revealsBar} from './remote-it-up@lebi/frame.js';
 import {length, parseNotes, when} from './remote-it-up@lebi/notes.js';
 import {linkKinds, newest} from './remote-it-up@lebi/phone.js';
 
@@ -23,6 +24,14 @@ same('crop, same shape', cropBehind({width: 960, height: 600}, {width: 1920, hei
     {x: 0.25, y: 0.25, width: 0.5, height: 0.5});
 same('crop, wide picture loses its sides', cropBehind({width: 4000, height: 1000}, {width: 2000, height: 1000}, {x: 0, y: 0, width: 1000, height: 500}),
     {x: 0.25, y: 0, width: 0.25, height: 0.5});
+const area = {x: 0, y: 32, width: 1920, height: 1168};
+same('tall phone is made to fit', fit({x: 700, y: 60, width: 497, height: 1110}, area, 9, 52), {x: 707, y: 102, width: 484, height: 1080});
+same('small phone keeps its size', fit({x: 700, y: 300, width: 300, height: 670}, area, 9, 52), {x: 700, y: 300, width: 300, height: 670});
+same('wide phone at the edge', fit({x: 1500, y: 40, width: 670, height: 300}, area, 9, 52), {x: 1232, y: 102, width: 670, height: 300});
+same('bar above, and over the phone at the top', [barTop(400, 32, 9, 52), barTop(40, 32, 9, 52)], [-61, -8]);
+same('bar comes near the top only', [revealsBar(100, 10, 484, -61, 9, 0), revealsBar(100, 200, 484, -61, 9, 0), revealsBar(100, -40, 484, -61, 9, 0)], [true, false, false]);
+same('bar stays while pointed at', [revealsBar(100, -40, 484, -61, 9, 44), revealsBar(100, -14, 484, -61, 9, 44), revealsBar(600, -40, 484, -61, 9, 44)], [true, true, false]);
+same('corners', [cornerAt(0, 0, 484, 1080, 50), cornerAt(480, 1085, 484, 1080, 50), cornerAt(240, -5, 484, 1080, 50)], ['nw', 'se', null]);
 const note = (id, at, extra = {}) => ({key: `${id}-${at}`, title: `N${id}`, createdAt: at, durationMs: 60000, status: 'done', ...extra});
 same('three newest notes', parseNotes(JSON.stringify({notes: [note(1, 10), note(2, 40), note(3, 20), note(4, 30)]})).notes.map(n => n.key), ['2-40', '4-30', '3-20']);
 same('a key that is not one is left out', parseNotes(JSON.stringify({notes: [note(1, 10, {key: '1-1; reboot'}), note(1, 10, {key: '--x'}), null]})).notes, []);

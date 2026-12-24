@@ -76,3 +76,12 @@
 .riu-notification-title { font-weight: 500; }
 .riu-notification-text { font-size: 12px; color: #a3c9d1; }
 .riu-notes .riu-empty { padding: 4px 9px; }
+
+/* The mirrored phone */
+.riu-phone-body { background-color: #050607; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.5); }
+.riu-phone-bar { background-color: rgba(10, 16, 19, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 22px; padding: 0 7px; spacing: 2px; }
+.riu-phone-button { width: 30px; height: 30px; border-radius: 15px; color: rgba(255, 255, 255, 0.78); }
+.riu-phone-button:hover { background-color: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.riu-phone-button:active { background-color: rgba(255, 255, 255, 0.24); }
+.riu-phone-icon { icon-size: 16px; }
+.riu-phone-title { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.86); padding: 0 8px; }
