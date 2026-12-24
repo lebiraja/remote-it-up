@@ -59,10 +59,10 @@ class RiuLinkLine extends St.DrawingArea {
     }
 });
 
-/** A button with an icon and a line or two of text, optionally with a second part at its end. */
+/** A button with an icon and a line or two of text, optionally with smaller ones joined to its end. */
 const Pill = GObject.registerClass(
 class RiuPill extends St.BoxLayout {
-    constructor({title, subtitle = '', icon, onClick, extra = null}) {
+    constructor({title, subtitle = '', icon, onClick, extras = []}) {
         super({style_class: 'riu-pill', x_expand: true});
         this._subtitleText = subtitle;
         this._flash = 0;
@@ -76,19 +76,20 @@ class RiuPill extends St.BoxLayout {
         text.add_child(this._subtitle);
         content.add_child(text);
         this._main = new St.Button({
-            style_class: extra ? 'riu-pill-main riu-split' : 'riu-pill-main',
+            style_class: extras.length > 0 ? 'riu-pill-main riu-split' : 'riu-pill-main',
             child: content, x_expand: true, can_focus: true, accessible_name: title,
         });
         this._main.connect('clicked', () => onClick());
         this.add_child(this._main);
-        if (extra) {
-            this._extra = new St.Button({
-                style_class: 'riu-pill-extra', can_focus: true, accessible_name: extra.name,
+        extras.forEach((extra, i) => {
+            const button = new St.Button({
+                style_class: i === extras.length - 1 ? 'riu-pill-extra riu-last' : 'riu-pill-extra',
+                can_focus: true, accessible_name: extra.name,
                 child: new St.Icon({icon_name: extra.icon, style_class: 'riu-pill-icon'}),
             });
-            this._extra.connect('clicked', () => extra.onClick());
-            this.add_child(this._extra);
-        }
+            button.connect('clicked', () => extra.onClick());
+            this.add_child(button);
+        });
         this.connect('destroy', () => this._endFlash());
     }
 
@@ -209,7 +210,10 @@ class RiuPhonePanel extends St.BoxLayout {
         this._webcam = new Pill({
             title: 'Webcam', subtitle: 'Back', icon: 'camera-web-symbolic',
             onClick: () => this._do(this._webcam, () => phone.toggleMirror(this._webcamOn() ?? this._camera)),
-            extra: {name: 'Switch camera', icon: 'camera-switch-symbolic', onClick: () => this._switchCamera()},
+            extras: [
+                {name: 'Switch camera', icon: 'camera-switch-symbolic', onClick: () => this._switchCamera()},
+                {name: 'See the camera', icon: 'view-reveal-symbolic', onClick: () => this._do(this._webcam, () => phone.openCamera())},
+            ],
         });
         this._ringer = new Pill({
             title: 'Ring it', icon: 'audio-volume-high-symbolic',

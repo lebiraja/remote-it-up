@@ -35,3 +35,6 @@ endif()
 
 # Do not touch the clipboard of the running session (and avoid a KSystemClipboard deadlock on exit under Wayland)
 set_tests_properties(notificationstest pluginloadtest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+if (LINUX)
+    ecm_add_test(camerafeedtest.cpp ../app/camera/camerafeed.cpp ../app/camera/cameracontrol.cpp TEST_NAME camerafeedtest LINK_LIBRARIES Qt::DBus Qt::Multimedia Qt::Qml Qt::Test)
+endif()

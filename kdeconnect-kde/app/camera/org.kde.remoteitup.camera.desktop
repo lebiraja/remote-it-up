@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Phone camera
+Comment=See your phone's camera live
+Exec=remote-it-up-camera
+Icon=kdeconnect
+Type=Application
+Terminal=false
+Categories=Qt;KDE;AudioVideo;Video

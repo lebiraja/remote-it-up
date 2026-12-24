@@ -4,6 +4,7 @@ SemVer for the laptop package. The phone app still reports upstream's version, 1
 
 ## Unreleased
 - Phone panel on the GNOME desktop (extension version 1, installed apart from the package)
+- A window with the phone's camera live, switching between front and back
 
 ## 0.2.0 (2026-12-24)
 - Lock, sleep, restart and shut down the laptop from the phone

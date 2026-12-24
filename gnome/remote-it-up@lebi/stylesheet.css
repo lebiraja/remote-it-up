@@ -35,7 +35,8 @@
   transition-duration: 120ms;
 }
 .riu-pill-main.riu-split { border-radius: 10px 0 0 10px; }
-.riu-pill-extra { width: 44px; border-radius: 0 10px 10px 0; border-left-width: 0; }
+.riu-pill-extra { width: 44px; border-radius: 0; border-left-width: 0; }
+.riu-pill-extra.riu-last { border-radius: 0 10px 10px 0; }
 .riu-pill-main:hover, .riu-pill-extra:hover { background-color: rgba(77, 157, 169, 0.28); }
 .riu-pill-main:active, .riu-pill-extra:active { background-color: rgba(77, 157, 169, 0.42); }
 .riu-pill-main:focus, .riu-pill-extra:focus, .riu-round:focus { border-color: #b5e1ea; }

@@ -373,6 +373,14 @@ Kirigami.ScrollablePage {
             },
             PluginItem {
                 pluginName: "mirror"
+                name: i18nd("kdeconnect-app", "See its camera")
+                iconNameOverride: "qrc:/remoteitup/camera.svg"
+                onClick: () => pluginsListView.mirror.openCamera()
+                section: "action"
+                device: root.currentDevice
+            },
+            PluginItem {
+                pluginName: "mirror"
                 name: pluginsListView.mirror.active.includes("back") ? i18nd("kdeconnect-app", "Stop the webcam") : i18nd("kdeconnect-app", "Use its back camera as webcam")
                 iconNameOverride: "qrc:/remoteitup/camera.svg"
                 onClick: () => pluginsListView.mirror.toggle("back")
