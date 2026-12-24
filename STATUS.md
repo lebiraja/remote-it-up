@@ -1,7 +1,7 @@
 # Status
 
 ## [2026-12-24 10:55] — Phone panel in the style of the Ship Console widgets
-**What:** Three glass panes instead of one, 290px wide, with the teal colours, corners and type of `ship-console@lebi`. The battery is an air tank (`tank.js`). Buttons are regrouped to fit.
+**What:** Three glass panes instead of one, 290px wide, with the teal colours, corners and type of `ship-console@lebi`. The battery is a segmented ring like the T-minus clock (`ring.js`); Lebi did not like the first version, a fuel tank. Buttons are regrouped to fit.
 **Why:** Asked for by Lebi, so both sides of the desktop are one set.
 **State:** Installed, loads at the next login. Checked in a headless GNOME beside the real Ship Console, with a stand-in phone.
 **Next:** Lebi looks at it after logging in.
