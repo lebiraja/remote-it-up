@@ -19,7 +19,7 @@ Phone to laptop: `action` is `lock`, `sleep`, `restart` or `shutdown`. Anything 
 Laptop to phone: the same `action`, and `done` (bool), false if logind refused.
 
 ## D-Bus `org.kde.kdeconnect.device.mirror`
-At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
+At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
 
 ## Approval stream
 Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo/laptop/src/proto.rs`.

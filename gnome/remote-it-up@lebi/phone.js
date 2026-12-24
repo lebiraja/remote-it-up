@@ -72,6 +72,11 @@ export class Phone {
         return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'toggle', new GLib.Variant('(s)', [mode]));
     }
 
+    /** A window with the live picture. The camera is on while it is open. */
+    openCamera() {
+        return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'openCamera');
+    }
+
     ring() {
         return this._call(`${this._path}/findmyphone`, `${DEVICE}.findmyphone`, 'ring');
     }

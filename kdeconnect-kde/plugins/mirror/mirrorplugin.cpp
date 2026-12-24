@@ -9,6 +9,10 @@
 #include <KLocalizedString>
 #include <KPluginFactory>
 
+#include <QCoreApplication>
+#include <QProcess>
+#include <QStandardPaths>
+
 #include "mirrorprocess.h"
 #include "plugin_mirror_debug.h"
 #include <core/daemon.h>
@@ -40,6 +44,18 @@ void MirrorPlugin::toggle(const QString &mode)
         start(mode);
     }
     Q_EMIT activeChanged();
+}
+
+void MirrorPlugin::openCamera()
+{
+    const QString name = QStringLiteral("remote-it-up-camera");
+    QString program = QStandardPaths::findExecutable(name, {QCoreApplication::applicationDirPath()});
+    if (program.isEmpty()) {
+        program = QStandardPaths::findExecutable(name);
+    }
+    if (program.isEmpty() || !QProcess::startDetached(program, {QStringLiteral("--device"), device()->id()})) {
+        qCWarning(KDECONNECT_PLUGIN_MIRROR) << "Could not start" << name;
+    }
 }
 
 void MirrorPlugin::start(const QString &mode)

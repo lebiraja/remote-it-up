@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 11:15] — Live camera window
+**What:** `remote-it-up-camera`, opened from the widget (eye button beside Webcam) or "See its camera" in the app. It turns the camera on, shows it live, switches front and back, and turns it off when closed. Calls can use the webcam at the same time.
+**Why:** Asked for by Lebi.
+**State:** Tested against the real webcam driver with a test pattern in place of the phone, with real pointer clicks in a headless GNOME. Not tried with the phone's camera. Needs the next laptop package.
+**Next:** Notes from Edge Notes on the laptop (branch `feat/notes`).
+
 ## [2026-12-24 10:55] — Phone panel in the style of the Ship Console widgets
 **What:** Three glass panes instead of one, 290px wide, with the teal colours, corners and type of `ship-console@lebi`. The battery is a segmented ring like the T-minus clock (`ring.js`); Lebi did not like the first version, a fuel tank. Buttons are regrouped to fit.
 **Why:** Asked for by Lebi, so both sides of the desktop are one set.

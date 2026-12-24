@@ -29,6 +29,9 @@ public:
     /** Turns a mode on or off. There is one webcam, so choosing the other camera replaces the first. */
     Q_SCRIPTABLE void toggle(const QString &mode);
 
+    /** Opens the window that shows the camera. It turns the camera on, and off again when it is closed. */
+    Q_SCRIPTABLE void openCamera();
+
     QString dbusPath() const override;
 
 Q_SIGNALS:

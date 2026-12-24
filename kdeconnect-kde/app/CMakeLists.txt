@@ -71,3 +71,7 @@ endif()
 set_target_properties(kdeconnect-app PROPERTIES MACOSX_BUNDLE FALSE)
 install(TARGETS kdeconnect-app ${KDECONNECT_INSTALL_TARGETS_DEFAULT_ARGS_BUNDLE})
 install(PROGRAMS org.kde.kdeconnect.app.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+
+if (LINUX)
+    add_subdirectory(camera)
+endif()
