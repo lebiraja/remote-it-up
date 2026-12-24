@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 10:40] — Phone panel on the desktop
+**What:** GNOME extension `gnome/remote-it-up@lebi`: battery, link line, last 3 notifications, and buttons for screen, webcam, ring, clipboard and files. Quick Settings shapes, our graphite and lime.
+**Why:** Asked for by Lebi, for the empty desktop.
+**State:** Installed for the user, loads at the next login. Tested in a separate headless GNOME 51 with a stand-in phone service and the desktop icons extension; reading was also checked against the real service.
+**Next:** Lebi looks at it after logging in. Then the right side: clock, now playing, calendar, to-do.
+
 ## [2026-12-24 01:50] — Lock and power, mirroring and webcam, walk-back ring
 **What:** Phone: "Lock laptop" and "Sleep or shut down" (`plugins/power`). Laptop app: "See its screen" and webcam from the back or front camera (`plugins/mirror`, script now in `mirror/mirrored`). After a walk-away lock, the returning phone is rung for a fingerprint (`phonesudo returned`, started by a systemd socket). Package 0.2.0-1.
 **Why:** Asked for by Lebi. Issues 1, 2 and 3.

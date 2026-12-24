@@ -1,0 +1,76 @@
+/* Quick Settings' shapes with Remote It Up's graphite and lime (KdeTheme.kt). Always dark: it sits on the wallpaper. */
+.riu-backdrop {
+  width: 372px;
+  border-radius: 36px;
+  background-size: cover;
+}
+.riu-panel {
+  padding: 18px;
+  spacing: 12px;
+  border-radius: 36px;
+  background-color: rgba(23, 24, 21, 0.5);
+  border: 1px solid rgba(242, 243, 238, 0.08);
+  color: #f2f3ee;
+}
+
+.riu-header { spacing: 8px; }
+.riu-name { font-size: 13pt; font-weight: bold; }
+.riu-route { font-size: 9pt; color: rgba(242, 243, 238, 0.7); }
+.riu-battery {
+  spacing: 6px;
+  padding: 0 14px;
+  height: 36px;
+  border-radius: 999px;
+  background-color: rgba(242, 243, 238, 0.1);
+}
+.riu-battery-text { font-weight: bold; font-feature-settings: "tnum"; }
+
+.riu-link { height: 8px; color: #d4f25a; }
+.away .riu-link { color: rgba(242, 243, 238, 0.4); }
+
+.riu-actions, .riu-row { spacing: 12px; }
+.riu-pill { border-radius: 999px; height: 48px; }
+.riu-pill-main, .riu-pill-extra {
+  background-color: rgba(242, 243, 238, 0.1);
+  border-radius: 999px;
+  color: #f2f3ee;
+  transition-duration: 120ms;
+}
+.riu-pill-main.riu-split { border-radius: 999px 0 0 999px; }
+.riu-pill-extra {
+  width: 40px;
+  border-radius: 0 999px 999px 0;
+  border-left: 1px solid rgba(23, 24, 21, 0.4);
+}
+.riu-pill-main:hover, .riu-pill-extra:hover { background-color: rgba(242, 243, 238, 0.17); }
+.riu-pill-main:active, .riu-pill-extra:active { background-color: rgba(242, 243, 238, 0.24); }
+.riu-pill-main:focus, .riu-pill-extra:focus, .riu-round:focus { box-shadow: inset 0 0 0 2px rgba(212, 242, 90, 0.7); }
+.riu-pill-content { spacing: 9px; padding: 0 12px 0 15px; }
+.riu-pill-icon { icon-size: 16px; }
+.riu-pill-title { font-weight: bold; }
+.riu-pill-subtitle { font-size: 9pt; }
+
+.on .riu-pill-main, .on .riu-pill-extra { background-color: #d4f25a; color: #171815; }
+.on .riu-pill-main:hover, .on .riu-pill-extra:hover { background-color: #def675; }
+.on .riu-pill-main:active, .on .riu-pill-extra:active { background-color: #b9d640; }
+
+.riu-round {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background-color: rgba(242, 243, 238, 0.1);
+}
+.riu-round:hover { background-color: rgba(242, 243, 238, 0.17); }
+.riu-round:active { background-color: rgba(242, 243, 238, 0.24); }
+
+.riu-notifications { spacing: 6px; }
+.riu-notification {
+  spacing: 10px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 18px;
+  background-color: rgba(242, 243, 238, 0.07);
+}
+.riu-notification-app { font-size: 8pt; color: rgba(242, 243, 238, 0.7); }
+.riu-notification-title { font-weight: bold; }
+.riu-notification-text { font-size: 9.5pt; color: rgba(242, 243, 238, 0.85); }
+.riu-empty { padding: 6px 4px; color: rgba(242, 243, 238, 0.7); }
