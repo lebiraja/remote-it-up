@@ -2,7 +2,8 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
-## Unreleased
+## 0.3.0 (2026-12-24)
+- Notes from Edge Notes: copied when the phone connects, read in the laptop app, the newest on the desktop. Needs the new phone app and an Edge Notes with the notes provider
 - Phone panel on the GNOME desktop (extension version 1, installed apart from the package)
 - A window with the phone's camera live, switching between front and back
 

@@ -18,6 +18,29 @@ Limits: 8 sessions on each side, 4 requests served at once on the phone.
 Phone to laptop: `action` is `lock`, `sleep`, `restart` or `shutdown`. Anything else is ignored. There is no unlock.
 Laptop to phone: the same `action`, and `done` (bool), false if logind refused.
 
+## Packets `kdeconnect.remoteitup.notes.request` and `kdeconnect.remoteitup.notes`
+Notes of Edge Notes, read only. A note's `key` is `<id>-<createdAt>`: ids start again after a reinstall.
+
+Laptop to phone, one at a time, by `want`:
+- `list` with `held`, the keys the laptop has
+- `note` with `key`
+- `audio` with `key`, asked for over Wi-Fi only
+
+Phone to laptop, by `kind`:
+- `list` with `ok` true, `notes` (`key`, `status`, `revision`, `audioBytes`) and `withdrawn`, the held keys that are now in the diary or were deleted from there. With `ok` false, `why` is `missing`, `denied` or `failed`.
+- `note` with `key`, `revision`, `title`, `createdAt`, `durationMs`, `status`, `summary` (left out if there is none) and `segments` (`start`, `end`, `speaker`, `language`, `text`)
+- `audio` with `key` and the WAV as payload
+- `gone` with `key`: it no longer exists or cannot be read
+- `changed`: ask for the list again
+
+`status` is `working`, `done`, `no_summary`, `no_text` or `failed`. A new `revision` means the copy is out of date. Only a `done` note is copied; `note` and `audio` answer `gone` for any other.
+
+## Edge Notes provider `app.edgenotes.notes`
+Where the phone app reads the notes. It needs `app.edgenotes.permission.READ_NOTES`, which Android gives only to apps signed with Edge Notes' key or ours: Edge Notes lists the SHA-256 of our certificate. `notes`, `notes/<key>` and `notes/<key>/audio` have the fields above; `call("withdrawn")` takes and returns `keys`. The diary does not exist there.
+
+## Notes on the laptop
+`~/Documents/Edge Notes/<date time title>/` holds `note.md`, `note.json` and `audio.wav`. The app and the widget read the index, `~/.local/share/remote-it-up/notes.json`: `state` (`idle`, `copying`, `missing`, `denied`, `failed`), `waiting` and `notes`. `kdeconnect-app --notes <key|all>` opens them.
+
 ## D-Bus `org.kde.kdeconnect.device.mirror`
 At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
 

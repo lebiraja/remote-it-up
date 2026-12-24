@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-24 11:55] — Notes from Edge Notes on the laptop
+**What:** The laptop copies finished notes (transcript, speakers, summary, recording) when the phone connects or a note is finished. Notes page in the app with search, a transcript that plays from a clicked line, and a small widget at the bottom left. Package 0.3.0-1. Edge Notes needs its branch `feat/laptop-copy`.
+**Why:** Asked for by Lebi. Lebi's rules: only finished notes, the diary never, deleted notes stay on the laptop.
+**State:** Both phone apps installed on the phone. End to end on an emulator with the real service: copy, rename, finished later, summarized again, deleted, moved to the diary, deleted from the diary while the laptop was away. Notes were marked finished by hand there, not by a real summary. Laptop package built, not installed. Not tried between the real phone and laptop.
+**Next:** Install 0.3.0 and log in again, then compare the notes on both.
+
 ## [2026-12-24 11:15] — Live camera window
 **What:** `remote-it-up-camera`, opened from the widget (eye button beside Webcam) or "See its camera" in the app. It turns the camera on, shows it live, switches front and back, and turns it off when closed. Calls can use the webcam at the same time.
 **Why:** Asked for by Lebi.

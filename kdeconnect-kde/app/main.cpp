@@ -91,6 +91,7 @@ int main(int argc, char *argv[])
 
     QString device;
     QString config;
+    QString notes;
     bool replace = false;
     {
         QCommandLineParser parser;
@@ -100,6 +101,9 @@ int main(int argc, char *argv[])
                                         i18nc("@info:shell", "Configuration module to show, requires --device to be set."),
                                         QStringLiteral("plugin-id"));
         parser.addOption(configOption);
+
+        QCommandLineOption notesOption(QStringLiteral("notes"), i18nc("@info:shell", "Open the notes, or one of them"), QStringLiteral("key or 'all'"));
+        parser.addOption(notesOption);
 
         QCommandLineOption replaceOption({QStringLiteral("replace")}, i18nc("command line description", "Replace an existing instance"));
         parser.addOption(replaceOption);
@@ -118,6 +122,7 @@ int main(int argc, char *argv[])
             }
         }
         replace = parser.isSet(replaceOption);
+        notes = parser.value(notesOption);
         if (parser.isSet(deviceOption)) {
             device = parser.value(deviceOption);
             replace = true;
@@ -148,8 +153,18 @@ int main(int argc, char *argv[])
         auto mo = window->metaObject();
         mo->invokeMethod(window, "openDevice", Qt::QueuedConnection, Q_ARG(QVariant, device), Q_ARG(QVariant, config));
     }
+    const auto openNotes = [window](const QString &key) {
+        QMetaObject::invokeMethod(window, "openNotes", Qt::QueuedConnection, Q_ARG(QVariant, key == QLatin1String("all") ? QString() : key));
+    };
+    if (!notes.isEmpty()) {
+        openNotes(notes);
+    }
     raiseWindow(window);
-    QObject::connect(&dbusService, &KDBusService::activateRequested, window, [window](const QStringList & /*arguments*/, const QString & /*workingDirectory*/) {
+    QObject::connect(&dbusService, &KDBusService::activateRequested, window, [window, openNotes](const QStringList &arguments, const QString & /*workingDirectory*/) {
+        const qsizetype option = arguments.indexOf(QStringLiteral("--notes"));
+        if (option >= 0 && option + 1 < arguments.size()) {
+            openNotes(arguments[option + 1]);
+        }
         raiseWindow(window);
     });
     return app.exec();

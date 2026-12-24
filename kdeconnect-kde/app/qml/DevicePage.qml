@@ -364,6 +364,14 @@ Kirigami.ScrollablePage {
                 device: root.currentDevice
             },
             PluginItem {
+                pluginName: "notes"
+                name: i18nd("kdeconnect-app", "Notes")
+                iconNameOverride: "qrc:/remoteitup/notes.svg"
+                onClick: () => applicationWindow().openNotes("")
+                section: "control"
+                device: root.currentDevice
+            },
+            PluginItem {
                 pluginName: "mirror"
                 name: pluginsListView.mirror.active.includes("screen") ? i18nd("kdeconnect-app", "Close its screen") : i18nd("kdeconnect-app", "See its screen")
                 iconNameOverride: "qrc:/remoteitup/phone.svg"

@@ -1,9 +1,11 @@
 // Run: gjs -m gnome/test.js
 // SPDX-FileCopyrightText: 2026 Lebi
 // SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
+import GLib from 'gi://GLib';
 import System from 'system';
 
 import {cropBehind} from './remote-it-up@lebi/backdrop.js';
+import {length, parseNotes, when} from './remote-it-up@lebi/notes.js';
 import {linkKinds, newest} from './remote-it-up@lebi/phone.js';
 
 let failed = 0;
@@ -21,4 +23,16 @@ same('crop, same shape', cropBehind({width: 960, height: 600}, {width: 1920, hei
     {x: 0.25, y: 0.25, width: 0.5, height: 0.5});
 same('crop, wide picture loses its sides', cropBehind({width: 4000, height: 1000}, {width: 2000, height: 1000}, {x: 0, y: 0, width: 1000, height: 500}),
     {x: 0.25, y: 0, width: 0.25, height: 0.5});
+const note = (id, at, extra = {}) => ({key: `${id}-${at}`, title: `N${id}`, createdAt: at, durationMs: 60000, status: 'done', ...extra});
+same('three newest notes', parseNotes(JSON.stringify({notes: [note(1, 10), note(2, 40), note(3, 20), note(4, 30)]})).notes.map(n => n.key), ['2-40', '4-30', '3-20']);
+same('a key that is not one is left out', parseNotes(JSON.stringify({notes: [note(1, 10, {key: '1-1; reboot'}), note(1, 10, {key: '--x'}), null]})).notes, []);
+same('broken index', parseNotes('{"notes": 7'), {state: 'idle', waiting: 0, notes: []});
+same('index of another shape', parseNotes('[1]'), {state: 'idle', waiting: 0, notes: []});
+const now = GLib.DateTime.new_local(2026, 1, 1, 0, 30, 0);
+const at = (...d) => GLib.DateTime.new_local(...d, 0).to_unix() * 1000;
+same('today, just after midnight', when(at(2026, 1, 1, 0, 5), {now}), '00:05');
+same('twelve hours', when(at(2026, 1, 1, 0, 5), {now, twelve: true}), '12:05 AM');
+same('yesterday was last year', when(at(2025, 12, 31, 23, 50), {now}), 'Yesterday');
+same('another year', when(at(2025, 12, 12, 9, 0), {now}), '12 Dec 2025');
+same('lengths', [20000, 240000, 3780000].map(length), ['under 1 min', '4 min', '1 h 3 min']);
 System.exit(failed ? 1 : 0);

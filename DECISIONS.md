@@ -43,3 +43,6 @@ eww and similar need the layer-shell protocol, which GNOME does not support.
 
 ## 2026-12-24 The desktop panel follows Ship Console, not the app
 It shares the desktop with Lebi's own teal widgets, so it uses their look. Graphite and lime stay in the phone and laptop apps.
+
+## 2026-12-24 Notes are copied through Remote It Up, and the diary never is
+Lebi chose: the diary stays on the phone, deleted notes stay on the laptop. Edge Notes gives read access to our signing key only, so no other app on the phone can read the notes.

@@ -29,6 +29,8 @@ if (APPLE)
 endif()
 
 ecm_add_qml_module(kdeconnect-app URI org.kde.kdeconnect.app)
+target_sources(kdeconnect-app PRIVATE notes/noteslibrary.cpp notes/noteslibrary.h ../plugins/notes/notesstore.cpp)
+target_include_directories(kdeconnect-app PRIVATE notes)
 
 ecm_target_qml_sources(kdeconnect-app SOURCES
     qml/Main.qml
@@ -48,6 +50,7 @@ ecm_target_qml_sources(kdeconnect-app SOURCES
     qml/Settings.qml
     qml/WelcomePage.qml
     qml/NotificationPanel.qml
+    qml/NotesPage.qml
 )
 
 target_link_libraries(kdeconnect-app PRIVATE

@@ -64,8 +64,18 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 
 The camera window (`app/camera`) reads the same device as any video call would. It lets go of the device while the camera changes, because the driver keeps the picture size as long as someone reads. Closing the window turns the camera off, also for a call that is using it.
 
+### Notes
+Edge Notes is Lebi's own recorder app for the phone. `plugins/notes` on the laptop asks for the list 3 s after the phone connects (at most every 10 minutes) and when the phone says something changed. It then fetches what is new, one note at a time, and the recordings after the texts. Recordings only come over Wi-Fi, and only while 2 GB stay free. Nothing polls.
+
+- A note is copied once it is finished: transcript, speakers and summary. While it is summarized again, the laptop keeps the copy it has.
+- A note deleted on the phone stays on the laptop, marked as no longer on the phone.
+- A note moved into the diary is removed from the laptop. Edge Notes remembers such notes even after they are deleted, and the laptop asks again after each recording, in case one moved meanwhile.
+- A note deleted on the laptop but still on the phone is copied again.
+- The copies are ordinary files, readable by this user only. They are not encrypted.
+- Any laptop paired with the phone can ask for the notes. Turn the plugin off for a device that should not have them.
+
 ### Desktop panel
-`gnome/remote-it-up@lebi` runs inside GNOME Shell. It reads the service over D-Bus only when a signal says something changed, and never starts it. It sits above the desktop icons and below every window. The blur is one small picture made from the wallpaper, not a live effect. GNOME turns it off on the lock screen. GNOME gives extensions no access to dropped files, so files are chosen in a dialog. Its colours are not the app's: they follow Lebi's Ship Console widgets (a separate project) and live in `stylesheet.css` and `ring.js`.
+`gnome/remote-it-up@lebi` runs inside GNOME Shell. It reads the service over D-Bus only when a signal says something changed, and never starts it. It sits above the desktop icons and below every window. The blur is one small picture made from the wallpaper, not a live effect. GNOME turns it off on the lock screen. GNOME gives extensions no access to dropped files, so files are chosen in a dialog. Its colours are not the app's: they follow Lebi's Ship Console widgets (a separate project) and live in `stylesheet.css` and `ring.js`. A second, small panel at the bottom left shows the three newest notes from the index file, and hides on a screen too low for both.
 
 ## Code layering
 ```text
@@ -100,7 +110,7 @@ The camera window (`app/camera`) reads the same device as any video call would. 
 | Lock plugin | Remote lock allowed, remote unlock removed |
 | LAN | A dead connection is dropped after 10 s, not 60 s |
 | GNOME | Service runs on Xwayland so clipboard sync works; touchpad still uses the Wayland portal |
-| Approve, power and mirror plugins, walk-away lock | New |
+| Approve, power, mirror and notes plugins, walk-away lock | New |
 | Design | New palette, type, icons and layouts |
 | Phone app | Own id `dev.remoteitup`, signed with this machine's key |
 
