@@ -1,35 +1,47 @@
-# Wi-Fi Direct: what is possible
+# Wi-Fi Direct: findings
 
-Research from 2026-12-24. Nothing is built yet.
+Tried with Lebi's phone (Android 16) and laptop (Intel, `iwlwifi`, GNOME, NetworkManager) on 2026-12-24. It works. Nothing is built yet.
 
-## The question
-Phone and laptop are near each other but on different Wi-Fi networks, or on none. Today only Bluetooth reaches across, which is too slow for the screen, the camera, files and recordings.
+## Decision
+Everything must keep working while the laptop is on the phone's hotspot. It does today: the hotspot is an ordinary network for the service. Wi-Fi Direct is only for when there is no shared network and the hotspot is off, and comes later.
 
-## What Lebi's devices report
-| | Laptop (Intel, `iwlwifi`) | Phone (Android 16) |
-|---|---|---|
-| Wi-Fi and Wi-Fi Direct together | Yes, on up to two channels (`iw list`: one managed + one P2P, `#channels <= 2`) | Yes, one of each (`dumpsys wifi`, `availableCombinations`) |
-| Wi-Fi and hotspot together | Yes, on one channel only | Yes |
-| Starting a 5 GHz network itself | Marked `no IR`; some channels are `IR-CONCURRENT`, which allows it in limited cases | Not checked |
+## Results
+| Tried | Result |
+|---|---|
+| Direct group while the phone's hotspot is on | Refused, "busy". The hotspot was not disturbed |
+| Phone hosts a group with a fixed name and password (5 GHz), laptop joins as an ordinary Wi-Fi client | Group ready in 1.5 s, joined in 0.5 s. 551 Mbit/s to the laptop, 589 to the phone, replies in 3 ms. The laptop leaves its own Wi-Fi |
+| Both sides connect with the button method, laptop through NetworkManager's `wifi-p2p` device | Linked 2.4 s after both had started, about 4 s more to find each other. 134 and 71 Mbit/s, replies in 4 ms. Own interface (`p2p-wlan0-0`), no root |
+| The same, asking for 5 GHz | Linked in 4.5 s, still on 2.4 GHz (channel 1, 20 MHz). 51 and 118 Mbit/s |
+| Laptop joins a group that the phone already hosts, button method | Fails at once |
 
-So both can stay on their own Wi-Fi and have a direct link beside it. The laptop has to share its radio between two channels then, so expect less than full speed.
+No pop-up was seen on the phone and nothing waited for a tap. The test app ran as a foreground service without a window. The screen was looked at about once a second, not recorded.
 
-## What is not known
-- **Does the phone ask each time?** Android's reference does not say. It allows a group with a fixed name and password (`WifiP2pConfig.Builder`, Android 10 and later). A Briar commit says devices with these connect without a tap, which is not proof for this phone.
-- **Which side should start the network.** The phone is the better host because of the laptop's 5 GHz limits. The laptop then has to join with a known password, without the WPS button step. `wpa_supplicant` can start saved groups again (`p2p_group_add persistent=`), not tried.
-- Speed and battery use.
+Each number is from one run of 4 seconds in each direction, devices next to each other.
 
-## How it would work
-1. The Bluetooth link is there already. Opening the screen, the camera or a large file sends "start the direct link", with a random name and password, over the encrypted connection.
-2. One side starts the group, the other joins, and the service finds the phone on the new interface as on any network.
-3. A minute after the last use the group is closed. Nothing runs or scans in between.
+## Limits
+- The phone's radio allows Wi-Fi + hotspot or Wi-Fi + Direct, never hotspot + Direct (`dumpsys wifi`, `availableCombinations`).
+- The laptop's card reports one Wi-Fi + one Direct interface on up to two channels (`iw list`). It may not start a 5 GHz network itself (`no IR`), which is probably why the button method stays on 2.4 GHz.
 
-The laptop side needs root for `wpa_supplicant`, so a small system helper. The phone needs the "Nearby devices" permission.
+## Not tested
+- **The laptop on another Wi-Fi during the link.** The main reason to want this. No other usable network was in range.
+- The phone on another Wi-Fi during the link.
+- The service, mirroring or files over the link. The firewall on the laptop (`ufw`) may matter.
+- Battery use, range, and what happens after the phone restarts.
+- Joining the 5 GHz group with its password from the laptop's Direct interface. It would be fast and keep the laptop's Wi-Fi, but needs `wpa_supplicant` directly, so root.
 
-## First step
-A one-hour trial with both devices, by hand: phone as host, then laptop as host. Note whether the phone asks, whether both keep their Wi-Fi, and the speed. Only then decide. It changes the phone's Wi-Fi, so Lebi has to agree first.
+## How to build it
+1. Only if there is no shared network and the hotspot is off. Bluetooth is connected already and tells both sides to start, when the screen, the camera or a big file is opened.
+2. Laptop: `StartFind` on NetworkManager's `wifi-p2p` device. Phone: `discoverPeers`.
+3. Phone first: `connect` with the laptop's Direct address (`iw dev`, "P2P-device"), button method (PBC), `groupOwnerIntent` 15. Then the laptop activates a volatile `wifi-p2p` connection to the phone, PBC, `never-default`. If the laptop starts first the phone answers "busy".
+4. The phone is 192.168.49.1 and the laptop gets an address from it. The service then finds the phone as on any network.
+5. Close the group a minute after the last use. Nothing scans in between.
 
-## Until then
-The phone's hotspot does the same job. The laptop leaves its own Wi-Fi for it.
+The laptop must be sure that the peer is the paired phone. Its Direct name is a random `Android_xxxx`, and neighbours' phones look the same. Send the name or address over Bluetooth, never guess.
 
-Sources: [WifiP2pManager](https://developer.android.com/reference/android/net/wifi/p2p/WifiP2pManager), [WifiP2pConfig.Builder](https://developer.android.com/reference/android/net/wifi/p2p/WifiP2pConfig.Builder), [wpa_supplicant README-P2P](https://web.mit.edu/freebsd/head/contrib/wpa/wpa_supplicant/README-P2P), [Briar commit](https://code.briarproject.org/briar/public-mesh-testbed/-/commit/253ff24304cc0b2c0c0ea8f86bf1d21ae3aec734.patch)
+The phone app needs `NEARBY_WIFI_DEVICES` (with `neverForLocation`), `CHANGE_WIFI_STATE` and a foreground service of type `connectedDevice`.
+
+## Testing traps
+- The hotspot has to be off, and it is the laptop's internet. Use USB tethering meanwhile; adb needs `adb kill-server` to see the phone again after that switch.
+- Turning USB tethering off leaves the phone's USB mode unset; it was file transfer before.
+
+Sources: [WifiP2pManager](https://developer.android.com/reference/android/net/wifi/p2p/WifiP2pManager), [WifiP2pConfig.Builder](https://developer.android.com/reference/android/net/wifi/p2p/WifiP2pConfig.Builder), [wpa_supplicant README-P2P](https://web.mit.edu/freebsd/head/contrib/wpa/wpa_supplicant/README-P2P)

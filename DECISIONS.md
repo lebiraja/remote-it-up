@@ -46,3 +46,6 @@ It shares the desktop with Lebi's own teal widgets, so it uses their look. Graph
 
 ## 2026-12-24 Notes are copied through Remote It Up, and the diary never is
 Lebi chose: the diary stays on the phone, deleted notes stay on the laptop. Edge Notes gives read access to our signing key only, so no other app on the phone can read the notes.
+
+## 2026-12-24 The hotspot comes first, Wi-Fi Direct is for when there is none
+Lebi wants everything to work on the phone's hotspot. The phone cannot run its hotspot and Wi-Fi Direct together, so the direct link must never switch the hotspot off.
