@@ -8,6 +8,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {length, when} from './notes.js';
 import {BatteryRing} from './ring.js';
 
 const APP = 'org.kde.kdeconnect.app.desktop';
@@ -166,11 +167,86 @@ class RiuPane extends St.Bin {
     }
 });
 
+/** Panes below each other, in front of one blurred picture of the wallpaper */
+const Column = GObject.registerClass(
+class RiuColumn extends St.BoxLayout {
+    constructor() {
+        super({style_class: 'riu-backdrop', orientation: Clutter.Orientation.VERTICAL});
+    }
+
+    /** Puts the blurred wallpaper, one picture as big as the whole column, behind each pane. */
+    setBackdrop(uri) {
+        if (uri)
+            this.remove_style_class_name('riu-plain');
+        else
+            this.add_style_class_name('riu-plain');
+        const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
+        const px = v => `${Math.round(v / scaleFactor)}px`;
+        for (const pane of this.get_children()) {
+            pane.set_style(uri ? `background-image: url("${uri}"); background-position: 0px ${px(-pane.y)}; ` +
+                `background-size: ${px(this.width)} ${px(this.height)};` : null);
+        }
+    }
+});
+
+export const NotesPanel = GObject.registerClass(
+class RiuNotesPanel extends Column {
+    /** @param notes where the state comes from; it calls update() */
+    constructor(notes) {
+        super();
+        this._notes = notes;
+        const title = new St.BoxLayout({x_expand: true, x_align: Clutter.ActorAlign.FILL});
+        title.add_child(label('riu-heading', {text: 'Notes', x_expand: true}));
+        this._progress = label('riu-route');
+        title.add_child(this._progress);
+        const all = new St.Button({style_class: 'riu-note', can_focus: true, x_expand: true, child: title, accessible_name: 'All notes'});
+        all.connect('clicked', () => this._open());
+        this._rows = column({style_class: 'riu-note-rows'});
+        const box = column({style_class: 'riu-notes'});
+        box.add_child(all);
+        box.add_child(this._rows);
+        const pane = new Pane(box);
+        pane.child.add_style_class_name('riu-notes-pane');
+        this.add_child(pane);
+        this.update(notes.state);
+    }
+
+    update({state, waiting, notes}) {
+        this._progress.text = state === 'copying' ? `Copying ${waiting}` : '';
+        this._rows.destroy_all_children();
+        for (const note of notes) {
+            const words = column({x_expand: true, x_align: Clutter.ActorAlign.FILL});
+            words.add_child(label('riu-notification-title', {text: note.title.replace(/\s+/g, ' ').trim()}));
+            words.add_child(label('riu-notification-text', {
+                text: `${when(note.createdAt, {twelve: this._notes.twelve})}, ${note.working ? 'still being written' : length(note.durationMs)}`,
+            }));
+            const row = new St.Button({style_class: 'riu-note', can_focus: true, x_expand: true, child: words, accessible_name: note.title});
+            row.connect('clicked', () => this._open(note.key));
+            this._rows.add_child(row);
+        }
+        if (notes.length === 0) {
+            this._rows.add_child(label('riu-empty', {
+                text: state === 'missing' ? 'Update Edge Notes on the phone'
+                    : state === 'denied' ? 'Edge Notes refused access'
+                        : 'None copied yet',
+            }));
+        }
+    }
+
+    _open(key) {
+        try {
+            this._notes.open(key);
+        } catch (e) {
+            console.warn(`Remote It Up: ${e.message}`);
+        }
+    }
+});
+
 export const PhonePanel = GObject.registerClass(
-class RiuPhonePanel extends St.BoxLayout {
+class RiuPhonePanel extends Column {
     /** @param phone where state and actions come from; it calls update() */
     constructor(phone) {
-        super({style_class: 'riu-backdrop', orientation: Clutter.Orientation.VERTICAL});
+        super();
         this._phone = phone;
         this._camera = 'back';
 
@@ -243,20 +319,6 @@ class RiuPhonePanel extends St.BoxLayout {
         this.add_child(this._inbox);
 
         this.update(phone.state);
-    }
-
-    /** Puts the blurred wallpaper, one picture as big as the whole panel, behind each pane. */
-    setBackdrop(uri) {
-        if (uri)
-            this.remove_style_class_name('riu-plain');
-        else
-            this.add_style_class_name('riu-plain');
-        const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const px = v => `${Math.round(v / scaleFactor)}px`;
-        for (const pane of this.get_children()) {
-            pane.set_style(uri ? `background-image: url("${uri}"); background-position: 0px ${px(-pane.y)}; ` +
-                `background-size: ${px(this.width)} ${px(this.height)};` : null);
-        }
     }
 
     update(state) {

@@ -24,7 +24,7 @@ export function cropBehind(picture, monitor, box) {
  * would be drawn again by the graphics card whenever something near it changes.
  * Resolves to the picture's file, or null if the wallpaper cannot be read.
  */
-export async function blurredWallpaper(source, monitor, box, cancellable) {
+export async function blurredWallpaper(source, monitor, box, cancellable, name) {
     const stream = await new Promise((resolve, reject) => source.read_async(GLib.PRIORITY_LOW, cancellable, (f, r) => {
         try {
             resolve(f.read_finish(r));
@@ -58,17 +58,18 @@ export async function blurredWallpaper(source, monitor, box, cancellable) {
     const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'remote-it-up']);
     GLib.mkdir_with_parents(dir, 0o700);
     // St remembers pictures by name, so a new one needs a new name
-    const file = Gio.File.new_for_path(GLib.build_filenamev([dir, `backdrop-${GLib.get_monotonic_time()}.png`]));
+    const file = Gio.File.new_for_path(GLib.build_filenamev([dir, `${name}-${GLib.get_monotonic_time()}.png`]));
     soft.savev(file.get_path(), 'png', [], []);
     return file;
 }
 
-/** Deletes the pictures made before `keep`, also those of earlier logins. */
+/** Deletes the pictures with the same name made before `keep`, also those of earlier logins. */
 export function forgetOthers(keep) {
     const dir = keep.get_parent();
+    const series = keep.get_basename().replace(/\d+\.png$/, '');
     for (const info of dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)) {
         const name = info.get_name();
-        if (name.startsWith('backdrop-') && name !== keep.get_basename())
+        if (name.startsWith(series) && name !== keep.get_basename())
             dir.get_child(name).delete_async(GLib.PRIORITY_LOW, null, null);
     }
 }

@@ -181,7 +181,8 @@ QVariantMap NotesLibrary::note(const QString &key) const
     const QString audio = m_folder + u'/' + entry->directory + u"/audio.wav"_s;
     note[u"audio"_s] = QFile::exists(audio) ? QUrl::fromLocalFile(audio) : QUrl();
     note[u"onPhone"_s] = entry->onPhone;
-    note[u"when"_s] = QDateTime::fromMSecsSinceEpoch(entry->createdAt).toString(u"dddd d MMMM yyyy, HH:mm"_s);
+    const QDateTime when = QDateTime::fromMSecsSinceEpoch(entry->createdAt);
+    note[u"when"_s] = QString(when.toString(u"dddd d MMMM yyyy, "_s) + QLocale().toString(when.time(), QLocale::ShortFormat));
     return note;
 }
 
