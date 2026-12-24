@@ -1,0 +1,8 @@
+{
+  "uuid": "remote-it-up@lebi",
+  "name": "Remote It Up",
+  "description": "Your phone on the desktop: battery, link, notifications and quick actions.",
+  "version": 1,
+  "shell-version": ["49", "50", "51"],
+  "url": "https://github.com/lebiraja/remote-it-up"
+}

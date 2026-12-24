@@ -17,6 +17,12 @@ Needs the packages in `package/PKGBUILD`, plus `cmake ninja extra-cmake-modules 
 
 The firewall needs ports 1714 to 1764, TCP and UDP, open to private networks.
 
+## Desktop panel
+    cp -r gnome/remote-it-up@lebi ~/.local/share/gnome-shell/extensions/
+    gnome-extensions enable remote-it-up@lebi
+
+Log out and in to load a new or changed version. Test: `gjs -m gnome/test.js`.
+
 ## Phone
 Needs JDK 17 and the Android SDK.
 

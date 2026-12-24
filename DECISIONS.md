@@ -37,3 +37,6 @@ scrcpy already streams the camera over adb. The driver loads at boot, because as
 
 ## 2026-12-24 Coming back rings the phone, it never unlocks
 Bluetooth nearness can be relayed. Only a signed fingerprint approval unlocks, as before.
+
+## 2026-12-24 Desktop widgets as our own GNOME extension
+eww and similar need the layer-shell protocol, which GNOME does not support.
