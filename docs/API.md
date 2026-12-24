@@ -39,7 +39,9 @@ Phone to laptop, by `kind`:
 Where the phone app reads the notes. It needs `app.edgenotes.permission.READ_NOTES`, which Android gives only to apps signed with Edge Notes' key or ours: Edge Notes lists the SHA-256 of our certificate. `notes`, `notes/<key>` and `notes/<key>/audio` have the fields above; `call("withdrawn")` takes and returns `keys`. The diary does not exist there.
 
 ## Notes on the laptop
-`~/Documents/Edge Notes/<date time title>/` holds `note.md`, `note.json` and `audio.wav`. The app and the widget read the index, `~/.local/share/remote-it-up/notes.json`: `state` (`idle`, `copying`, `missing`, `denied`, `failed`), `waiting` and `notes`. `kdeconnect-app --notes <key|all>` opens them.
+`~/Documents/Edge Notes/<date time title>/` holds `note.md`, `note.json` and `audio.wav`. The app and the widget read the index, `~/.local/share/remote-it-up/notes.json`: `state` (`idle`, `copying`, `missing`, `denied`, `failed`), `waiting` and `notes`. `kdeconnect-app --notes <key|todo|all>` opens them.
+
+Each note in the index has `todos`, a list of `id` and `text`, taken from the list under "Action items" or "To do" in its summary. An `id` is the note's key, a slash and the first 16 hex digits of the text's SHA-256. `todos-done.json` beside the index holds `{"done": [ids]}`. The app and the widget both write it; the phone does not know about it.
 
 ## D-Bus `org.kde.kdeconnect.device.mirror`
 At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).

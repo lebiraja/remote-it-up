@@ -87,10 +87,10 @@ export default class RemoteItUpExtension extends Extension {
         if (!monitor)
             return;
         this._panel.set_position(monitor.x + LEFT, monitor.y + TOP);
-        const y = monitor.height - BOTTOM - this._notesPanel.height;
-        this._notesPanel.set_position(monitor.x + LEFT, monitor.y + y);
         // On a small screen the phone comes first
-        this._notesPanel.visible = y >= TOP + this._panel.height + GAP;
+        const height = this._notesPanel.fit(monitor.height - BOTTOM - TOP - this._panel.height - GAP);
+        this._notesPanel.visible = height > 0;
+        this._notesPanel.set_position(monitor.x + LEFT, monitor.y + monitor.height - BOTTOM - height);
         this._drawSoon();
     }
 

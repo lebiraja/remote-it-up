@@ -71,6 +71,11 @@
 .riu-note:hover { background-color: rgba(77, 157, 169, 0.28); }
 .riu-note:active { background-color: rgba(77, 157, 169, 0.42); }
 .riu-note:focus { border-color: #b5e1ea; }
+.riu-todo { spacing: 10px; }
+.riu-check { width: 14px; height: 14px; border: 1px solid #a3c9d1; border-radius: 5px; }
+.riu-check-icon { icon-size: 12px; color: #061315; }
+.riu-note:checked .riu-check { background-color: #b5e1ea; border-color: #b5e1ea; }
+.riu-note:checked .riu-todo-text { color: #a3c9d1; text-decoration: line-through; }
 .riu-notification.riu-ruled { padding-top: 11px; border-top: 1px solid rgba(77, 157, 169, 0.35); }
 .riu-notification-app { font-size: 11px; color: #a3c9d1; }
 .riu-notification-title { font-weight: 500; }

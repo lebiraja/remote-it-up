@@ -191,6 +191,12 @@ QString NotesLibrary::keyAt(int row) const
     return row >= 0 && row < m_shown.size() ? m_shown[row].key : QString();
 }
 
+QString NotesLibrary::titleOf(const QString &key) const
+{
+    const auto entry = std::ranges::find(m_all, key, &NotesStore::Entry::key);
+    return entry == m_all.end() ? QString() : entry->title;
+}
+
 void NotesLibrary::openFolder(const QString &key) const
 {
     const auto entry = std::ranges::find(m_all, key, &NotesStore::Entry::key);

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Lebi
 // SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only
 
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -189,29 +190,76 @@ class RiuColumn extends St.BoxLayout {
     }
 });
 
+const TodoRow = GObject.registerClass(
+class RiuTodoRow extends St.Button {
+    constructor({id, text}, notes) {
+        const row = new St.BoxLayout({style_class: 'riu-todo', x_expand: true, x_align: Clutter.ActorAlign.FILL});
+        super({style_class: 'riu-note', can_focus: true, x_expand: true, child: row,
+            accessible_name: text, accessible_role: Atk.Role.CHECK_BOX});
+        this._box = new St.Bin({style_class: 'riu-check', y_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({icon_name: 'object-select-symbolic', style_class: 'riu-check-icon'})});
+        this._words = label('riu-todo-text', {text, x_expand: true});
+        row.add_child(this._box);
+        row.add_child(this._words);
+        this._show(notes.state.ticked.has(id));
+        this.connect('clicked', () => this._show(notes.tick(id)));
+    }
+
+    _show(done) {
+        this[done ? 'add_style_pseudo_class' : 'remove_style_pseudo_class']('checked');
+        this._box.child.opacity = done ? 255 : 0;
+        this[done ? 'add_accessible_state' : 'remove_accessible_state'](Atk.StateType.CHECKED);
+    }
+});
+
 export const NotesPanel = GObject.registerClass(
 class RiuNotesPanel extends Column {
     /** @param notes where the state comes from; it calls update() */
     constructor(notes) {
         super();
         this._notes = notes;
-        const title = new St.BoxLayout({x_expand: true, x_align: Clutter.ActorAlign.FILL});
-        title.add_child(label('riu-heading', {text: 'Notes', x_expand: true}));
-        this._progress = label('riu-route');
-        title.add_child(this._progress);
-        const all = new St.Button({style_class: 'riu-note', can_focus: true, x_expand: true, child: title, accessible_name: 'All notes'});
-        all.connect('clicked', () => this._open());
-        this._rows = column({style_class: 'riu-note-rows'});
-        const box = column({style_class: 'riu-notes'});
-        box.add_child(all);
-        box.add_child(this._rows);
-        const pane = new Pane(box);
-        pane.child.add_style_class_name('riu-notes-pane');
-        this.add_child(pane);
+        const todos = this._list('To do', 'All tasks', 'todo');
+        this._todos = todos.pane;
+        this._left = todos.aside;
+        this._todoRows = todos.rows;
+        const list = this._list('Notes', 'All notes');
+        this._progress = list.aside;
+        this._rows = list.rows;
         this.update(notes.state);
     }
 
-    update({state, waiting, notes}) {
+    /** A pane with a heading that opens the app, and rows */
+    _list(name, tip, key) {
+        const title = new St.BoxLayout({x_expand: true, x_align: Clutter.ActorAlign.FILL});
+        title.add_child(label('riu-heading', {text: name, x_expand: true}));
+        const aside = label('riu-route');
+        title.add_child(aside);
+        const all = new St.Button({style_class: 'riu-note', can_focus: true, x_expand: true, child: title, accessible_name: tip});
+        all.connect('clicked', () => this._open(key));
+        const rows = column({style_class: 'riu-note-rows'});
+        const box = column({style_class: 'riu-notes'});
+        box.add_child(all);
+        box.add_child(rows);
+        const pane = new Pane(box);
+        pane.child.add_style_class_name('riu-notes-pane');
+        this.add_child(pane);
+        return {pane, aside, rows};
+    }
+
+    /** Leaves the tasks out if they do not fit. Returns the height, or 0 if even the notes do not fit. */
+    fit(room) {
+        const height = () => this.get_preferred_height(-1)[1];
+        this._todos.visible = this._todoRows.get_n_children() > 0;
+        if (this._todos.visible && height() > room)
+            this._todos.visible = false;
+        return height() > room ? 0 : height();
+    }
+
+    update({state, waiting, notes, left, todos}) {
+        this._left.text = left > todos.length ? `${left} left` : '';
+        this._todoRows.destroy_all_children();
+        todos.forEach(todo => this._todoRows.add_child(new TodoRow(todo, this._notes)));
+        this._todos.visible = todos.length > 0;
         this._progress.text = state === 'copying' ? `Copying ${waiting}` : '';
         this._rows.destroy_all_children();
         for (const note of notes) {

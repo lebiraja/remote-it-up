@@ -6,6 +6,7 @@
 
 #include "notesstore.h"
 
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -118,6 +119,15 @@ void NotesStore::load()
         entry.audioBytes = note["audioBytes"_L1].toInteger();
         entry.onPhone = note["onPhone"_L1].toBool(true);
         if (isKey(entry.key) && isPlainName(entry.directory) && QFile::exists(path(entry) + u"/note.json"_s)) {
+            if (note.contains("todos"_L1)) {
+                const QJsonArray todos = note["todos"_L1].toArray();
+                for (const QJsonValue &todo : todos) {
+                    entry.todos << todo["text"_L1].toString();
+                }
+            } else if (QFile text(path(entry) + u"/note.json"_s); text.open(QIODevice::ReadOnly)) {
+                // Copied by a version that did not look for tasks
+                entry.todos = todos(QJsonDocument::fromJson(text.readAll())["summary"_L1].toString());
+            }
             m_entries.insert(entry.key, entry);
         }
     }
@@ -128,12 +138,17 @@ bool NotesStore::writeIndex() const
     QJsonArray notes;
     const auto all = entries();
     for (const Entry &entry : all) {
+        QJsonArray todos;
+        for (const QString &text : entry.todos) {
+            todos << QJsonObject{{u"id"_s, todoId(entry.key, text)}, {u"text"_s, text}};
+        }
         notes << QJsonObject{
             {u"key"_s, entry.key},
             {u"revision"_s, entry.revision},
             {u"title"_s, entry.title},
             {u"status"_s, entry.status},
             {u"excerpt"_s, entry.excerpt},
+            {u"todos"_s, todos},
             {u"directory"_s, entry.directory},
             {u"createdAt"_s, entry.createdAt},
             {u"durationMs"_s, entry.durationMs},
@@ -204,6 +219,7 @@ bool NotesStore::save(const QJsonObject &note)
     entry.durationMs = note["durationMs"_L1].toInteger();
     entry.status = note["status"_L1].toString();
     entry.excerpt = excerpt(note);
+    entry.todos = todos(note["summary"_L1].toString());
     entry.onPhone = true;
 
     const QString wanted = directoryFor(entry);
@@ -293,6 +309,39 @@ QString NotesStore::toMarkdown(const QJsonObject &note)
         }
     }
     return text;
+}
+
+QStringList NotesStore::todos(const QString &summary)
+{
+    // The headings are the ones Edge Notes asks its model for. A small model may write them in bold instead.
+    static const QRegularExpression heading(u"^\\s*(?:#{1,6}\\s+(.+?)|\\*\\*([^*]+)\\*\\*:?)\\s*$"_s);
+    static const QRegularExpression wanted(u"^(?:action items?|to[ -]?dos?|tasks)$"_s, QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression item(u"^\\s*(?:[-*+]|\\d+[.)])\\s+(?:\\[[ xX]\\]\\s+)?(.+)$"_s);
+    static const QRegularExpression marks(u"\\*\\*|__|`"_s);
+    static const QRegularExpression nothing(u"^(?:none|n/a|no (?:action items|tasks))\\b.{0,20}$"_s, QRegularExpression::CaseInsensitiveOption);
+    QStringList found;
+    bool inside = false;
+    const auto lines = summary.split(u'\n');
+    for (const QString &line : lines) {
+        if (const auto match = heading.match(line); match.hasMatch()) {
+            QString name = QString(match.captured(1) + match.captured(2)).remove(marks).trimmed();
+            while (name.endsWith(u':')) {
+                name.chop(1);
+            }
+            inside = wanted.match(name.trimmed()).hasMatch();
+        } else if (inside) {
+            const QString text = item.match(line).captured(1).remove(marks).simplified();
+            if (!text.isEmpty() && !nothing.match(text).hasMatch() && !found.contains(text)) {
+                found << text;
+            }
+        }
+    }
+    return found;
+}
+
+QString NotesStore::todoId(const QString &key, const QString &text)
+{
+    return key + u'/' + QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex().first(16));
 }
 
 QString NotesStore::excerpt(const QJsonObject &note)

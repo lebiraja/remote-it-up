@@ -15,8 +15,9 @@ import org.kde.kdeconnect.app
 Kirigami.Page {
     id: root
 
-    /** The note that is open, or empty */
+    /** The note that is open, "todo" for the tasks of all notes, or empty */
     property string selected: ""
+    readonly property bool tasks: selected === "todo"
     property var note: ({})
     readonly property bool wide: width > 640
     readonly property color accent: Kirigami.Theme.highlightColor
@@ -26,13 +27,14 @@ Kirigami.Page {
 
     function open(key) {
         selected = key;
+        todos.tidy();
         refresh();
         // Once the header has its new height
         Qt.callLater(() => reader.positionViewAtBeginning());
     }
     function refresh() {
-        const fresh = selected ? library.note(selected) : {};
-        if (selected && !fresh.key) {
+        const fresh = selected && !tasks ? library.note(selected) : {};
+        if (selected && !tasks && !fresh.key) {
             // It went into the diary, or its folder was deleted
             selected = "";
         }
@@ -68,7 +70,7 @@ Kirigami.Page {
         Kirigami.Action {
             text: "Show the files"
             icon.name: "folder-open"
-            visible: root.selected !== ""
+            visible: root.selected !== "" && !root.tasks
             onTriggered: library.openFolder(root.selected)
         }
     ]
@@ -79,6 +81,9 @@ Kirigami.Page {
             root.refresh();
             root.openFirst();
         }
+    }
+    NotesTodos {
+        id: todos
     }
     MediaPlayer {
         id: player
@@ -118,6 +123,37 @@ Kirigami.Page {
                     : library.state === "denied" ? "Edge Notes did not let Remote It Up read the notes"
                     : library.state === "failed" ? "The last copy did not finish. It tries again when the phone connects."
                     : ""
+            }
+            QQC2.ItemDelegate {
+                id: tasksRow
+                Layout.fillWidth: true
+                visible: todos.total > 0
+                leftPadding: 16
+                rightPadding: 16
+                topPadding: 10
+                bottomPadding: 10
+                text: "To do"
+                highlighted: root.tasks
+                Accessible.description: todos.open + " left"
+                onClicked: root.open("todo")
+                background: Rectangle {
+                    anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                    radius: 10
+                    color: tasksRow.highlighted || tasksRow.hovered ? Kirigami.Theme.alternateBackgroundColor : "transparent"
+                    border.width: tasksRow.visualFocus ? 2 : 0
+                    border.color: Kirigami.Theme.textColor
+                }
+                contentItem: RowLayout {
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: tasksRow.text
+                        font.weight: Font.Medium
+                    }
+                    QQC2.Label {
+                        text: todos.open > 0 ? todos.open : "All done"
+                        color: Kirigami.Theme.disabledTextColor
+                    }
+                }
             }
             QQC2.ScrollView {
                 Layout.fillWidth: true
@@ -209,8 +245,123 @@ Kirigami.Page {
             Layout.fillHeight: true
         }
 
+        QQC2.ScrollView {
+            visible: root.tasks
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
+            ListView {
+                id: taskList
+                readonly property real column: Math.min(width - 48, 680)
+                readonly property real edge: (width - column) / 2
+                clip: true
+                model: todos
+                activeFocusOnTab: true
+                footer: Item { height: 32 }
+                header: RowLayout {
+                    x: taskList.edge
+                    width: taskList.column
+                    height: 84
+                    QQC2.Label {
+                        Layout.fillWidth: true
+                        text: "To do"
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.7
+                        font.weight: Font.Medium
+                    }
+                    QQC2.CheckBox {
+                        visible: todos.open < todos.total
+                        text: "Show done"
+                        checked: todos.showDone
+                        onToggled: {
+                            todos.showDone = checked;
+                            todos.tidy();
+                        }
+                    }
+                }
+                section.property: "key"
+                section.delegate: QQC2.ItemDelegate {
+                    id: from
+                    required property string section
+                    width: ListView.view.width
+                    leftInset: taskList.edge - 12
+                    rightInset: taskList.edge - 12
+                    leftPadding: taskList.edge
+                    rightPadding: taskList.edge
+                    topPadding: 12
+                    bottomPadding: 6
+                    text: library.titleOf(section)
+                    Accessible.description: "Opens the note"
+                    onClicked: root.open(section)
+                    background: null
+                    contentItem: QQC2.Label {
+                        text: from.text
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        font.underline: from.hovered || from.visualFocus
+                        color: Kirigami.Theme.disabledTextColor
+                    }
+                }
+                delegate: QQC2.CheckDelegate {
+                    id: task
+                    required property int index
+                    required property bool done
+                    required property var model
+                    width: ListView.view.width
+                    leftInset: taskList.edge - 12
+                    rightInset: taskList.edge - 12
+                    leftPadding: taskList.edge
+                    rightPadding: taskList.edge
+                    topPadding: 8
+                    bottomPadding: 8
+                    text: model.text
+                    checked: done
+                    onClicked: {
+                        todos.setDone(index, !done);
+                        // A click cuts the binding
+                        checked = Qt.binding(() => done);
+                    }
+                    background: Rectangle {
+                        radius: 10
+                        color: task.hovered ? Kirigami.Theme.alternateBackgroundColor : "transparent"
+                        border.width: task.visualFocus ? 2 : 0
+                        border.color: Kirigami.Theme.textColor
+                    }
+                    indicator: Rectangle {
+                        x: taskList.edge
+                        y: task.topPadding + 1
+                        width: 18
+                        height: 18
+                        radius: 6
+                        color: task.done ? root.accent : "transparent"
+                        border.width: task.done ? 0 : 1.5
+                        border.color: Kirigami.Theme.disabledTextColor
+                        Kirigami.Icon {
+                            anchors { fill: parent; margins: 2 }
+                            visible: task.done
+                            source: "checkmark"
+                            isMask: true
+                            color: Kirigami.Theme.highlightedTextColor
+                        }
+                    }
+                    contentItem: QQC2.Label {
+                        leftPadding: 30
+                        text: task.text
+                        textFormat: Text.PlainText
+                        wrapMode: Text.WordWrap
+                        font.strikeout: task.done
+                        color: task.done ? Kirigami.Theme.disabledTextColor : Kirigami.Theme.textColor
+                    }
+                }
+                QQC2.Label {
+                    anchors.centerIn: parent
+                    visible: taskList.count === 0
+                    text: "All done"
+                    color: Kirigami.Theme.disabledTextColor
+                }
+            }
+        }
         ColumnLayout {
-            visible: root.selected !== ""
+            visible: root.selected !== "" && !root.tasks
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0

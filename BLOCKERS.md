@@ -3,7 +3,7 @@
 Nothing blocks work right now.
 
 ## Needs Lebi
-- Log out and in to start laptop package 0.3.1, then check that the notes arrive and how the mirrored screen looks.
+- Log out and in to start laptop package 0.4.0, then check that the notes arrive and how the mirrored screen looks.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.
 - Use the phone as a webcam in a real call.
