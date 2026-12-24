@@ -3,8 +3,7 @@
 Nothing blocks work right now.
 
 ## Needs Lebi
-- Install laptop package 0.3.0, log out and in, and check that the notes arrive.
-- Merge the Edge Notes pull request for `feat/laptop-copy`, or the next Edge Notes build loses the copying.
+- Log out and in to start laptop package 0.3.0, then check that the notes arrive.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.
 - Use the phone as a webcam in a real call.

@@ -8,7 +8,7 @@ Started as a rebuild (`IDEA.md`), then became a private fork of KDE Connect plus
 
 ## Current state
 - **Working on the real devices:** pairing over Wi-Fi and Bluetooth together, fingerprint `sudo`, fingerprint lock-screen unlock, Super+L.
-- **Installed:** laptop package 0.2.0-1 (0.3.0-1 is built), the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
+- **Installed:** laptop package 0.3.0-1, the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
 - **Tested on an emulator only:** copying notes; the redesigned touchpad, media and speakers pages.
 - **Not tested for real:** mouse movement, two-finger gestures, switching speakers, walk-away lock, clipboard from the phone, mounting phone files, a day of battery.
 - **Old layout still:** commands and settings pages on the phone; inner pages of the laptop app.
@@ -26,7 +26,7 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 1. With Lebi's go-ahead, test the touchpad and speakers page on the real phone.
 2. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 3. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
-4. Install package 0.3.0 and try it on the real devices: notes, camera window, power, webcam in a call, walking away and back.
+4. Try package 0.3.0 on the real devices: notes, camera window, power, webcam in a call, walking away and back.
 5. Wi-Fi Direct for mirroring without a shared network.
 
 ## Cold-start context
