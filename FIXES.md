@@ -1,5 +1,33 @@
 # Fixes
 
+## 2026-12-26 No sound in any new app after stopping a mirror
+- Cause: `MirrorProcess::stop()` waited for the script, not for scrcpy. A scrcpy that hung stayed forever, four of them at once, and WirePlumber waited for it and answered nobody else. Ending the first one brought the sound back.
+- Fix: the whole process group is ended, by force after 1.5 s, also when the script dies. `mirrored` ends a scrcpy that lost all its connections, and starts without sound if the sound server does not answer.
+- Test: `mirrorprocesstest`.
+
+## 2026-12-26 Service crashed on the first approval after sleep
+- Cause: before sleep the Bluetooth provider is deleted together with its sockets, but the links that use them stayed. The approval relay sends on every link. No notifications or mirror until something started the service again, once for three hours.
+- Fix: `ConnectionMultiplexer` notices that its socket is gone and closes the link. A link cut in the middle of a message now goes away too.
+- Test: `bluetoothlinktest`, which crashed the same way before.
+
+## 2026-12-26 Notifications late or never shown
+- Cause: a notification waited for its icon without a limit, and so did every later one with the same icon.
+- Fix: shown after 3 s without the icon, which is added when it comes. An icon the phone did not send no longer leaves an empty file.
+- Test: `notificationicontest`.
+
+## 2026-12-26 Picture and sound stuttered on a busy laptop
+- Cause: CachyOS' ananicy rules run `kdeconnectd` at idle priority, and scrcpy inherited it.
+- Fix: scrcpy starts at normal priority; `package/zz-remote-it-up.rules` does the same for the service.
+- Test: `mirrorprocesstest`.
+
+## 2026-12-26 Album covers and laptop notification pictures did not reach the phone
+- Cause: browsers delete the cover before it is sent ("error when opening the input to upload"). The laptop's own pictures were never written because of a wrong `&&`.
+- Fix: the cover is opened at once, and an open file can be uploaded. The picture is saved.
+- Test: `sendfiletest`, `notificationicontest`, `bluetoothlinktest`.
+
+## 2026-12-26 Unclear mirror errors
+- Fix: "This laptop is not on a network" instead of "No default gateway", scrcpy's own error is included, and a connection ended by the phone says so.
+
 ## 2026-12-24 Touchpad always opened with the keyboard over half of it
 - Cause: `MousePadActivity` defaulted `pref_mousepad_show_keyboard` to on, while the settings page shows it as off.
 - Fix: both default to off. The setting still works.

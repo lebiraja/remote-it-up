@@ -39,7 +39,8 @@ void UploadJob::start()
         return;
     }
 
-    if (!m_input->open(QIODevice::ReadOnly)) {
+    // It may be open already, eg. to keep a temporary file from disappearing
+    if (!m_input->isReadable() && !m_input->open(QIODevice::ReadOnly)) {
         qCWarning(KDECONNECT_CORE) << "error when opening the input to upload";
         QMetaObject::invokeMethod(this, "inputOpenFailed", Qt::QueuedConnection);
         return;

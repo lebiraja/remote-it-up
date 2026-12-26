@@ -16,7 +16,7 @@
 
 class ConnectionMultiplexer;
 class MultiplexChannel;
-class BluetoothLinkProvider;
+class LinkProvider;
 
 class KDECONNECTCORE_EXPORT BluetoothDeviceLink : public DeviceLink
 {
@@ -24,7 +24,7 @@ class KDECONNECTCORE_EXPORT BluetoothDeviceLink : public DeviceLink
 
 public:
     BluetoothDeviceLink(const DeviceInfo &deviceInfo,
-                        BluetoothLinkProvider *parent,
+                        LinkProvider *parent,
                         ConnectionMultiplexer *connection,
                         QSharedPointer<MultiplexChannel> socket);
 

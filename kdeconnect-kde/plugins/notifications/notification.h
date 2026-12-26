@@ -17,6 +17,8 @@
 #include <optional>
 
 #include <core/device.h>
+#include <QTimer>
+
 #include <core/networkpacket.h>
 
 class KJob;
@@ -134,6 +136,8 @@ private:
     Contents m_contents;
     std::optional<Contents> m_lastPublishedContents;
     QString m_payloadHash;
+    QString m_pendingIcon; // the file it is being downloaded to
+    QTimer m_iconWait;
     QPointer<KNotification> m_notification;
     QDir m_imagesDir;
     bool m_silent;

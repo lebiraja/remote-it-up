@@ -37,4 +37,10 @@ public:
 Q_SIGNALS:
     /** It ended by itself. @p error is empty if that was fine, eg. the window was closed. */
     void ended(const QString &error);
+
+private:
+    /** Ends what is left of the script's session. A scrcpy that hangs ignores a polite request. */
+    void endGroup();
+
+    qint64 m_group = 0;
 };

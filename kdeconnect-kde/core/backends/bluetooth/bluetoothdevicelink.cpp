@@ -8,14 +8,13 @@
 
 #include "../linkprovider.h"
 #include "bluetoothdownloadjob.h"
-#include "bluetoothlinkprovider.h"
 #include "bluetoothuploadjob.h"
 #include "connectionmultiplexer.h"
 #include "core_debug.h"
 #include "multiplexchannel.h"
 
 BluetoothDeviceLink::BluetoothDeviceLink(const DeviceInfo &deviceInfo,
-                                         BluetoothLinkProvider *parent,
+                                         LinkProvider *parent,
                                          ConnectionMultiplexer *connection,
                                          QSharedPointer<MultiplexChannel> socket)
     : DeviceLink(deviceInfo.id, parent)
@@ -40,6 +39,10 @@ QString BluetoothDeviceLink::address() const
 
 bool BluetoothDeviceLink::sendPacket(NetworkPacket &np)
 {
+    if (np.hasPayload() && !(np.payload() && (np.payload()->isReadable() || np.payload()->open(QIODevice::ReadOnly)))) {
+        qCWarning(KDECONNECT_CORE) << "Sending" << np.type() << "without its file, which cannot be opened";
+        np.setPayload({}, 0);
+    }
     if (np.hasPayload()) {
         BluetoothUploadJob *uploadJob = new BluetoothUploadJob(np.payload(), mConnection, this);
         np.setPayloadTransferInfo(uploadJob->transferInfo());
@@ -71,6 +74,10 @@ void BluetoothDeviceLink::dataReceived()
         }
 
         Q_EMIT receivedPacket(packet);
+    }
+    if (!mChannel->isWritable()) {
+        // Disconnected. It does not close by itself if there is half a packet left.
+        mChannel->close();
     }
 }
 

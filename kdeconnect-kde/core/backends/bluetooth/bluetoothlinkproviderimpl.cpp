@@ -310,6 +310,9 @@ void BluetoothLinkProviderImpl::handleIncomingSocket(QBluetoothSocket *socket)
 {
     qCDebug(KDECONNECT_CORE) << socket->peerAddress() << "Received connection";
 
+    // So that it does not outlive us, like the ones from dial()
+    socket->setParent(this);
+
     QBluetoothAddress peer = socket->peerAddress();
 
     if (mSockets.contains(peer)) {
