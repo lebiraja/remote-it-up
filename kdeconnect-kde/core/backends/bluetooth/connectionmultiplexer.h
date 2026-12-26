@@ -11,6 +11,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QObject>
+#include <QPointer>
 #include <QSharedPointer>
 #include <memory>
 
@@ -75,9 +76,9 @@ public:
 
 private:
     /**
-     * The underlying connection
+     * The underlying connection. We delete it when we are destroyed, but its parent may do so earlier.
      */
-    QBluetoothSocket *mSocket;
+    QPointer<QBluetoothSocket> mSocket;
     /**
      * The buffer of to-be-written bytes
      */

@@ -21,7 +21,7 @@ bool LoopbackDeviceLink::sendPacket(NetworkPacket &input)
 
     // LoopbackDeviceLink does not need deviceTransferInfo
     if (input.hasPayload()) {
-        bool b = input.payload()->open(QIODevice::ReadOnly);
+        bool b = input.payload()->isReadable() || input.payload()->open(QIODevice::ReadOnly);
         Q_ASSERT(b);
         output.setPayload(input.payload(), input.payloadSize());
     }

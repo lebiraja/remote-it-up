@@ -128,6 +128,7 @@ No environment variables are required at run time.
 | Approval pairing | `/etc/phonesudo/` |
 | PAM lines | `/etc/pam.d/sudo`, `/etc/pam.d/gdm-password` |
 | Webcam driver | `/usr/lib/modprobe.d/remote-it-up.conf`, `/usr/lib/modules-load.d/remote-it-up.conf` |
+| Service at normal priority, against CachyOS' own rule | `/etc/ananicy.d/zz-remote-it-up.rules` |
 | Phone audio stays on the phone | `/usr/share/wireplumber/wireplumber.conf.d/50-remote-it-up.conf` |
 | Build only: `JAVA_HOME` (JDK 17), `ANDROID_HOME` | shell |
 

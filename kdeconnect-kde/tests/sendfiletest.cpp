@@ -246,6 +246,28 @@ private Q_SLOTS:
         QVERIFY(!job.errorText().isEmpty());
     }
 
+    void testUploadInputThatIsAlreadyOpen()
+    {
+        // Browsers delete the picture of a song as soon as the next one starts. An open file outlives that.
+        QTemporaryFile picture;
+        QVERIFY(picture.open());
+        picture.write("picture");
+        picture.close();
+        QSharedPointer<QFile> input(new QFile(picture.fileName()));
+        QVERIFY(input->open(QIODevice::ReadOnly));
+        QVERIFY(QFile::remove(picture.fileName()));
+        NetworkPacket packet(PACKET_TYPE_SHARE_REQUEST);
+        packet.setPayload(input, input->size());
+
+        UploadJob job(packet);
+        job.setAutoDelete(false);
+        job.setSocket(new QSslSocket);
+        QSignalSpy resultSpy(&job, &KJob::result);
+        job.start();
+        QTest::qWait(50);
+        QCOMPARE(job.errorText(), QString());
+    }
+
     void testMultipleEmptyFilesInOneCompositeUpload()
     {
         // Regression test for a bug where sending several empty files in one go got the count

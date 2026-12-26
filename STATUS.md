@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-26 23:50] — Mirror, sound, notifications and the Bluetooth crash repaired
+**What:** Six bugs found in the logs and fixed, each with a test, see `FIXES.md`. Package 0.4.1-1, installed. Also on the laptop itself, outside this repo: `balanced-at-boot.service` never ran (ordering loop), `mac-spoof.service` ran before the Wi-Fi card was there.
+**Why:** Lebi: mirroring, speakers and notifications worked only sometimes.
+**State:** All 15 laptop test programs and the widget checks pass. With the real phone over Wi-Fi: mirror opened and stopped three times, a frozen scrcpy ended, one notification with its picture. Not tried: a real sleep and wake with Bluetooth linked, the webcam, album covers on the phone. Why scrcpy hangs in the first place is not known; it did not happen in a private sound server with a headset coming and going.
+**Next:** Use it for a day. If the webcam ends by itself again, the message now has scrcpy's own reason.
+
 ## [2026-12-24 13:15] — Wi-Fi Direct tried with the real phone
 **What:** It works: a separate link beside the laptop's Wi-Fi, no root, no pop-up seen, 50 to 130 Mbit/s. Not possible while the phone's hotspot is on. Findings and build steps in `docs/wifi-direct.md`.
 **Why:** Asked for by Lebi. Lebi's rule: everything has to work over the phone's hotspot, as it does today.

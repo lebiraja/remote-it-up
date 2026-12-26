@@ -26,6 +26,9 @@
 
 QMap<QString, FileTransferJob *> Notification::s_downloadsInProgress;
 
+// The message matters more than its icon, which may never come if the connection is bad
+static const int ICON_WAIT_MS = 3000;
+
 Notification::Notification(const NetworkPacket &np, const Device *device, QObject *parent)
     : QObject(parent)
     , m_imagesDir()
@@ -42,6 +45,9 @@ Notification::Notification(const NetworkPacket &np, const Device *device, QObjec
     m_imagesDir.setPath(QDir::temp().absoluteFilePath(QStringLiteral("kdeconnect_") + username));
     m_imagesDir.mkpath(m_imagesDir.absolutePath());
     QFile(m_imagesDir.absolutePath()).setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+
+    m_iconWait.setSingleShot(true);
+    connect(&m_iconWait, &QTimer::timeout, this, &Notification::show);
 
     update(np);
 }
@@ -207,48 +213,66 @@ void Notification::update(const NetworkPacket &np)
         m_contents.actions.append(value.toString());
     }
 
-    m_contents.iconPath.clear();
+    QString iconPath;
     if (!m_payloadHash.isEmpty()) {
         const QString dir = QDir::cleanPath(m_imagesDir.absolutePath());
         const QString filePath = QDir::cleanPath(m_imagesDir.absoluteFilePath(m_payloadHash));
         if (filePath.startsWith(dir + QStringLiteral("/"))) {
-            m_contents.iconPath = filePath;
+            iconPath = filePath;
         } else {
             qCWarning(KDECONNECT_PLUGIN_NOTIFICATIONS) << "Directory traversal detected";
         }
     }
+    m_contents.iconPath.clear();
+    m_pendingIcon.clear();
+    m_iconWait.stop();
 
-    // The file already exists while it's being downloaded, so check for a download in progress before QFileInfo::exists
-    FileTransferJob *fileTransferJob = s_downloadsInProgress.value(m_contents.iconPath);
-    if (m_contents.iconPath.isEmpty() || (!fileTransferJob && QFileInfo::exists(m_contents.iconPath))) {
-        show();
-    } else {
-        if (!fileTransferJob) {
-            fileTransferJob = np.createPayloadTransferJob(QUrl::fromLocalFile(m_contents.iconPath));
-            s_downloadsInProgress[m_contents.iconPath] = fileTransferJob;
-            // Use the job as context, so the entry is removed even if no Notification is waiting for it anymore
-            connect(fileTransferJob, &KJob::result, fileTransferJob, [path = m_contents.iconPath] {
-                s_downloadsInProgress.remove(path);
-            });
-            fileTransferJob->start();
-        }
-
-        // Unique, since update() can call this again while the same icon is still downloading
-        connect(fileTransferJob, &FileTransferJob::result, this, &Notification::iconDownloaded, Qt::UniqueConnection);
+    // The file already exists while it's being downloaded, so check for a download in progress first
+    FileTransferJob *fileTransferJob = s_downloadsInProgress.value(iconPath);
+    if (!fileTransferJob && QFileInfo(iconPath).size() > 0) {
+        m_contents.iconPath = iconPath;
+    } else if (!fileTransferJob && !iconPath.isEmpty() && np.hasPayload() && np.payload()) {
+        QFile::remove(iconPath); // an empty one would be in the way
+        fileTransferJob = np.createPayloadTransferJob(QUrl::fromLocalFile(iconPath));
+        s_downloadsInProgress[iconPath] = fileTransferJob;
+        // Use the job as context, so the entry is removed even if no Notification is waiting for it anymore
+        connect(fileTransferJob, &KJob::result, fileTransferJob, [path = iconPath] {
+            s_downloadsInProgress.remove(path);
+        });
+        fileTransferJob->start();
     }
+    // Otherwise the phone thinks that we have this icon, but we don't, eg. because /tmp was cleared
+
+    if (!fileTransferJob) {
+        show();
+        return;
+    }
+    m_pendingIcon = iconPath;
+    // Unique, since update() can call this again while the same icon is still downloading
+    connect(fileTransferJob, &FileTransferJob::result, this, &Notification::iconDownloaded, Qt::UniqueConnection);
+    m_iconWait.start(ICON_WAIT_MS);
 }
 
 void Notification::iconDownloaded(KJob *job)
 {
     // Ignore downloads of an icon that a later update replaced
-    if (static_cast<FileTransferJob *>(job)->destination() != QUrl::fromLocalFile(m_contents.iconPath)) {
+    if (m_pendingIcon.isEmpty() || static_cast<FileTransferJob *>(job)->destination() != QUrl::fromLocalFile(m_pendingIcon)) {
         return;
     }
     if (job->error()) {
         qCDebug(KDECONNECT_PLUGIN_NOTIFICATIONS) << "Error in FileTransferJob: " << job->errorString();
-        m_contents.iconPath.clear();
+    } else {
+        m_contents.iconPath = m_pendingIcon;
     }
-    show();
+    m_pendingIcon.clear();
+    if (m_iconWait.isActive()) {
+        m_iconWait.stop();
+        show();
+    } else if (hasIcon()) {
+        // Already shown without it: add it, but do not alert again
+        m_silent = true;
+        show();
+    }
 }
 
 #include "moc_notification.cpp"

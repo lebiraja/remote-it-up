@@ -245,6 +245,10 @@ bool MprisControlPlugin::sendAlbumArt(const NetworkPacket &np)
 
     // Open the file to send
     QSharedPointer<QFile> art{new QFile(playerAlbumArtUrl.toLocalFile())};
+    // Browsers delete it when the next song starts, which can be before the phone fetches it
+    if (!art->open(QIODevice::ReadOnly)) {
+        return false;
+    }
 
     // Send the album art as payload
     NetworkPacket answer(PACKET_TYPE_MPRIS);

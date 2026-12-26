@@ -321,9 +321,8 @@ else
                 fi
             fi
         else
-            [ -n "$(gateway)" ] || die "No default gateway — this laptop isn't on any network." \
-                "Turn on the phone's hotspot and connect this laptop to it," \
-                "then run: mirrored"
+            [ -n "$(gateway)" ] || die "This laptop is not on a network." \
+                "Turn on the phone's hotspot and connect the laptop to it, or plug in the cable."
             die "Cannot find the phone on this network and no USB cable is connected." \
                 "" \
                 "The phone drops wireless adb every time it reboots. Pick one:" \
@@ -343,6 +342,34 @@ else
 fi
 
 # --- 5. mirror -----------------------------------------------------------
+# A sound server that is stuck accepts scrcpy but never answers, and then there
+# is no picture either. Better a silent mirror than none.
+sound_answers() {
+    command -v pactl >/dev/null || return 0
+    timeout 3 pactl info >/dev/null 2>&1
+    [ $? -ne 124 ]
+}
+
+# scrcpy can hang instead of ending when the phone goes away or its window is
+# closed. A hung one blocks the sound of every other program, so end it. It is
+# hung when it had connections and has none left, twice in a row.
+end_hung_scrcpy() {
+    local pid= seen= gone=0
+    while sleep "${MIRRORED_WATCH_SECONDS:-5}" 2>/dev/null && kill -0 $$ 2>/dev/null; do
+        [ -n "$pid" ] || pid=$(pgrep -P $$ -x scrcpy) || continue
+        [ -d "/proc/$pid" ] || return
+        if [[ $(ls -l "/proc/$pid/fd" 2>/dev/null) == *socket:* ]]; then
+            seen=1 gone=0
+        elif [ -n "$seen" ] && [ $((++gone)) -ge 2 ]; then
+            say "scrcpy hung; ending it"
+            kill -KILL "$pid"
+            return
+        fi
+    done
+}
+end_hung_scrcpy </dev/null >/dev/null &
+trap 'kill '$!' 2>/dev/null' EXIT
+
 if [ -n "$web" ]; then
     sink=$(setup_webcam_sink) || exit 1
     ok "phone camera exposed as webcam: $sink"
@@ -351,6 +378,10 @@ if [ -n "$web" ]; then
         --no-audio --v4l2-sink="$sink" --no-window "$@"
 else
     say "starting scrcpy on $target"
+    if ! sound_answers; then
+        say "the laptop's sound is stuck, so this mirror is silent. To repair it: systemctl --user restart wireplumber pipewire pipewire-pulse"
+        set -- --no-audio "$@"
+    fi
     frame=()
     if [ -e "${XDG_RUNTIME_DIR:-/nonexistent}/remote-it-up-frame" ]; then
         # The desktop extension draws a phone around this window, with its own bar
@@ -372,6 +403,9 @@ if [ $rc -ne 0 ]; then
             "The phone likely rebooted, left the hotspot, or slept its Wi-Fi." \
             "Reconnect the laptop to the hotspot, then rerun: mirrored"
     fi
+    [ $rc -ne 137 ] || exit 0 # end_hung_scrcpy, after the window was closed
+    [ $rc -ne 2 ] || die "The phone ended the mirroring." \
+        "Start it again. For the camera, first close other apps that use it."
     die "scrcpy exited with code $rc while $target was still reachable." \
         "If the screen is off or locked, unlock the phone and retry." \
         "For a flaky hotspot link try: mirrored -m 1024 -b 4M"

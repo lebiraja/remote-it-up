@@ -2,6 +2,12 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.4.1 (2026-12-26)
+- Stopping a mirror always ends it, so it can no longer block the laptop's sound
+- No crash after sleep; notifications no longer wait for their icon
+- Mirror and service run at normal priority
+- Album covers and pictures of laptop notifications reach the phone
+
 ## 0.4.0 (2026-12-24)
 - Tasks from the notes: a list to tick off in the desktop widget and on the Notes page
 

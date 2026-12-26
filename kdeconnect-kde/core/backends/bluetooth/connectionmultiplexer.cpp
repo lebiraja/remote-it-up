@@ -35,6 +35,8 @@ ConnectionMultiplexer::ConnectionMultiplexer(QBluetoothSocket *socket, QObject *
     connect(mSocket, &QIODevice::aboutToClose, this, &ConnectionMultiplexer::disconnected);
     connect(mSocket, &QBluetoothSocket::disconnected, this, &ConnectionMultiplexer::disconnected);
     connect(mSocket, &QIODevice::bytesWritten, this, &ConnectionMultiplexer::bytesWritten);
+    // The provider deletes its sockets before the laptop sleeps, while the link that uses us stays
+    connect(mSocket, &QObject::destroyed, this, &ConnectionMultiplexer::disconnected);
 
     // Send the protocol version
     QByteArray message(23, (char)0);
@@ -64,6 +66,10 @@ ConnectionMultiplexer::~ConnectionMultiplexer()
 {
     // Always make sure we close the connection
     close();
+    if (mSocket) {
+        // Later, because we may be here because of one of its signals
+        mSocket->deleteLater();
+    }
 }
 
 void ConnectionMultiplexer::readyRead()
@@ -99,21 +105,26 @@ void ConnectionMultiplexer::close()
     }
     unrequested_channels.clear();
 
-    mSocket->close();
+    if (mSocket) {
+        mSocket->close();
+    }
 }
 
 bool ConnectionMultiplexer::isOpen() const
 {
-    return mSocket->isOpen();
+    return mSocket && mSocket->isOpen();
 }
 
 QBluetoothAddress ConnectionMultiplexer::address() const
 {
-    return mSocket->peerAddress();
+    return mSocket ? mSocket->peerAddress() : QBluetoothAddress();
 }
 
 bool ConnectionMultiplexer::tryParseMessage()
 {
+    if (!mSocket) {
+        return false;
+    }
     mSocket->startTransaction();
 
     // The message header is 19 bytes long
@@ -317,7 +328,7 @@ std::unique_ptr<MultiplexChannel> ConnectionMultiplexer::getDefaultChannel()
 
 void ConnectionMultiplexer::bytesWritten()
 {
-    if (to_write_bytes.size() > 0) {
+    if (mSocket && to_write_bytes.size() > 0) {
         // If we have stuff to write, try to write it
         auto num_written = mSocket->write(to_write_bytes);
         if (num_written <= 0) {

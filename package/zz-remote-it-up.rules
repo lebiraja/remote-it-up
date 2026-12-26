@@ -1,0 +1,3 @@
+# CachyOS' ananicy rules give kdeconnectd the lowest priority there is, so on a busy laptop
+# notifications and fingerprint approvals had to wait. This file is read later and wins.
+{ "name": "kdeconnectd", "nice": 0, "ioclass": "best-effort", "sched": "normal" }

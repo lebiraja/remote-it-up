@@ -30,7 +30,7 @@ QVariantMap BluetoothUploadJob::transferInfo() const
 
 void BluetoothUploadJob::start()
 {
-    if (!mData->open(QIODevice::ReadOnly)) {
+    if (!mData->isReadable() && !mData->open(QIODevice::ReadOnly)) {
         qCWarning(KDECONNECT_CORE) << "error when opening the input to upload";
         return; // TODO: Handle error, clean up...
     }
