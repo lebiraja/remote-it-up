@@ -77,19 +77,19 @@ private Q_SLOTS:
         // Like adb, which reads the input that the changes come in on
         write("adb", "case \"$*\" in devices) printf 'List\\nabc\\tdevice\\n';; *) cat;; esac");
         write("scrcpy", "echo \"$@\" >> " + at("args").toUtf8() + "\ncat " + at("driver").toUtf8() + " >> " + at("args").toUtf8() + "\necho $$ > " + at("child").toUtf8() + "\nsleep 60");
-        MirrorProcess process(QStringLiteral(MIRRORED), QStringLiteral("back"), QString(), 180);
+        MirrorProcess process(QStringLiteral(MIRRORED), QStringLiteral("back"), QString(), QStringLiteral("180"));
         QSignalSpy ended(&process, &MirrorProcess::ended);
         process.start();
         QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--capture-orientation=180")), 10000);
         QVERIFY(!read("args").contains(QLatin1String("keep_format=1")));
 
-        process.showCamera(QStringLiteral("back"), 270);
-        QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--capture-orientation=270")), 5000);
+        process.showCamera(QStringLiteral("back"), QStringLiteral("flip270"));
+        QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--capture-orientation=flip270")), 5000);
         const QString turned = read("args").section(QLatin1String("--capture-orientation=180"), 1);
         QVERIFY2(turned.contains(QLatin1String("--crop=1080:1920:")), qPrintable(turned)); // 1920x1080 once it is turned
         QVERIFY2(turned.contains(QLatin1String("keep_format=1")), qPrintable(turned));
 
-        process.showCamera(QStringLiteral("front"), 0);
+        process.showCamera(QStringLiteral("front"), QStringLiteral("0"));
         QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--camera-facing=front")), 5000);
         QVERIFY(!read("args").section(QLatin1String("--camera-facing=front"), 1).contains(QLatin1String("--crop")));
         QCOMPARE(process.state(), QProcess::Running);

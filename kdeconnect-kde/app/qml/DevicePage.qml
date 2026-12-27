@@ -373,6 +373,15 @@ Kirigami.ScrollablePage {
             },
             PluginItem {
                 pluginName: "mirror"
+                name: pluginsListView.mirror.active.some(mode => mode !== "screen") ? i18nd("kdeconnect-app", "Webcam, on") : i18nd("kdeconnect-app", "Webcam")
+                iconNameOverride: "qrc:/remoteitup/camera.svg"
+                interfaceFactory: MirrorDbusInterfaceFactory
+                component: "WebcamPage.qml"
+                section: "control"
+                device: root.currentDevice
+            },
+            PluginItem {
+                pluginName: "mirror"
                 name: pluginsListView.mirror.active.includes("screen") ? i18nd("kdeconnect-app", "Close its screen") : i18nd("kdeconnect-app", "See its screen")
                 iconNameOverride: "qrc:/remoteitup/phone.svg"
                 onClick: () => pluginsListView.mirror.toggle("screen")
@@ -384,22 +393,6 @@ Kirigami.ScrollablePage {
                 name: i18nd("kdeconnect-app", "See its camera")
                 iconNameOverride: "qrc:/remoteitup/camera.svg"
                 onClick: () => pluginsListView.mirror.openCamera()
-                section: "action"
-                device: root.currentDevice
-            },
-            PluginItem {
-                pluginName: "mirror"
-                name: pluginsListView.mirror.active.includes("back") ? i18nd("kdeconnect-app", "Stop the webcam") : i18nd("kdeconnect-app", "Use its back camera as webcam")
-                iconNameOverride: "qrc:/remoteitup/camera.svg"
-                onClick: () => pluginsListView.mirror.toggle("back")
-                section: "action"
-                device: root.currentDevice
-            },
-            PluginItem {
-                pluginName: "mirror"
-                name: pluginsListView.mirror.active.includes("front") ? i18nd("kdeconnect-app", "Stop the webcam") : i18nd("kdeconnect-app", "Use its front camera as webcam")
-                iconNameOverride: "qrc:/remoteitup/camera.svg"
-                onClick: () => pluginsListView.mirror.toggle("front")
                 section: "action"
                 device: root.currentDevice
             },

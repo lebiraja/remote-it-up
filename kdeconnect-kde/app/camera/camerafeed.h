@@ -30,6 +30,8 @@ class CameraFeed : public QObject
     Q_PROPERTY(bool running READ running WRITE setRunning NOTIFY runningChanged)
     /** Pictures are arriving */
     Q_PROPERTY(bool live READ live NOTIFY liveChanged)
+    /** Another program is using the webcam */
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
 
 public:
     explicit CameraFeed(QObject *parent = nullptr);
@@ -38,6 +40,7 @@ public:
     bool running() const;
     void setRunning(bool running);
     bool live() const;
+    bool busy() const;
 
     /** The node of the virtual webcam, or empty. @p sysfs and the variable REMOTEITUP_CAMERA are for tests. */
     static QString findDevice(const QString &sysfs = QStringLiteral("/sys/class/video4linux"));
@@ -46,13 +49,16 @@ Q_SIGNALS:
     void sinkChanged();
     void runningChanged();
     void liveChanged();
+    void busyChanged();
 
 private:
     void read(const std::shared_ptr<std::atomic_bool> &stop, QVideoSink *sink);
     void setLive(bool live);
+    void setBusy(bool busy);
 
     QPointer<QVideoSink> m_sink;
     std::unique_ptr<QThread> m_thread;
     std::shared_ptr<std::atomic_bool> m_stop;
     bool m_live = false;
+    bool m_busy = false;
 };

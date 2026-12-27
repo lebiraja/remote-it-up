@@ -2,6 +2,11 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.6.0 (2026-12-27)
+- Webcam page in the app: live picture, on and off, which camera, turn, mirror
+- Mirror the webcam's picture, also in the camera window and the top-bar menu
+- The camera window says when another app is using the webcam
+
 ## 0.5.0 (2026-12-27)
 - Turn the webcam's picture, also during a call: camera window, widget and a new top-bar menu
 - Switching the camera no longer ends the webcam in a call

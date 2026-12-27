@@ -13,6 +13,7 @@ class RiuWebcamMenu extends PanelMenu.Button {
         super(0.5, 'Phone webcam');
         this.add_child(new St.Icon({icon_name: 'camera-web-symbolic', style_class: 'system-status-icon'}));
         this._add('Turn the picture', 'object-rotate-right-symbolic', () => phone.turnCamera());
+        this._add('Mirror the picture', 'object-flip-horizontal-symbolic', () => phone.flipCamera());
         this._add('Switch camera', 'camera-switch-symbolic', () => phone.switchCamera());
         this._add('Turn the webcam off', 'window-close-symbolic', () => phone.stopWebcam());
         this.update(phone.state);

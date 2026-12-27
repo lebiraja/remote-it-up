@@ -35,7 +35,7 @@ for a in "$@"; do
         --usb) usb_only=1 ;;
         --scan) scan=1 ;;
         --camera-facing=*) camera=${a#--camera-facing=} ;;
-        --turn=*) turn=${a#--turn=} ;;   # webcam picture, clockwise: 0, 90, 180 or 270
+        --turn=*) turn=${a#--turn=} ;;   # webcam picture, as for scrcpy --capture-orientation: 90, flip90 …
         --at=*) hint=${a#--at=} ;;   # address the laptop service already knows
         *)     args+=("$a") ;;
     esac
@@ -425,7 +425,7 @@ if [ -n "$web" ]; then
         # Always 1920x1080, because apps cannot follow a change of size. With the
         # phone upright that is a strip across the middle of a larger picture.
         case "$turn" in
-            90|270) size=(--camera-size=2592x1944 --crop=1080:1920:756:12) ;;
+            *90|*270) size=(--camera-size=2592x1944 --crop=1080:1920:756:12) ;;
             *)      size=(--camera-ar=16:9 -m 1920) ;;
         esac
         say "starting scrcpy on $target (${camera:-any} camera, turned $turn -> $sink, no window)"

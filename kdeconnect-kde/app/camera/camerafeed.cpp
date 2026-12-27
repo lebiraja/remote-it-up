@@ -20,6 +20,7 @@
 #include <poll.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -114,6 +115,7 @@ void CameraFeed::setRunning(bool running)
         m_thread->wait();
         m_thread.reset();
         setLive(false);
+        setBusy(false);
     }
     Q_EMIT runningChanged();
 }
@@ -123,6 +125,19 @@ void CameraFeed::setLive(bool live)
     if (m_live != live) {
         m_live = live;
         Q_EMIT liveChanged();
+    }
+}
+
+bool CameraFeed::busy() const
+{
+    return m_busy;
+}
+
+void CameraFeed::setBusy(bool busy)
+{
+    if (m_busy != busy) {
+        m_busy = busy;
+        Q_EMIT busyChanged();
     }
 }
 
@@ -145,17 +160,22 @@ QString CameraFeed::findDevice(const QString &sysfs)
 /** Runs in its own thread until @p stop is set. */
 void CameraFeed::read(const std::shared_ptr<std::atomic_bool> &stop, QVideoSink *sink)
 {
-    const auto tell = [this, stop](bool live) {
-        QMetaObject::invokeMethod(this, [this, stop, live] {
+    const auto tell = [this, stop](bool live, bool busy = false) {
+        QMetaObject::invokeMethod(this, [this, stop, live, busy] {
             if (!*stop) {
                 setLive(live);
+                setBusy(busy);
             }
         });
     };
+    bool busy = false;
     while (!*stop) {
         v4l2_pix_format format{};
         const int fd = openCamera(QFile::encodeName(findDevice()), format);
         if (fd < 0) {
+            if (std::exchange(busy, false)) {
+                tell(false);
+            }
             QThread::msleep(RETRY_MS);
             continue;
         }
@@ -175,6 +195,9 @@ void CameraFeed::read(const std::shared_ptr<std::atomic_bool> &stop, QVideoSink 
                 silence += std::max<int>(1, waited.elapsed());
                 continue;
             }
+            if (size < 0 && errno == EBUSY && !std::exchange(busy, true)) {
+                tell(false, true);
+            }
             const QVideoFrame frame = size == data.size() ? toFrame(data, format) : QVideoFrame();
             if (!frame.isValid()) {
                 break;
@@ -183,6 +206,7 @@ void CameraFeed::read(const std::shared_ptr<std::atomic_bool> &stop, QVideoSink 
             sink->setVideoFrame(frame);
             if (!live) {
                 live = true;
+                busy = false;
                 tell(true);
             }
         }
