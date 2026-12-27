@@ -30,7 +30,8 @@ endif()
 
 ecm_add_qml_module(kdeconnect-app URI org.kde.kdeconnect.app)
 target_sources(kdeconnect-app PRIVATE notes/noteslibrary.cpp notes/noteslibrary.h notes/notestodos.cpp notes/notestodos.h ../plugins/notes/notesstore.cpp)
-target_include_directories(kdeconnect-app PRIVATE notes)
+target_include_directories(kdeconnect-app PRIVATE notes camera)
+target_sources(kdeconnect-app PRIVATE camera/camerafeed.cpp camera/camerafeed.h)
 
 ecm_target_qml_sources(kdeconnect-app SOURCES
     qml/Main.qml
@@ -51,12 +52,14 @@ ecm_target_qml_sources(kdeconnect-app SOURCES
     qml/WelcomePage.qml
     qml/NotificationPanel.qml
     qml/NotesPage.qml
+    qml/WebcamPage.qml
 )
 
 target_link_libraries(kdeconnect-app PRIVATE
     Qt::Quick
     Qt::QuickControls2
     Qt::Widgets
+    Qt::Multimedia
     KF6::CoreAddons
     KF6::I18n
     KF6::I18nQml

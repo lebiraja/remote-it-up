@@ -44,7 +44,7 @@ Where the phone app reads the notes. It needs `app.edgenotes.permission.READ_NOT
 Each note in the index has `todos`, a list of `id` and `text`, taken from the list under "Action items" or "To do" in its summary. An `id` is the note's key, a slash and the first 16 hex digits of the text's SHA-256. `todos-done.json` beside the index holds `{"done": [ids]}`. The app and the widget both write it; the phone does not know about it.
 
 ## D-Bus `org.kde.kdeconnect.device.mirror`
-At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `turnCamera()` turns the picture of the running webcam a quarter clockwise and remembers it for that camera; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
+At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `turnCamera()` turns the picture of the running webcam a quarter clockwise and remembers it for that camera; `flipCamera()` mirrors it, left to right, or back; property `flipped` lists the mirrored cameras; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
 
 ## Approval stream
 Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo/laptop/src/proto.rs`.

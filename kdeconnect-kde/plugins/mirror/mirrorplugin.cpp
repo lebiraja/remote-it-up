@@ -13,6 +13,8 @@
 #include <QProcess>
 #include <QStandardPaths>
 
+#include <algorithm>
+
 #include "mirrorprocess.h"
 #include "plugin_mirror_debug.h"
 #include <core/daemon.h>
@@ -49,19 +51,57 @@ void MirrorPlugin::toggle(const QString &mode)
     Q_EMIT activeChanged();
 }
 
-int MirrorPlugin::turn(const QString &camera) const
+QString MirrorPlugin::runningCamera() const
+{
+    const auto modes = m_running.keys();
+    const auto found = std::ranges::find_if(modes, &MirrorProcess::isWebcam);
+    return found == modes.end() ? QString() : *found;
+}
+
+int MirrorPlugin::degrees(const QString &camera) const
 {
     return config()->getInt(QStringLiteral("turn_") + camera, 0);
 }
 
+bool MirrorPlugin::isFlipped(const QString &camera) const
+{
+    return config()->getBool(QStringLiteral("flip_") + camera, false);
+}
+
+QStringList MirrorPlugin::flipped() const
+{
+    QStringList cameras{QStringLiteral("back"), QStringLiteral("front")};
+    cameras.removeIf([this](const QString &camera) {
+        return !isFlipped(camera);
+    });
+    return cameras;
+}
+
+QString MirrorPlugin::turn(const QString &camera) const
+{
+    return (isFlipped(camera) ? QStringLiteral("flip") : QString()) + QString::number(degrees(camera));
+}
+
+void MirrorPlugin::setTurn(const QString &camera, int degrees, bool flipped)
+{
+    config()->set(QStringLiteral("turn_") + camera, degrees % 360);
+    config()->set(QStringLiteral("flip_") + camera, flipped);
+    m_running[camera]->showCamera(camera, turn(camera));
+    Q_EMIT activeChanged();
+}
+
 void MirrorPlugin::turnCamera()
 {
-    for (auto [mode, process] : m_running.asKeyValueRange()) {
-        if (MirrorProcess::isWebcam(mode)) {
-            const int next = (turn(mode) + 90) % 360;
-            config()->set(QStringLiteral("turn_") + mode, next);
-            process->showCamera(mode, next);
-        }
+    if (const QString camera = runningCamera(); !camera.isEmpty()) {
+        setTurn(camera, degrees(camera) + 90, isFlipped(camera));
+    }
+}
+
+void MirrorPlugin::flipCamera()
+{
+    if (const QString camera = runningCamera(); !camera.isEmpty()) {
+        // scrcpy mirrors before it turns. To mirror what is seen now, the turn has to go the other way.
+        setTurn(camera, 360 - degrees(camera), !isFlipped(camera));
     }
 }
 

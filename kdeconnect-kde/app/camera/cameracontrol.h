@@ -29,6 +29,8 @@ public:
     Q_INVOKABLE void show(const QString &camera);
     /** Turns the picture a quarter clockwise, also for an app that is using the webcam. */
     Q_INVOKABLE void turn();
+    /** Mirrors the picture, left to right, or back. */
+    Q_INVOKABLE void flip();
     /** Turns the camera off and waits until that has reached the service. */
     Q_INVOKABLE void stop();
 

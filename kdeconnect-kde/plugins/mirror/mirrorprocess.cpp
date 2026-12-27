@@ -19,12 +19,12 @@
 
 static const int CLOSE_MS = 1500; // what scrcpy gets to close properly
 
-MirrorProcess::MirrorProcess(const QString &script, const QString &mode, const QString &address, int turn, QObject *parent)
+MirrorProcess::MirrorProcess(const QString &script, const QString &mode, const QString &address, const QString &turn, QObject *parent)
     : QProcess(parent)
 {
     QStringList args;
     if (isWebcam(mode)) {
-        args << QStringLiteral("--web") << QStringLiteral("--camera-facing=") + mode << QStringLiteral("--turn=%1").arg(turn);
+        args << QStringLiteral("--web") << QStringLiteral("--camera-facing=") + mode << QStringLiteral("--turn=") + turn;
     } else {
         setStandardInputFile(QProcess::nullDevice());
     }
@@ -67,9 +67,9 @@ MirrorProcess::~MirrorProcess()
     stop();
 }
 
-void MirrorProcess::showCamera(const QString &camera, int turn)
+void MirrorProcess::showCamera(const QString &camera, const QString &turn)
 {
-    write(QStringLiteral("%1 %2\n").arg(camera).arg(turn).toLatin1());
+    write(QStringLiteral("%1 %2\n").arg(camera, turn).toLatin1());
 }
 
 void MirrorProcess::stop()

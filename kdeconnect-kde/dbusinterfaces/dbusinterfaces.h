@@ -260,6 +260,7 @@ class KDECONNECTDBUSINTERFACES_EXPORT MirrorDbusInterface : public OrgKdeKdeconn
 {
     Q_OBJECT
     Q_PROPERTY(QStringList active READ active NOTIFY activeChangedProxy)
+    Q_PROPERTY(QStringList flipped READ flipped NOTIFY activeChangedProxy)
 public:
     explicit MirrorDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:

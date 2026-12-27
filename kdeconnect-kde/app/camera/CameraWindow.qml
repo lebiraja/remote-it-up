@@ -21,7 +21,7 @@ ApplicationWindow {
 
     width: 960
     height: 540 + bar.height
-    minimumWidth: 420
+    minimumWidth: 540
     minimumHeight: 300
     visible: true
     title: "Phone camera"
@@ -103,7 +103,7 @@ ApplicationWindow {
             spacing: 16
             BusyIndicator {
                 Layout.alignment: Qt.AlignHCenter
-                visible: !window.failed
+                visible: !window.failed && !feed.busy
                 palette.dark: "#d4f25a"
             }
             Label {
@@ -113,6 +113,7 @@ ApplicationWindow {
                 color: "#f2f3ee"
                 text: window.device === "" ? "Your phone is out of reach"
                     : window.failed ? "The camera is off"
+                    : feed.busy ? "Another app is using the webcam, so it cannot be shown here"
                     : window.wanted === "front" ? "Starting the front camera" : "Starting the back camera"
             }
             BarButton {
@@ -147,6 +148,12 @@ ApplicationWindow {
             icon.source: "qrc:/remoteitup/turn.svg"
             enabled: control.active !== ""
             onClicked: control.turn()
+        }
+        BarButton {
+            text: "Mirror"
+            icon.source: "qrc:/remoteitup/flip.svg"
+            enabled: control.active !== ""
+            onClicked: control.flip()
         }
         BarButton {
             text: "Switch camera"

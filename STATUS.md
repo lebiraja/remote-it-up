@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-27 22:50] — Webcam page in the app, and a mirrored picture
+**What:** The app has one Webcam row, in place of the two that turned a camera on. Its page has the live picture, on and off, back or front, turn and mirror. Mirror is in the camera window and the top-bar menu too. Remembered for each camera. Package 0.6.0-1.
+**Why:** Asked for by Lebi: mirror the picture, and have it all in the laptop app.
+**State:** All 15 laptop test programs and the widget checks pass. The page was clicked through with a stand-in service. The live picture was tried on the real driver next to another reader. Not tried: mirroring with the real phone, the page inside the running app.
+**Next:** Install 0.6.0 and restart the service; it keeps running the old version otherwise.
+
 ## [2026-12-27 22:30] — Turn the webcam's picture during a call
 **What:** A turn button in the camera window and the widget, and a top-bar menu while the webcam is on (turn, switch, off). Remembered for each camera. Package 0.5.0-1.
 **Why:** Asked for by Lebi: the picture is sideways when the phone stands upright.

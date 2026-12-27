@@ -77,6 +77,11 @@ export class Phone {
         return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'turnCamera');
     }
 
+    /** Left to right, or back */
+    flipCamera() {
+        return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'flipCamera');
+    }
+
     /** To the other camera. Asks what is on: with an old state this would turn the webcam off. */
     async switchCamera() {
         const on = await this._webcam();

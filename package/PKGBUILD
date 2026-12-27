@@ -1,7 +1,7 @@
 # One package for the whole laptop side: the KDE Connect fork and the fingerprint helper.
 # Packages what is already built, see README.md.
 pkgname=remote-it-up
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="Phone and laptop link: KDE Connect fork with fingerprint sudo and unlock"
 arch=(x86_64)
