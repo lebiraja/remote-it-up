@@ -29,6 +29,9 @@ public:
     /** Turns a mode on or off. There is one webcam, so choosing the other camera replaces the first. */
     Q_SCRIPTABLE void toggle(const QString &mode);
 
+    /** Turns the picture of the webcam a quarter clockwise, for a phone that stands upright. Remembered for each camera. */
+    Q_SCRIPTABLE void turnCamera();
+
     /** Opens the window that shows the camera. It turns the camera on, and off again when it is closed. */
     Q_SCRIPTABLE void openCamera();
 
@@ -40,6 +43,7 @@ Q_SIGNALS:
 private:
     void start(const QString &mode);
     void stop(const QString &mode);
+    int turn(const QString &camera) const;
 
     QMap<QString, MirrorProcess *> m_running;
 };

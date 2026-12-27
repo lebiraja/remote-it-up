@@ -72,6 +72,29 @@ export class Phone {
         return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'toggle', new GLib.Variant('(s)', [mode]));
     }
 
+    /** A quarter clockwise. An app that uses the webcam stays connected. */
+    turnCamera() {
+        return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'turnCamera');
+    }
+
+    /** To the other camera. Asks what is on: with an old state this would turn the webcam off. */
+    async switchCamera() {
+        const on = await this._webcam();
+        if (on)
+            await this.toggleMirror(on === 'back' ? 'front' : 'back');
+    }
+
+    async stopWebcam() {
+        const on = await this._webcam();
+        if (on)
+            await this.toggleMirror(on);
+    }
+
+    async _webcam() {
+        const {active = []} = await this._all(`${this._path}/mirror`, `${DEVICE}.mirror`);
+        return active.find(mode => mode !== 'screen');
+    }
+
     /** A window with the live picture. The camera is on while it is open. */
     openCamera() {
         return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'openCamera');

@@ -14,6 +14,7 @@ import {Mirrors} from './mirror.js';
 import {Notes} from './notes.js';
 import {NotesPanel, PhonePanel} from './panel.js';
 import {Phone} from './phone.js';
+import {WebcamMenu} from './webcam.js';
 
 // Gaps to the main screen's edges, left and top the same as Lebi's widgets on the right
 const LEFT = 30;
@@ -25,8 +26,13 @@ export default class RemoteItUpExtension extends Extension {
     enable() {
         this._mirrors = new Mirrors();
         this._cancellable = new Gio.Cancellable();
-        this._phone = new Phone(state => this._panel?.update(state));
+        this._phone = new Phone(state => {
+            this._panel?.update(state);
+            this._webcam?.update(state);
+        });
         this._panel = new PhonePanel(this._phone);
+        this._webcam = new WebcamMenu(this._phone);
+        Main.panel.addToStatusArea(this.uuid, this._webcam);
         this._notes = new Notes(state => this._notesPanel?.update(state));
         this._notesPanel = new NotesPanel(this._notes);
         this._panels = {backdrop: this._panel, notes: this._notesPanel};
@@ -62,13 +68,14 @@ export default class RemoteItUpExtension extends Extension {
         global.display.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
+        this._webcam.destroy();
         this._phone.destroy();
         this._notes.destroy();
         for (const panel of Object.values(this._panels)) {
             panel.disconnectObject(this);
             panel.destroy();
         }
-        this._panels = this._notesPanel = this._notes = this._panel = this._phone = this._background = this._interface = this._monitor = this._cancellable = null;
+        this._webcam = this._panels = this._notesPanel = this._notes = this._panel = this._phone = this._background = this._interface = this._monitor = this._cancellable = null;
     }
 
     /** Not while the panels are being laid out, which is when their height changes */

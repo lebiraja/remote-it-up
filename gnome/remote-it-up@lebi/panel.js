@@ -335,6 +335,7 @@ class RiuPhonePanel extends Column {
             title: 'Webcam', subtitle: 'Back', icon: 'camera-web-symbolic',
             onClick: () => this._do(this._webcam, () => phone.toggleMirror(this._webcamOn() ?? this._camera)),
             extras: [
+                {name: 'Turn the picture', icon: 'object-rotate-right-symbolic', onClick: () => this._do(this._webcam, () => phone.turnCamera())},
                 {name: 'Switch camera', icon: 'camera-switch-symbolic', onClick: () => this._switchCamera()},
                 {name: 'See the camera', icon: 'view-reveal-symbolic', onClick: () => this._do(this._webcam, () => phone.openCamera())},
             ],
@@ -422,7 +423,7 @@ class RiuPhonePanel extends Column {
     _switchCamera() {
         const other = this._camera === 'back' ? 'front' : 'back';
         if (this._webcamOn()) {
-            this._do(this._webcam, () => this._phone.toggleMirror(other));
+            this._do(this._webcam, () => this._phone.switchCamera());
         } else {
             this._camera = other;
             this._showWebcam();

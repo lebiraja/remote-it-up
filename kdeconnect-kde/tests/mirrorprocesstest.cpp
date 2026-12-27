@@ -37,7 +37,7 @@ private Q_SLOTS:
         write("scrcpy", "echo \"$@\" > " + at("args").toUtf8() + "\nsleep 60 &\necho $! > " + at("child").toUtf8() + "\nwait");
         // What a loaded webcam driver looks like to the script
         write("grep", "case \"$*\" in *v4l2loopback*) exit 0;; esac\nexec /usr/bin/grep \"$@\"");
-        write("v4l2-ctl", "echo 'Card type : mirrored-cam'");
+        write("v4l2-ctl", "case \"$*\" in *keep_format*) echo \"$@\" >> " + at("driver").toUtf8() + ";; esac\necho 'Card type : mirrored-cam'");
     }
 
     void startsWhatWasAsked_data()
@@ -66,6 +66,37 @@ private Q_SLOTS:
             QVERIFY2(args.contains(arg), qPrintable(args));
         }
         QCOMPARE(args.contains(QLatin1String("--video-source=camera")), webcam);
+    }
+
+    /** An app in a call keeps the webcam only if one script goes on and the driver holds the picture meanwhile */
+    void turnsWhileAnAppIsWatching()
+    {
+        if (QDir(QStringLiteral("/dev")).entryList({QStringLiteral("video*")}, QDir::System).isEmpty()) {
+            QSKIP("needs a video device node");
+        }
+        // Like adb, which reads the input that the changes come in on
+        write("adb", "case \"$*\" in devices) printf 'List\\nabc\\tdevice\\n';; *) cat;; esac");
+        write("scrcpy", "echo \"$@\" >> " + at("args").toUtf8() + "\ncat " + at("driver").toUtf8() + " >> " + at("args").toUtf8() + "\necho $$ > " + at("child").toUtf8() + "\nsleep 60");
+        MirrorProcess process(QStringLiteral(MIRRORED), QStringLiteral("back"), QString(), 180);
+        QSignalSpy ended(&process, &MirrorProcess::ended);
+        process.start();
+        QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--capture-orientation=180")), 10000);
+        QVERIFY(!read("args").contains(QLatin1String("keep_format=1")));
+
+        process.showCamera(QStringLiteral("back"), 270);
+        QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--capture-orientation=270")), 5000);
+        const QString turned = read("args").section(QLatin1String("--capture-orientation=180"), 1);
+        QVERIFY2(turned.contains(QLatin1String("--crop=1080:1920:")), qPrintable(turned)); // 1920x1080 once it is turned
+        QVERIFY2(turned.contains(QLatin1String("keep_format=1")), qPrintable(turned));
+
+        process.showCamera(QStringLiteral("front"), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(read("args").contains(QLatin1String("--camera-facing=front")), 5000);
+        QVERIFY(!read("args").section(QLatin1String("--camera-facing=front"), 1).contains(QLatin1String("--crop")));
+        QCOMPARE(process.state(), QProcess::Running);
+        QCOMPARE(ended.count(), 0);
+
+        process.stop();
+        QVERIFY2(read("driver").trimmed().endsWith(QLatin1String("keep_format=0")), qPrintable(read("driver"))); // or apps list a webcam that is off
     }
 
     void stoppingEndsScrcpyToo()

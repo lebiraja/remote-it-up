@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-27 22:30] — Turn the webcam's picture during a call
+**What:** A turn button in the camera window and the widget, and a top-bar menu while the webcam is on (turn, switch, off). Remembered for each camera. Package 0.5.0-1.
+**Why:** Asked for by Lebi: the picture is sideways when the phone stands upright.
+**State:** All 15 laptop test programs and the widget checks pass. Brave kept the webcam through three changes with a stand-in for scrcpy. With the real phone: all four positions of the back camera and three of the front gave full 1920x1080 pictures, a quarter apart. Menu tried in a headless GNOME. Not tried: a real call with the real phone, and how long its picture stands still while turning.
+**Next:** Install 0.5.0, log out and in for the menu.
+
 ## [2026-12-26 23:50] — Mirror, sound, notifications and the Bluetooth crash repaired
 **What:** Six bugs found in the logs and fixed, each with a test, see `FIXES.md`. Package 0.4.1-1, installed. Also on the laptop itself, outside this repo: `balanced-at-boot.service` never ran (ordering loop), `mac-spoof.service` ran before the Wi-Fi card was there.
 **Why:** Lebi: mirroring, speakers and notifications worked only sometimes.

@@ -27,6 +27,8 @@ public:
 
     /** Turns that camera on, in place of the other one. */
     Q_INVOKABLE void show(const QString &camera);
+    /** Turns the picture a quarter clockwise, also for an app that is using the webcam. */
+    Q_INVOKABLE void turn();
     /** Turns the camera off and waits until that has reached the service. */
     Q_INVOKABLE void stop();
 

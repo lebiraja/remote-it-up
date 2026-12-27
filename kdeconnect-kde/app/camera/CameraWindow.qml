@@ -143,6 +143,12 @@ ApplicationWindow {
             text: window.wanted === "front" ? "Front camera" : "Back camera"
         }
         BarButton {
+            text: "Turn"
+            icon.source: "qrc:/remoteitup/turn.svg"
+            enabled: control.active !== ""
+            onClicked: control.turn()
+        }
+        BarButton {
             text: "Switch camera"
             icon.source: "qrc:/remoteitup/switch-camera.svg"
             enabled: window.device !== ""
