@@ -18,9 +18,15 @@ class MirrorProcess : public QProcess
     Q_OBJECT
 
 public:
-    /** @p address is where the phone is known to be, or empty */
-    MirrorProcess(const QString &script, const QString &mode, const QString &address, QObject *parent = nullptr);
+    /** @p address is where the phone is known to be, or empty. @p turn is for the webcam, see showCamera(). */
+    MirrorProcess(const QString &script, const QString &mode, const QString &address, int turn = 0, QObject *parent = nullptr);
     ~MirrorProcess() override;
+
+    /**
+     * Changes the picture of a running webcam. Apps that use it stay connected.
+     * @p camera is "back" or "front", @p turn is clockwise: 0, 90, 180 or 270.
+     */
+    void showCamera(const QString &camera, int turn);
 
     /** Ends the script and everything it started. */
     void stop();

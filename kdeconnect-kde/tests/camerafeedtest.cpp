@@ -26,6 +26,7 @@ class FakeMirror : public QObject
 public:
     QStringList m_active;
     bool m_broken = false;
+    int m_turns = 0;
 
 public Q_SLOTS:
     Q_SCRIPTABLE void toggle(const QString &mode)
@@ -38,6 +39,11 @@ public Q_SLOTS:
             m_active << mode;
         }
         Q_EMIT activeChanged();
+    }
+
+    Q_SCRIPTABLE void turnCamera()
+    {
+        ++m_turns;
     }
 
 Q_SIGNALS:
@@ -102,6 +108,9 @@ private Q_SLOTS:
         QCOMPARE(control.active(), u"back"_s);
         control.show(u"front"_s);
         QCOMPARE(control.active(), u"front"_s);
+
+        control.turn();
+        QCOMPARE(mirror.m_turns, 1);
 
         QSignalSpy changed(&control, &CameraControl::activeChanged);
         mirror.toggle(u"front"_s); // turned off somewhere else

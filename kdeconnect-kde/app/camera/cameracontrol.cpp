@@ -66,6 +66,11 @@ void CameraControl::show(const QString &camera)
     refresh();
 }
 
+void CameraControl::turn()
+{
+    QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(SERVICE, path(), MIRROR, u"turnCamera"_s), QDBus::Block, TIMEOUT_MS);
+}
+
 void CameraControl::stop()
 {
     refresh();

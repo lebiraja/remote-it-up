@@ -1,5 +1,10 @@
 # Fixes
 
+## 2026-12-27 Switching the camera ended the webcam in a call
+- Cause: scrcpy was stopped and started again. The driver gives the webcam up in between, and Brave then drops it for good.
+- Fix: the script goes on and holds the device with the driver's `keep_format` while scrcpy starts again.
+- Test: `mirrorprocesstest`, `turnsWhileAnAppIsWatching`.
+
 ## 2026-12-26 No sound in any new app after stopping a mirror
 - Cause: `MirrorProcess::stop()` waited for the script, not for scrcpy. A scrcpy that hung stayed forever, four of them at once, and WirePlumber waited for it and answered nobody else. Ending the first one brought the sound back.
 - Fix: the whole process group is ended, by force after 1.5 s, also when the script dies. `mirrored` ends a scrcpy that lost all its connections, and starts without sound if the sound server does not answer.

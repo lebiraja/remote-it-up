@@ -35,15 +35,34 @@ void MirrorPlugin::toggle(const QString &mode)
     if (!MirrorProcess::isMode(mode)) {
         return;
     }
+    const QString other = mode == QLatin1String("back") ? QStringLiteral("front") : QStringLiteral("back");
     if (m_running.contains(mode)) {
         stop(mode);
+    } else if (MirrorProcess::isWebcam(mode) && m_running.contains(other)) {
+        // The same process goes on, so that a call does not lose the webcam
+        MirrorProcess *process = m_running.take(other);
+        m_running[mode] = process;
+        process->showCamera(mode, turn(mode));
     } else {
-        if (MirrorProcess::isWebcam(mode)) {
-            stop(mode == QLatin1String("back") ? QStringLiteral("front") : QStringLiteral("back"));
-        }
         start(mode);
     }
     Q_EMIT activeChanged();
+}
+
+int MirrorPlugin::turn(const QString &camera) const
+{
+    return config()->getInt(QStringLiteral("turn_") + camera, 0);
+}
+
+void MirrorPlugin::turnCamera()
+{
+    for (auto [mode, process] : m_running.asKeyValueRange()) {
+        if (MirrorProcess::isWebcam(mode)) {
+            const int next = (turn(mode) + 90) % 360;
+            config()->set(QStringLiteral("turn_") + mode, next);
+            process->showCamera(mode, next);
+        }
+    }
 }
 
 void MirrorPlugin::openCamera()
@@ -64,14 +83,15 @@ void MirrorPlugin::start(const QString &mode)
     const quint32 ip = device()->getLocalIpAddress().toIPv4Address(&isIPv4);
     const QString address = isIPv4 && ip != 0 ? QHostAddress(ip).toString() : QString();
 
-    auto process = new MirrorProcess(qEnvironmentVariable("REMOTEITUP_MIRRORED", QStringLiteral("/usr/bin/mirrored")), mode, address, this);
+    auto process = new MirrorProcess(qEnvironmentVariable("REMOTEITUP_MIRRORED", QStringLiteral("/usr/bin/mirrored")), mode, address, turn(mode), this);
     m_running[mode] = process;
     connect(
         process,
         &MirrorProcess::ended,
         this,
-        [this, mode, process](const QString &error) {
-            if (m_running.value(mode) != process) {
+        [this, process](const QString &error) {
+            const QString mode = m_running.key(process);
+            if (mode.isEmpty()) {
                 return;
             }
             m_running.remove(mode);

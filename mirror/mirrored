@@ -26,17 +26,25 @@ web=
 usb_only=
 scan=
 hint=
+camera=
+turn=0
 args=()
 for a in "$@"; do
     case "$a" in
         --web) web=1 ;;
         --usb) usb_only=1 ;;
         --scan) scan=1 ;;
+        --camera-facing=*) camera=${a#--camera-facing=} ;;
+        --turn=*) turn=${a#--turn=} ;;   # webcam picture, clockwise: 0, 90, 180 or 270
         --at=*) hint=${a#--at=} ;;   # address the laptop service already knows
         *)     args+=("$a") ;;
     esac
 done
 set -- "${args[@]+"${args[@]}"}"
+
+# The service sends changes to the webcam on our input, see take_changes. adb
+# would swallow them.
+if [ -t 0 ]; then exec 3</dev/null; else exec 3<&0 </dev/null; fi
 
 LOOPBACK_LABEL="mirrored-cam"
 
@@ -357,7 +365,7 @@ end_hung_scrcpy() {
     local pid= seen= gone=0
     while sleep "${MIRRORED_WATCH_SECONDS:-5}" 2>/dev/null && kill -0 $$ 2>/dev/null; do
         [ -n "$pid" ] || pid=$(pgrep -P $$ -x scrcpy) || continue
-        [ -d "/proc/$pid" ] || return
+        [ -d "/proc/$pid" ] || { pid= seen= gone=0; continue; } # perhaps the webcam was turned
         if [[ $(ls -l "/proc/$pid/fd" 2>/dev/null) == *socket:* ]]; then
             seen=1 gone=0
         elif [ -n "$seen" ] && [ $((++gone)) -ge 2 ]; then
@@ -367,15 +375,65 @@ end_hung_scrcpy() {
         fi
     done
 }
-end_hung_scrcpy </dev/null >/dev/null &
-trap 'kill '$!' 2>/dev/null' EXIT
+end_hung_scrcpy </dev/null >/dev/null 3<&- &
+helpers=$!
+sink=
+trap clean_up EXIT
+clean_up() {
+    kill $helpers 2>/dev/null
+    [ -n "$sink" ] || return
+    keep_webcam 0
+    rm -rf "$views"
+}
+
+# An app loses the webcam for good when scrcpy lets go of it, unless the driver
+# is told to keep it. The app then sees the last picture until the next one.
+keep_webcam() { v4l2-ctl --device="$sink" --set-ctrl=keep_format="$1" >/dev/null 2>&1; }
+
+# Reads "<back|front> <turn>" lines and starts scrcpy again with that view.
+take_changes() {
+    local view pid asked tries
+    while read -r view <&3; do
+        printf '%s\n' "$view" > "$views/wanted"
+        keep_webcam 1
+        asked= tries=0
+        # The pid comes first: one seen before the view changed is the old scrcpy
+        while pid=$(pgrep -P $$ -x scrcpy); kill -0 $$ 2>/dev/null && [ "$(<"$views/shown")" != "$view" ]; do
+            if [ -n "$pid" ] && [ "$pid" != "$asked" ]; then
+                kill "$pid"; asked=$pid
+            elif [ -n "$pid" ] && [ $((++tries)) -eq 15 ]; then
+                kill -KILL "$pid"
+            fi
+            sleep 0.1
+        done
+    done
+}
 
 if [ -n "$web" ]; then
-    sink=$(setup_webcam_sink) || exit 1
+    sink=$(setup_webcam_sink) || { sink=; exit 1; }
+    views=$(mktemp -d) || exit 1
+    keep_webcam 0 # in case the last run was killed
+    v4l2-ctl --device="$sink" --set-fmt-video-out=width=1920,height=1080,pixelformat=YU12 >/dev/null 2>&1
+    printf '%s\n' "$camera $turn" | tee "$views/wanted" > "$views/shown"
+    take_changes </dev/null >/dev/null &
+    helpers+=" $!"
     ok "phone camera exposed as webcam: $sink"
-    say "starting scrcpy on $target (camera -> $sink, no window)"
-    scrcpy -s "$target" --video-source=camera --camera-ar=16:9 -m 1920 \
-        --no-audio --v4l2-sink="$sink" --no-window "$@"
+    while :; do
+        view=$(<"$views/wanted")
+        printf '%s\n' "$view" > "$views/shown"
+        camera=${view% *} turn=${view##* }
+        # Always 1920x1080, because apps cannot follow a change of size. With the
+        # phone upright that is a strip across the middle of a larger picture.
+        case "$turn" in
+            90|270) size=(--camera-size=2592x1944 --crop=1080:1920:756:12) ;;
+            *)      size=(--camera-ar=16:9 -m 1920) ;;
+        esac
+        say "starting scrcpy on $target (${camera:-any} camera, turned $turn -> $sink, no window)"
+        scrcpy -s "$target" --video-source=camera ${camera:+"--camera-facing=$camera"} "${size[@]}" \
+            --capture-orientation="$turn" --no-audio --v4l2-sink="$sink" --no-window "$@" 3<&-
+        rc=$?
+        [ "$(<"$views/wanted")" != "$view" ] || break
+    done
 else
     say "starting scrcpy on $target"
     if ! sound_answers; then
@@ -389,9 +447,9 @@ else
         frame=(--window-borderless --window-title="${name:-Phone}")
         export SDL_APP_ID=org.kde.remoteitup.mirror
     fi
-    scrcpy -s "$target" "${frame[@]+"${frame[@]}"}" "$@"
+    scrcpy -s "$target" "${frame[@]+"${frame[@]}"}" "$@" 3<&-
+    rc=$?
 fi
-rc=$?
 
 if [ $rc -ne 0 ]; then
     if [ -n "$wired" ]; then

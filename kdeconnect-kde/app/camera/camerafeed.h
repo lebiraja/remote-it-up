@@ -19,7 +19,7 @@
  *
  * Qt's own camera class looks for cameras only when a device node appears. This one exists all the
  * time and just turns into a camera while something writes to it, so it is read directly.
- * Other programs can use the webcam at the same time.
+ * The driver lets one program read at a time: while a call uses the webcam, nothing arrives here.
  */
 class CameraFeed : public QObject
 {

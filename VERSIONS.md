@@ -2,6 +2,10 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.5.0 (2026-12-27)
+- Turn the webcam's picture, also during a call: camera window, widget and a new top-bar menu
+- Switching the camera no longer ends the webcam in a call
+
 ## 0.4.1 (2026-12-26)
 - Stopping a mirror always ends it, so it can no longer block the laptop's sound
 - No crash after sleep; notifications no longer wait for their icon

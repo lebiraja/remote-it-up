@@ -19,19 +19,20 @@
 
 static const int CLOSE_MS = 1500; // what scrcpy gets to close properly
 
-MirrorProcess::MirrorProcess(const QString &script, const QString &mode, const QString &address, QObject *parent)
+MirrorProcess::MirrorProcess(const QString &script, const QString &mode, const QString &address, int turn, QObject *parent)
     : QProcess(parent)
 {
     QStringList args;
     if (isWebcam(mode)) {
-        args << QStringLiteral("--web") << QStringLiteral("--camera-facing=") + mode;
+        args << QStringLiteral("--web") << QStringLiteral("--camera-facing=") + mode << QStringLiteral("--turn=%1").arg(turn);
+    } else {
+        setStandardInputFile(QProcess::nullDevice());
     }
     if (!address.isEmpty()) {
         args << QStringLiteral("--at=") + address;
     }
     setProgram(script);
     setArguments(args);
-    setStandardInputFile(QProcess::nullDevice());
     setProcessChannelMode(QProcess::MergedChannels);
     // A session of its own, so that stop() can reach scrcpy as well as the script
     setUnixProcessParameters(UnixProcessFlag::CreateNewSession | UnixProcessFlag::CloseFileDescriptors);
@@ -64,6 +65,11 @@ MirrorProcess::MirrorProcess(const QString &script, const QString &mode, const Q
 MirrorProcess::~MirrorProcess()
 {
     stop();
+}
+
+void MirrorProcess::showCamera(const QString &camera, int turn)
+{
+    write(QStringLiteral("%1 %2\n").arg(camera).arg(turn).toLatin1());
 }
 
 void MirrorProcess::stop()
