@@ -2,7 +2,7 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
-## Unreleased: 0.7.0
+## 0.7.0 (2026-12-31)
 - See and control the laptop's screen from the phone, after its fingerprint. Needs `gnome-remote-desktop`, GNOME and the new phone app
 - Stop it from the notification, the app or the desktop panel
 

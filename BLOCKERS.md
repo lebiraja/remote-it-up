@@ -1,6 +1,6 @@
 # Blockers
 
-Nothing blocks work right now, except the approval and the real-phone trial of the laptop screen below.
+Nothing blocks work right now.
 
 ## Needs Lebi
 - Check that the notes arrive and how the mirrored screen looks.
@@ -8,8 +8,7 @@ Nothing blocks work right now, except the approval and the real-phone trial of t
 - Walk away with the phone once and come back, to confirm the lock and the ring.
 - Use the phone as a webcam in a real call.
 - Use it for a day and compare battery.
-- Approve the sign-in of the laptop screen, so that it can be merged (since 2026-12-31).
-- Say yes to trying the laptop screen on the real phone (since 2026-12-31). Its video chip decides whether FreeRDP stays.
+- Use the laptop screen for a while: battery, a phone call during it, locking the laptop during it.
 
 ## Risks
 - The phone app is signed with `~/.android/debug.keystore`, which exists only on the laptop. Back it up: without it the app cannot be updated, only reinstalled.
