@@ -63,9 +63,12 @@ KDE Connect opens a new TCP connection for each file and picture stream, in both
 The price of the choice:
 - **We write the relay and the carrier**, and mistakes in them are ours. The sealing is standard TLS, not our own.
 - **No direct path.** Everything goes through Cloudflare, also on the same campus. No internet, no link.
+- **Delay.** Measured on a phone hotspot: 38 ms to Cloudflare and back, and 72 ms to Singapore, in case the relay ends up there. With 35 ms for the screen itself **[lab]** that makes about 0.1 to 0.2 s from touch to picture **[guess]**.
 - **TCP only.** A lost packet stops everything behind it for a moment, so the laptop's screen will stutter more on bad signal.
 - **Free limits:** 100,000 requests a day, where 20 messages count as one, and enough running time for one relay all day **[doc]**. At 16 KB a message that is about 30 GB a day. After that it stops until 00:00 UTC.
 - **Terms.** They forbid using the services "to provide a virtual private network or other similar proxy services" without written permission **[source 9]**. A private relay between two own devices is probably not meant. That is a reading, not a promise.
+
+![Phone and laptop: straight across when together, through the relay when apart](architecture.svg)
 
 ## How a connection starts
 1. Away is on: the laptop's carrier sits in its seat. An empty message now and then keeps the line open. The relay sleeps meanwhile and costs nothing **[doc]**.
