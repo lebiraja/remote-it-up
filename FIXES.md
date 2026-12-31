@@ -1,5 +1,15 @@
 # Fixes
 
+## 2026-12-31 The pairing key could be read from the process list
+- Cause: `phonesudo pair` gave the link with the channel key to `adb` as an argument, which every user on the laptop can read. The key can ring the phone, not approve.
+- Fix: the command goes to `adb shell` on standard input.
+- Test: `pairing_key_is_not_in_the_arguments`, and old against new on an emulator with a watcher on the process list.
+
+## 2026-12-31 "Report a bug" went to KDE
+- Cause: upstream's addresses were still in both apps.
+- Fix: they lead to this repo. The website and donation buttons are gone from the phone's About page.
+- Test: `AboutLinksTest`.
+
 ## 2026-12-27 Switching the camera ended the webcam in a call
 - Cause: scrcpy was stopped and started again. The driver gives the webcam up in between, and Brave then drops it for good.
 - Fix: the script goes on and holds the device with the driver's `keep_format` while scrcpy starts again.

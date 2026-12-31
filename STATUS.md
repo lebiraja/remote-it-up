@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 16:00] — Ready to be a public repo
+**What:** One licence for everything and the Lucide notice, bug and source links that lead here instead of to KDE, the pairing key out of the process list, README warnings, `SECURITY.md`, a note on top of both forks' READMEs. The desktop panel picture is gone, because of its wallpaper. Package 0.6.1-1, built, not installed.
+**Why:** Lebi wants the project to be open source.
+**State:** Phone 164, laptop 16, helper 8 tests and the widget checks pass. gitleaks found nothing in all commits. Pairing opened on an emulator with the new helper. Not tried: a full pairing and approval on the real phone with 0.6.1. The old panel pictures are still in the git history.
+**Next:** Install 0.6.1 and the new phone app. A new panel picture with a wallpaper of our own.
+
 ## [2026-12-27 22:50] — Webcam page in the app, and a mirrored picture
 **What:** The app has one Webcam row, in place of the two that turned a camera on. Its page has the live picture, on and off, back or front, turn and mirror. Mirror is in the camera window and the top-bar menu too. Remembered for each camera. Package 0.6.0-1.
 **Why:** Asked for by Lebi: mirror the picture, and have it all in the laptop app.
