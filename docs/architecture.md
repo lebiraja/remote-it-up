@@ -47,8 +47,9 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 1. PAM starts `phonesudo`. The password prompt is usable from the first moment.
 2. The helper looks for the phone on the service's sockets, last known addresses, the default gateway, mDNS and USB.
 3. It sends the exact command and a one-time nonce, encrypted with AES-256-GCM.
-4. The phone shows the command. A fingerprint unlocks a P-256 key for one signature over that request.
-5. The helper verifies the signature. For `sudo` PAM succeeds; for the lock screen it calls `loginctl activate` and `unlock-session`.
+4. The phone checks that the laptop is near: a live Bluetooth link to it, the USB cable, or a connection over the phone's own hotspot (`Proximity.kt`). The same Wi-Fi is not enough. Unlocking the screen skips this check.
+5. The phone shows the command. A fingerprint unlocks a P-256 key for one signature over that request.
+6. The helper verifies the signature. For `sudo` PAM succeeds; for the lock screen it calls `loginctl activate` and `unlock-session`.
 
 `kdeconnectd` relays bytes it cannot read or forge. It can drop an approval, not make one.
 

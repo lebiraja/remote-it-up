@@ -51,6 +51,9 @@ class LanLink(
     /** Where the other device is right now */
     val address: InetAddress? get() = socket.inetAddress
 
+    /** Our own address on the network that this link uses */
+    val localAddress: InetAddress? get() = socket.localAddress
+
     override fun disconnect() {
         Log.i(TAG, "Disconnect socket: ${socket.hashCode()}")
         try {

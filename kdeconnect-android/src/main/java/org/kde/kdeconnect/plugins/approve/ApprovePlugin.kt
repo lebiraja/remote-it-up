@@ -59,7 +59,7 @@ class ApprovePlugin : Plugin() {
         seen.addLast(id)
         if (seen.size > MAX_SEEN) seen.removeFirst()
         var sent = 0
-        val wire = RelayedWire { data ->
+        val wire = RelayedWire(near = { Proximity.ofDevice(context, device) }) { data ->
             if (data == null) synchronized(sessions) { sessions.remove(id) }
             send(id, sent++, data)
         }
@@ -93,9 +93,9 @@ class ApprovePlugin : Plugin() {
     override val supportedPacketTypes: Array<String> = arrayOf(PACKET_TYPE_APPROVE)
     override val outgoingPacketTypes: Array<String> = arrayOf(PACKET_TYPE_APPROVE)
 
-    private companion object {
+    internal companion object {
         const val PACKET_TYPE_APPROVE = "kdeconnect.remoteitup.approve"
-        const val MAX_SESSIONS = 8
-        const val MAX_SEEN = 64
+        private const val MAX_SESSIONS = 8
+        private const val MAX_SEEN = 64
     }
 }

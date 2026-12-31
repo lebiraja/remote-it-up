@@ -2,6 +2,9 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## Unreleased
+- `sudo` is approved only near the laptop: Bluetooth, cable or the phone's hotspot. Needs the new phone app
+
 ## 0.7.1 (2026-12-31)
 - The laptop's screen opens with one tap, without a fingerprint each time. Needs the new phone app, and one more "Allow" on the laptop
 

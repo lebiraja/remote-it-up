@@ -61,3 +61,6 @@ No grace time after a session. Only a dropped connection of the same session may
 
 ## 2026-12-31 Laptop screen: one tap, no fingerprint for each session
 Replaces "a fingerprint for every session" of the same day. Lebi wants it to open like `mirrored`. The laptop still asks once, and the phone still signs each start with its Keystore key, which only works while the phone is unlocked. The price: whoever holds the unlocked phone can control the unlocked laptop. Unlocking the laptop and `sudo` keep the fingerprint.
+
+## 2026-12-31 `sudo` is approved only near the laptop
+A shared Wi-Fi can span a campus, so it no longer counts as near. Bluetooth, the cable or the phone's hotspot does. The phone decides, not the laptop. Lebi accepts the price: with Bluetooth off on a shared Wi-Fi, only the password works.

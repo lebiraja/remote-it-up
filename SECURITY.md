@@ -15,6 +15,7 @@ Problems that are also in unchanged KDE Connect belong to KDE: https://kde.org/i
 A way around any of these is a vulnerability.
 
 ## Known limits
+- `sudo` is approved only near the laptop, which Bluetooth, the cable or the phone's hotspot has to show. Bluetooth can be extended with radio equipment, so this comes on top of the fingerprint, not instead of it. Unlocking the screen works on any shared network.
 - A program that already runs as you can start `sudo` and make the phone ring. Read the command before you touch the reader.
 - Pairing trusts adb and your user account at that moment. Pair on a laptop you trust.
 - Anyone whose fingerprint is enrolled on the phone can approve.

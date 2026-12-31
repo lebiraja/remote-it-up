@@ -1,5 +1,10 @@
 # Fixes
 
+## 2026-12-31 The phone approved `sudo` for a laptop far away on the same network
+- Cause: every private address counted as nearby, so on a large Wi-Fi another building did too. The fingerprint was still needed.
+- Fix: the phone wants a live Bluetooth link, the USB cable or its own hotspot. The laptop says "turn on its Bluetooth" and keeps asking.
+- Test: `ApproverNearTest`, which fails without the fix, `ProximityTest`, `only_a_users_answer_is_final`.
+
 ## 2026-12-31 "Allow" could accept a key that never signed
 - Cause: while the laptop asked about one key of the paired phone, a new request replaced it, and Allow kept the new one. Found before any release.
 - Fix: a new request takes the question back, and the answer counts for the signed key only.

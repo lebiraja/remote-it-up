@@ -45,7 +45,7 @@ Release builds are signed with `~/.android/debug.keystore`. A build signed with 
 ## Tests
 | Part | Command | Count on 2026-12-31 |
 |---|---|---|
-| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 164 |
+| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 208 |
 | Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 16 |
 | Helper | `cargo test` in `phonesudo/laptop` | 8 |
 
