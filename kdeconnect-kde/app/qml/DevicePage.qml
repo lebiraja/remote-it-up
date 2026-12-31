@@ -397,6 +397,16 @@ Kirigami.ScrollablePage {
                 device: root.currentDevice
             },
             PluginItem {
+                readonly property QtObject laptopScreen: LaptopScreenDbusInterfaceFactory.create(root.currentDevice.id())
+                pluginName: "laptopscreen"
+                name: laptopScreen.active ? i18nd("kdeconnect-app", "Stop showing this screen on the phone") : i18nd("kdeconnect-app", "Forget this phone's screen access")
+                iconNameOverride: "qrc:/remoteitup/monitor.svg"
+                onClick: () => laptopScreen.active ? laptopScreen.stop() : laptopScreen.forget()
+                section: "action"
+                hidden: !laptopScreen.active && !laptopScreen.allowed
+                device: root.currentDevice
+            },
+            PluginItem {
                 readonly property var lockIface: LockDeviceDbusInterfaceFactory.create(root.currentDevice.id())
                 pluginName: "lockdevice"
                 name: lockIface.isLocked ? i18nd("kdeconnect-app", "Unlock") : i18nd("kdeconnect-app", "Lock")

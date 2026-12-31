@@ -28,6 +28,7 @@
 #include "generated/shareinterface.h"
 #include "generated/smsinterface.h"
 #include "generated/mirrorinterface.h"
+#include "generated/laptopscreeninterface.h"
 #include "generated/virtualmonitorinterface.h"
 
 /**
@@ -263,6 +264,17 @@ class KDECONNECTDBUSINTERFACES_EXPORT MirrorDbusInterface : public OrgKdeKdeconn
     Q_PROPERTY(QStringList flipped READ flipped NOTIFY activeChangedProxy)
 public:
     explicit MirrorDbusInterface(const QString &deviceId, QObject *parent = nullptr);
+Q_SIGNALS:
+    void activeChangedProxy();
+};
+
+class KDECONNECTDBUSINTERFACES_EXPORT LaptopScreenDbusInterface : public OrgKdeKdeconnectDeviceLaptopscreenInterface
+{
+    Q_OBJECT
+    Q_PROPERTY(bool active READ active NOTIFY activeChangedProxy)
+    Q_PROPERTY(bool allowed READ allowed NOTIFY activeChangedProxy)
+public:
+    explicit LaptopScreenDbusInterface(const QString &deviceId, QObject *parent = nullptr);
 Q_SIGNALS:
     void activeChangedProxy();
 };

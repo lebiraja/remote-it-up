@@ -200,6 +200,15 @@ MirrorDbusInterface::MirrorDbusInterface(const QString &deviceId, QObject *paren
     connect(this, &OrgKdeKdeconnectDeviceMirrorInterface::activeChanged, this, &MirrorDbusInterface::activeChangedProxy);
 }
 
+LaptopScreenDbusInterface::LaptopScreenDbusInterface(const QString &deviceId, QObject *parent)
+    : OrgKdeKdeconnectDeviceLaptopscreenInterface(DaemonDbusInterface::activatedService(),
+                                                  QLatin1String("/modules/kdeconnect/devices/%1/laptopscreen").arg(deviceId),
+                                                  QDBusConnection::sessionBus(),
+                                                  parent)
+{
+    connect(this, &OrgKdeKdeconnectDeviceLaptopscreenInterface::activeChanged, this, &LaptopScreenDbusInterface::activeChangedProxy);
+}
+
 ClipboardDbusInterface::ClipboardDbusInterface(const QString &deviceId, QObject *parent)
     : OrgKdeKdeconnectDeviceClipboardInterface(DaemonDbusInterface::activatedService(),
                                                QLatin1String("/modules/kdeconnect/devices/%1/clipboard").arg(deviceId),

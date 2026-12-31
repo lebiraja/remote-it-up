@@ -13,7 +13,7 @@ const PORTAL = 'org.freedesktop.portal.Desktop';
 const REQUEST = 'org.freedesktop.portal.Request';
 const SHOWN = 3;
 
-export const AWAY = {reachable: false, name: '', links: [], charge: -1, charging: false, mirror: [], notifications: []};
+export const AWAY = {reachable: false, name: '', links: [], charge: -1, charging: false, mirror: [], onScreen: false, notifications: []};
 
 /** The newest notifications first. Ids only ever count up. */
 export function newest(ids, count = SHOWN) {
@@ -44,7 +44,7 @@ export class Phone {
         this._round = 0;
         this.state = AWAY;
 
-        this._signals = [DAEMON, DEVICE, `${DEVICE}.battery`, `${DEVICE}.notifications`, `${DEVICE}.mirror`]
+        this._signals = [DAEMON, DEVICE, `${DEVICE}.battery`, `${DEVICE}.notifications`, `${DEVICE}.mirror`, `${DEVICE}.laptopscreen`]
             .map(name => this._bus.signal_subscribe(SERVICE, name, null, null, null,
                 Gio.DBusSignalFlags.NONE, () => this._refreshSoon()));
         this._watch = Gio.bus_watch_name_on_connection(this._bus, SERVICE, Gio.BusNameWatcherFlags.NONE,
@@ -103,6 +103,11 @@ export class Phone {
     /** A window with the live picture. The camera is on while it is open. */
     openCamera() {
         return this._call(`${this._path}/mirror`, `${DEVICE}.mirror`, 'openCamera');
+    }
+
+    /** Ends the phone's session on this screen */
+    stopScreen() {
+        return this._call(`${this._path}/laptopscreen`, `${DEVICE}.laptopscreen`, 'stop');
     }
 
     ring() {
@@ -173,9 +178,10 @@ export class Phone {
             return;
         }
         // Any of these can be turned off in the app's settings
-        const [battery, mirror, ids] = await Promise.all([
+        const [battery, mirror, screen, ids] = await Promise.all([
             this._all(`${path}/battery`, `${DEVICE}.battery`).catch(() => ({})),
             this._all(`${path}/mirror`, `${DEVICE}.mirror`).catch(() => ({})),
+            this._all(`${path}/laptopscreen`, `${DEVICE}.laptopscreen`).catch(() => ({})),
             this._call(`${path}/notifications`, `${DEVICE}.notifications`, 'activeNotifications').then(r => r[0]).catch(() => []),
         ]);
         const notifications = await Promise.all(newest(ids).map(async n => {
@@ -197,6 +203,7 @@ export class Phone {
             charge: battery.charge ?? -1,
             charging: battery.isCharging ?? false,
             mirror: mirror.active ?? [],
+            onScreen: screen.active ?? false,
             notifications: notifications.filter(Boolean),
         });
     }

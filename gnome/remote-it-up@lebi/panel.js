@@ -353,7 +353,13 @@ class RiuPhonePanel extends Column {
             onClick: () => this._do(this._files, () => phone.sendFiles(),
                 count => count === 0 ? '' : count === 1 ? 'Sending 1 file' : `Sending ${count} files`),
         });
+        this._onScreen = new Pill({
+            title: 'Phone is on this screen', subtitle: 'Stop', icon: 'video-display-symbolic',
+            onClick: () => this._do(this._onScreen, () => phone.stopScreen()),
+        });
+        this._onScreen.setOn(true);
         const actions = column({style_class: 'riu-actions'});
+        actions.add_child(this._onScreen);
         for (const pills of [[this._screen, this._ringer], [this._webcam], [this._clipboard, this._files]]) {
             const row = new St.BoxLayout({style_class: 'riu-row'});
             row.layout_manager.homogeneous = true;
@@ -371,7 +377,7 @@ class RiuPhonePanel extends Column {
     }
 
     update(state) {
-        const {reachable, name, links, charge, charging, mirror, notifications} = state;
+        const {reachable, name, links, charge, charging, mirror, onScreen, notifications} = state;
         this._name.text = name || 'No phone yet';
         this._route.text = !name ? 'Pair one in the app'
             : !reachable ? 'Out of reach'
@@ -391,6 +397,7 @@ class RiuPhonePanel extends Column {
         this._screen.setOn(mirror.includes('screen'));
         this._screen.setText('See screen', mirror.includes('screen') ? 'On' : '');
         this._showWebcam();
+        this._onScreen.visible = onScreen;
 
         this._actions.visible = reachable;
         this._inbox.visible = reachable;

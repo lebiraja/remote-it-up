@@ -141,6 +141,14 @@ class MirrorDbusInterfaceForeign
     QML_FOREIGN(MirrorDbusInterface)
 };
 
+class LaptopScreenDbusInterfaceForeign
+{
+    Q_GADGET
+    QML_NAMED_ELEMENT(LaptopScreenDbusInterface)
+    QML_UNCREATABLE("")
+    QML_FOREIGN(LaptopScreenDbusInterface)
+};
+
 class VirtualmonitorDbusInterfaceForeign
 {
     Q_GADGET
@@ -306,6 +314,18 @@ public:
     Q_INVOKABLE MirrorDbusInterface *create(const QString &deviceId)
     {
         return new MirrorDbusInterface(deviceId);
+    }
+};
+
+class LaptopScreenDbusInterfaceFactory : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+public:
+    Q_INVOKABLE LaptopScreenDbusInterface *create(const QString &deviceId)
+    {
+        return new LaptopScreenDbusInterface(deviceId);
     }
 };
 
