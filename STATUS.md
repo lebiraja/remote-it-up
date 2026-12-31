@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 18:40] — Plan for using everything from another network
+**What:** `docs/remote-access.md`: one WireGuard tunnel for all features, the problem and fix for each feature, 17 problems, error messages, edge cases, stages.
+**Why:** Asked for by Lebi.
+**State:** Plan only, no code changed. Two copies of the laptop service were linked through a tunnel in a sealed test network: works up to 600 ms of delay, fails at 1000 ms, and does not come back after 50 s without signal. The phone app was read, not tested. The scripts are in `~/.local/share/remote-it-up/tunnel-proof/`.
+**Next:** Lebi's five decisions in section 12, then stage 0: can the laptop be reached from outside at all?
+
 ## [2026-12-31 18:05] — Laptop screen opens with one tap
 **What:** No fingerprint for each session any more. The phone signs with a new Keystore key that only works while the phone is unlocked. Package 0.7.1-1 is installed.
 **Why:** Lebi wants it to open like `mirrored`.
