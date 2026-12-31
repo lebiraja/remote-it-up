@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <QDeadlineTimer>
 #include <QPointer>
 #include <QTimer>
 
@@ -73,6 +74,7 @@ private:
     QByteArray m_offeredKey;
     QPointer<KNotification> m_question;
     QTimer m_patience;
+    QDeadlineTimer m_unlocking{0}; // until then the phone waits to hear that the laptop is unlocked
     QHostAddress m_local;
     QHostAddress m_phone;
 };

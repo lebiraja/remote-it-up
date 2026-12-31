@@ -49,6 +49,7 @@ import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.approve.ApprovePlugin
 import org.kde.kdeconnect.plugins.approve.Keys
 import org.kde.kdeconnect.plugins.battery.BatteryPlugin
+import org.kde.kdeconnect.plugins.laptopscreen.LaptopScreenPlugin
 import org.kde.kdeconnect.plugins.mousepad.MousePadPlugin
 import org.kde.kdeconnect.plugins.mpris.MprisPlugin
 import org.kde.kdeconnect.plugins.power.PowerPlugin
@@ -378,7 +379,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
             DeviceAction(
                 name = button.name,
                 icon = button.iconRes,
-                main = plugin is MousePadPlugin || plugin is SharePlugin,
+                main = plugin is MousePadPlugin || plugin is SharePlugin || plugin is LaptopScreenPlugin,
                 reading = when (plugin) {
                     is RunCommandPlugin -> plugin.commandList.size.takeIf { it > 0 }?.toString()
                     is ApprovePlugin -> getString(if (Keys.laptop(requireContext()) != null) R.string.fingerprint_ready else R.string.fingerprint_not_set_up)
@@ -386,6 +387,7 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                 },
                 onClick = { button.onClick(requireActivity()) },
             ) to when (plugin) {
+                is LaptopScreenPlugin -> 0
                 is MousePadPlugin -> 0
                 is SharePlugin -> 1
                 is MprisPlugin -> 2

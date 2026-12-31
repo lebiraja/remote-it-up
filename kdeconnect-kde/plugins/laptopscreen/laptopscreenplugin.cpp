@@ -169,6 +169,7 @@ void LaptopScreenPlugin::receivePacket(const NetworkPacket &np)
         stop();
     } else if (action == QLatin1String("unlock")) {
         // Only rings the phone. Root's helper unlocks for a signed approval, see phonesudo/README.md
+        m_unlocking.setRemainingTime(QUESTION_MS);
         auto socket = new QLocalSocket(this);
         connect(socket, &QLocalSocket::disconnected, socket, &QObject::deleteLater);
         connect(socket, &QLocalSocket::errorOccurred, socket, &QObject::deleteLater);
@@ -394,8 +395,16 @@ void LaptopScreenPlugin::forget()
 void LaptopScreenPlugin::sessionPropertiesChanged(const QString &interface, const QVariantMap &properties)
 {
     // Also comes for other people's sessions, so ask about this one
-    if (interface == QLatin1String("org.freedesktop.login1.Session") && properties.contains(QStringLiteral("LockedHint")) && mySession() && isLocked()) {
+    if (interface != QLatin1String("org.freedesktop.login1.Session") || !properties.contains(QStringLiteral("LockedHint"))) {
+        return;
+    }
+    const bool locked = isLocked();
+    if (locked && mySession()) {
         mySession()->end(QStringLiteral("locked"));
+    } else if (!locked && !m_unlocking.hasExpired()) {
+        m_unlocking.setRemainingTime(0);
+        NetworkPacket np(PACKET_TYPE_SCREEN, {{QStringLiteral("state"), QStringLiteral("unlocked")}});
+        sendPacket(np);
     }
 }
 

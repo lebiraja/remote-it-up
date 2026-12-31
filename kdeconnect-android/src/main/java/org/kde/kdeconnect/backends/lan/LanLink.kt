@@ -29,6 +29,7 @@ import org.kde.kdeconnect.helpers.security.SslHelper.convertToSslSocket
 import java.io.BufferedInputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -46,6 +47,9 @@ class LanLink(
 ) : BaseLink(context, linkProvider) {
 
     override val name = "LanLink"
+
+    /** Where the other device is right now */
+    val address: InetAddress? get() = socket.inetAddress
 
     override fun disconnect() {
         Log.i(TAG, "Disconnect socket: ${socket.hashCode()}")

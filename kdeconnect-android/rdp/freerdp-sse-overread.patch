@@ -1,0 +1,16 @@
+diff --git a/libfreerdp/primitives/sse/prim_YUV_sse4.1.c b/libfreerdp/primitives/sse/prim_YUV_sse4.1.c
+index cbb965b..9055ae3 100644
+--- a/libfreerdp/primitives/sse/prim_YUV_sse4.1.c
++++ b/libfreerdp/primitives/sse/prim_YUV_sse4.1.c
+@@ -142,8 +142,9 @@ static inline pstatus_t sse41_YUV420ToRGB_BGRX(const BYTE* WINPR_RESTRICT pSrc[]
+ 		for (UINT32 x = 0; x < nWidth - pad; x += 16)
+ 		{
+ 			const __m128i Y = LOAD_SI128(YData);
+-			const __m128i uRaw = LOAD_SI128(UData);
+-			const __m128i vRaw = LOAD_SI128(VData);
++			/* Only 8 chroma bytes belong to these 16 pixels. Reading 16 runs past the last row. */
++			const __m128i uRaw = _mm_loadl_epi64((const __m128i*)UData);
++			const __m128i vRaw = _mm_loadl_epi64((const __m128i*)VData);
+ 			const __m128i U = _mm_shuffle_epi8(uRaw, duplicate);
+ 			const __m128i V = _mm_shuffle_epi8(vRaw, duplicate);
+ 			YData += 16;
