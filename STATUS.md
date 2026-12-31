@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 18:05] — Laptop screen opens with one tap
+**What:** No fingerprint for each session any more. The phone signs with a new Keystore key that only works while the phone is unlocked. Package 0.7.1-1 is installed.
+**Why:** Lebi wants it to open like `mirrored`.
+**State:** Works on the real phone: opened twice in a row, each within about 3 seconds, and nothing was asked. 18 of 18 laptop test programs and 202 phone tests pass. PR #32 merged with Lebi's approval.
+**Next:** Sound and picture quality. Still to watch in use: battery, a phone call or a locked laptop during a session.
+
 ## [2026-12-31 17:55] — Laptop screen works on the real phone, merged, 0.7.0 installed
 **What:** PR #30 merged after Lebi tried it. Package 0.7.0-1 and the new phone app are installed, the service was restarted.
 **Why:** Asked for by Lebi.

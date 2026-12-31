@@ -23,9 +23,12 @@ class ScreenSessionTest {
     private val sent = mutableListOf<Map<String, String>>()
     private val lines = mutableListOf<Line>()
     private var wifi = true
+    private var signature: String? = "SIG"
+    private var signed = byteArrayOf()
     private val session = ScreenSession(
         object : ScreenSession.Laptop {
             override fun send(vararg body: Pair<String, String>) { sent += body.toMap() }
+            override fun sign(challenge: ByteArray) = signature.also { signed = challenge }
             override fun connect(door: ScreenSession.Door, events: ScreenSession.Events) =
                 if (wifi) Line(door, events).also { lines += it } else null
         },
@@ -41,7 +44,6 @@ class ScreenSessionTest {
     private fun signIn() {
         session.start("KEY")
         packet("challenge", "challenge" to "AAEC")
-        session.sign("SIG")
     }
 
     private fun goLive(): Line {
@@ -57,8 +59,7 @@ class ScreenSessionTest {
         session.start("KEY")
         assertEquals(mapOf("action" to "start", "key" to "KEY"), sent.last())
         packet("challenge", "challenge" to "AAEC")
-        assertTrue((session.state.value as State.Fingerprint).challenge.contentEquals(byteArrayOf(0, 1, 2)))
-        session.sign("SIG")
+        assertTrue(signed.contentEquals(byteArrayOf(0, 1, 2)))
         assertEquals(mapOf("action" to "sign", "signature" to "SIG"), sent.last())
         packet("question")
         assertEquals(State.Question, session.state.value)
@@ -76,16 +77,19 @@ class ScreenSessionTest {
     }
 
     @Test
-    fun nothingOpensWithoutAFingerprint() {
+    fun nothingOpensWithoutASignature() {
         open() // out of nowhere
         assertTrue(session.isOver)
         session.start("KEY")
         open()
+        packet("question")
+        assertEquals(State.Asking, session.state.value)
+        signature = null // the phone is locked, or the key is gone
         packet("challenge", "challenge" to "AAEC")
+        assertEquals(Ending.BAD_SIGNATURE, why)
         open()
-        session.onPacket("question") { "" }
-        assertTrue(session.state.value is State.Fingerprint)
         assertTrue(lines.isEmpty())
+        assertEquals(listOf("start", "stop"), actions())
     }
 
     @Test
@@ -93,11 +97,6 @@ class ScreenSessionTest {
         session.start("KEY")
         time.pass(10_000)
         assertEquals(Ending.NO_ANSWER, why)
-
-        session.start("KEY")
-        packet("challenge", "challenge" to "AAEC")
-        time.pass(31_000)
-        assertEquals(Ending.CANCELLED, why)
 
         signIn()
         packet("question")

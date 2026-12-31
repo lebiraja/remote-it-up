@@ -8,7 +8,7 @@ Started as a rebuild (`IDEA.md`), then became a fork of KDE Connect plus Lebi's 
 
 ## Current state
 - **Working on the real devices:** pairing over Wi-Fi and Bluetooth together, fingerprint `sudo`, fingerprint lock-screen unlock, Super+L, the laptop's screen on the phone.
-- **Installed:** laptop package 0.7.0-1, the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
+- **Installed:** laptop package 0.7.1-1, the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
 - **Tested on an emulator only:** copying notes; the redesigned touchpad, media and speakers pages.
 - **Not tested for real:** mouse movement, two-finger gestures, switching speakers, walk-away lock, clipboard from the phone, mounting phone files, a day of battery.
 - **Old layout still:** commands and settings pages on the phone; inner pages of the laptop app.

@@ -9,7 +9,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 - Lock, sleep, restart or shut down the laptop from the phone.
 - The phone on the GNOME desktop: battery, notifications and quick buttons.
 - See and control the phone's screen, or use its camera as a webcam.
-- See and control the laptop's screen from the phone, after a fingerprint, on the same Wi-Fi, GNOME only.
+- See and control the laptop's screen from the phone with one tap, on the same Wi-Fi, GNOME only.
 - Notes and recordings from Edge Notes, copied to the laptop.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.

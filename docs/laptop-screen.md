@@ -8,7 +8,7 @@ This page has the design and what the first trial (31 December 2026) showed.
 - The server listens on every network and has no setting against that. So it runs in a private network namespace, where only a loopback exists.
 - One program, the **gate**, leads into that namespace. It is the only open port, and only during a session.
 - The gate wants TLS 1.3 and the paired phone's own certificate. It takes one connection, waits 20 s, and closes after 3 failures.
-- Every session also needs a fingerprint signature from the phone's Keystore, and gets its own password and server certificate.
+- Every session also needs a signature from the phone's Keystore, by a key that only works while the phone is unlocked. It asks for no fingerprint. Each session gets its own password and server certificate.
 - If the private network cannot be set up, the session does not start. There is no open-port fallback.
 - Being paired is not enough, and nothing listens while idle.
 

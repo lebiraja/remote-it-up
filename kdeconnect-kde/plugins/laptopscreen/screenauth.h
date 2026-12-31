@@ -12,7 +12,7 @@
 
 /**
  * Who may see and control this laptop: only a phone that signs a fresh challenge with a key that
- * its Keystore uses after a fingerprint, and only if that key was accepted on this laptop.
+ * its Keystore uses while the phone is unlocked, and only if that key was accepted on this laptop.
  */
 class ScreenAuth
 {

@@ -21,6 +21,6 @@ A way around any of these is a vulnerability.
 - Copied notes are ordinary files on the laptop, not encrypted by this project.
 
 ## Laptop screen
-Before a picture is sent, the phone must be paired on the same Wi-Fi, sign a fresh challenge with a Keystore key after a fingerprint, and be allowed on the laptop the first time. The laptop then starts `gnome-remote-desktop` in a private namespace with a one-time password and certificate, behind a TLS 1.3 gate that accepts only that phone's pairing certificate and address. Nothing runs or listens while idle. What remains is someone with the unlocked phone and an enrolled finger, or a program already running as your user on the laptop.
+Before a picture is sent, the phone must be paired on the same Wi-Fi, sign a fresh challenge with a Keystore key that only works while the phone is unlocked, and be allowed on the laptop the first time. The laptop then starts `gnome-remote-desktop` in a private namespace with a one-time password and certificate, behind a TLS 1.3 gate that accepts only that phone's pairing certificate and address. Nothing runs or listens while idle. There is no fingerprint for each session: whoever holds the unlocked phone can see and control the unlocked laptop. Unlocking the laptop and `sudo` still need the fingerprint. "Forget this phone's screen access" in the laptop app takes the permission back. What also remains is a program already running as your user on the laptop.
 
 More in [phonesudo/README.md](phonesudo/README.md#security-notes).

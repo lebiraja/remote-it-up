@@ -9,11 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
-import android.hardware.biometrics.BiometricPrompt
 import android.os.Bundle
-import android.os.CancellationSignal
 import android.util.Base64
 import android.util.Log
 import android.view.WindowManager
@@ -31,7 +27,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.kde.kdeconnect.KdeConnect
-import org.kde.kdeconnect.helpers.security.SslHelper
 import org.kde.kdeconnect.plugins.power.PowerPlugin
 import org.kde.kdeconnect_tp.BuildConfig
 import org.kde.kdeconnect_tp.R
@@ -41,7 +36,6 @@ class LaptopScreenActivity : ComponentActivity() {
     private lateinit var plugin: LaptopScreenPlugin
     private lateinit var screen: ScreenView
     private val session get() = plugin.session
-    private var prompt: CancellationSignal? = null
     private var lastBack = 0L
 
     private var keyboard by mutableStateOf(false)
@@ -108,15 +102,11 @@ class LaptopScreenActivity : ComponentActivity() {
     }
 
     private fun begin() {
-        if (getSystemService(BiometricManager::class.java).canAuthenticate(BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
-            session.cannotStart(Ending.NO_FINGERPRINT)
-            return
-        }
         try {
             session.start(Base64.encodeToString(ScreenKey.prepare(plugin.device.deviceId), Base64.NO_WRAP))
         } catch (e: Exception) {
             Log.w(TAG, "key unusable", e)
-            session.cannotStart(Ending.NO_FINGERPRINT)
+            session.cannotStart(Ending.BAD_SIGNATURE)
         }
     }
 
@@ -129,43 +119,6 @@ class LaptopScreenActivity : ComponentActivity() {
             onlyLook = false
             screen.onlyLook = false
         }
-        if (state is ScreenSession.State.Fingerprint) ask(state.challenge) else prompt?.cancel()
-    }
-
-    private fun ask(challenge: ByteArray) {
-        val signature = try {
-            ScreenKey.lockedSignature(plugin.device.deviceId)
-        } catch (e: Exception) {
-            Log.w(TAG, "key unusable", e)
-            session.stop(Ending.BAD_SIGNATURE)
-            return
-        }
-        val cancel = CancellationSignal().also { prompt = it }
-        val callback = object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                prompt = null
-                val unlocked = result.cryptoObject!!.signature!!
-                try {
-                    unlocked.update(ScreenKey.message(challenge, plugin.device.certificate, SslHelper.certificate))
-                    session.sign(Base64.encodeToString(unlocked.sign(), Base64.NO_WRAP))
-                } catch (e: Exception) {
-                    Log.w(TAG, "signing failed", e)
-                    session.stop(Ending.BAD_SIGNATURE)
-                }
-            }
-
-            override fun onAuthenticationError(code: Int, message: CharSequence) {
-                if (cancel.isCanceled) return // by us, maybe for an activity that takes over
-                prompt = null
-                if (session.state.value is ScreenSession.State.Fingerprint) session.stop(Ending.CANCELLED)
-            }
-        }
-        BiometricPrompt.Builder(this)
-            .setTitle(getString(R.string.screen_fingerprint_title, plugin.device.name))
-            .setAllowedAuthenticators(BIOMETRIC_STRONG)
-            .setNegativeButton(getString(R.string.cancel), mainExecutor) { _, _ -> session.stop(Ending.CANCELLED) }
-            .build()
-            .authenticate(BiometricPrompt.CryptoObject(signature), cancel, mainExecutor, callback)
     }
 
     private fun press(button: BarButton) {
@@ -210,7 +163,6 @@ class LaptopScreenActivity : ComponentActivity() {
     override fun onDestroy() {
         if (::screen.isInitialized) {
             unregisterReceiver(screenOff)
-            prompt?.cancel()
             screen.connection = null
             if (isFinishing) session.stop()
         }

@@ -2,6 +2,9 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.7.1 (2026-12-31)
+- The laptop's screen opens with one tap, without a fingerprint each time. Needs the new phone app, and one more "Allow" on the laptop
+
 ## 0.7.0 (2026-12-31)
 - See and control the laptop's screen from the phone, after its fingerprint. Needs `gnome-remote-desktop`, GNOME and the new phone app
 - Stop it from the notification, the app or the desktop panel
