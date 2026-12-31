@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 22:01] — Relay merged, pause until January
+**What:** PR #39 merged with Lebi's approval. Work goes on on 4 or 5 January 2027.
+**Why:** The next steps need the campus Wi-Fi and Lebi.
+**State:** Relay not deployed. PR #36 is open: tests pass, not tried on the phone, not installed.
+**Next:** `HANDOVER.md`, step 6.
+
 ## [2026-12-31 21:59] — The relay works on the laptop
 **What:** `away/relay/`: two seats, client certificates, newest call wins, nothing from an old link reaches a new one. A picture of the whole design in `docs/away/architecture.svg`.
 **Why:** Stage 0 of `docs/away/`.

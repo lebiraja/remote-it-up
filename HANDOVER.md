@@ -28,7 +28,11 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 3. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 4. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
 5. Try package 0.3.0 on the real devices: notes, camera window, power, webcam in a call, walking away and back.
-6. Everything from another network: `docs/away/`, over our relay on a subdomain in Lebi's Cloudflare account. Stage 1 (`sudo` only near) is on `feat/sudo-only-near`. Stage 0 is the relay in `away/relay/`.
+6. **Continues on 4 or 5 January 2027, on the campus.** Everything from another network, `docs/away/`:
+   1. Lebi runs `tools/away-check` on the campus Wi-Fi and checks the campus rules.
+   2. PR #36 (`sudo` only near): install the app on the phone with Lebi's OK, try `sudo` with Bluetooth on and off, then ask for the merge.
+   3. Lebi picks the subdomain and signs in to Cloudflare. Then `docs/away/setup.md`, steps 3 to 9.
+   4. Measure delay, speed and how fast revoking acts (`docs/away/roadmap.md`, section 2). Then the carriers, stage 2.
 7. Wi-Fi Direct for mirroring without a shared network. Tried and possible, see `docs/wifi-direct.md`.
 
 ## Cold-start context
