@@ -1165,6 +1165,17 @@ Comment=The phone went out of Bluetooth range and the screen is about to lock
 Action=Popup
 Urgency=Critical
 
+[Event/laptopScreenAsk]
+Name=Laptop screen question
+Comment=A phone wants to see and control this laptop for the first time
+Action=Popup
+Urgency=Critical
+
+[Event/laptopScreen]
+Name=Laptop screen in use
+Comment=A phone sees and controls this laptop
+Action=Popup
+
 [Event/error]
 Name=Error
 Name[ar]=خطأ
