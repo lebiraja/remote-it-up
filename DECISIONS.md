@@ -52,3 +52,6 @@ Lebi wants everything to work on the phone's hotspot. The phone cannot run its h
 
 ## 2026-12-31 The repo is public
 Replaces "one private repo" of 2026-12-24; the layout stays. Same licence as KDE Connect for everything. The history stays as it is: a scan of all commits found no secrets.
+
+## 2026-12-31 The laptop's screen goes over RDP, behind our own gate
+`gnome-remote-desktop` and FreeRDP already do video, touch and typing. The server cannot limit who reaches its port, so it runs in a private network and only the paired phone gets through the gate. Without that private network there is no session.
