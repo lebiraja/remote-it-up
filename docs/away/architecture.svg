@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1240" font-family="IBM Plex Sans, Inter, sans-serif" fill="#ECEDE8">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#D4F25A"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#9A9E93"/></marker>
+</defs>
+<style>
+.h{font-size:44px;font-weight:600}.t{font-size:30px;font-weight:600}.b{font-size:22px}.m{font-size:22px;fill:#A9ADA2}.s{font-size:20px;fill:#A9ADA2}
+.box{fill:#1D1F1B;stroke:#3A3D36;stroke-width:2}.in{fill:#272A24}.l{fill:#D4F25A}.d{fill:#14160F}
+</style>
+<rect width="1600" height="1240" fill="#121310"/>
+<text x="60" y="82" class="h">How phone and laptop reach each other</text>
+<text x="60" y="122" class="m">Planned design. The relay is being tested on the laptop, the rest is not built yet.</text>
+
+<!-- near -->
+<rect x="60" y="160" width="1480" height="190" rx="20" class="box"/>
+<text x="92" y="208" class="t">1. Together: same as today</text>
+<rect x="92" y="236" width="250" height="82" rx="14" class="in"/><text x="217" y="286" text-anchor="middle" class="t">Phone</text>
+<rect x="1258" y="236" width="250" height="82" rx="14" class="in"/><text x="1383" y="286" text-anchor="middle" class="t">Laptop</text>
+<path d="M356 277H1244" stroke="#D4F25A" stroke-width="4" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="800" y="262" text-anchor="middle" class="b">Bluetooth, USB cable, hotspot or the same Wi-Fi</text>
+<text x="800" y="312" text-anchor="middle" class="s">Straight across, no Cloudflare. On the same Wi-Fi, sudo needs Bluetooth on.</text>
+
+<!-- away -->
+<rect x="60" y="380" width="1480" height="560" rx="20" class="box"/>
+<text x="92" y="430" class="t">2. Apart: through your own relay</text>
+
+<rect x="92" y="460" width="360" height="330" rx="16" class="in"/>
+<text x="116" y="504" class="t">Phone</text><text x="116" y="534" class="s">in class, on mobile data</text>
+<text x="116" y="584" class="b">Remote It Up app</text><text x="116" y="612" class="s">files, screen, notifications</text>
+<text x="116" y="660" class="b">Carrier</text><text x="116" y="688" class="s">packs everything into one</text><text x="116" y="714" class="s">sealed connection</text>
+<text x="116" y="764" class="s">No second app, no VPN</text>
+
+<rect x="620" y="500" width="360" height="250" rx="16" fill="#272A24" stroke="#D4F25A" stroke-width="3"/>
+<text x="800" y="548" text-anchor="middle" class="t">Relay</text>
+<text x="800" y="580" text-anchor="middle" class="s">a subdomain of your domain,</text><text x="800" y="606" text-anchor="middle" class="s">in your Cloudflare account</text>
+<text x="800" y="656" text-anchor="middle" class="b">Two seats: phone and laptop</text>
+<text x="800" y="690" text-anchor="middle" class="s">Passes sealed data on.</text><text x="800" y="716" text-anchor="middle" class="s">Cannot read it, stores nothing.</text>
+
+<rect x="1148" y="460" width="360" height="330" rx="16" class="in"/>
+<text x="1172" y="504" class="t">Laptop</text><text x="1172" y="534" class="s">in the hostel, on college Wi-Fi</text>
+<text x="1172" y="584" class="b">Remote It Up service</text><text x="1172" y="612" class="s">with its own carrier</text>
+<text x="1172" y="660" class="b">Guardian</text><text x="1172" y="688" class="s">reconnects the Wi-Fi, signs in</text><text x="1172" y="714" class="s">to the login page, stays awake</text>
+<text x="1172" y="764" class="s">Sign-in only if the college allows it</text>
+
+<path d="M452 625H608" stroke="#D4F25A" stroke-width="4" marker-end="url(#a)"/><text x="533" y="604" text-anchor="middle" class="b">calls</text><text x="533" y="656" text-anchor="middle" class="s">port 443</text>
+<path d="M1148 625H992" stroke="#D4F25A" stroke-width="4" marker-end="url(#a)"/><text x="1067" y="604" text-anchor="middle" class="b">calls</text><text x="1067" y="656" text-anchor="middle" class="s">port 443</text>
+
+<path d="M272 802V852H1328V802" fill="none" stroke="#9A9E93" stroke-width="3" stroke-dasharray="9 8" marker-start="url(#g)" marker-end="url(#g)"/>
+<text x="800" y="886" text-anchor="middle" class="b">Sealed from phone to laptop, all the way through the relay</text>
+<text x="800" y="916" text-anchor="middle" class="s">Everything goes both ways: files, laptop screen, notifications</text>
+
+<!-- locks -->
+<text x="60" y="996" class="t">Three locks from outside to inside</text>
+<g>
+<rect x="60" y="1020" width="476" height="160" rx="16" class="box"/><circle cx="100" cy="1062" r="20" class="l"/><text x="100" y="1070" text-anchor="middle" class="d" style="font-size:23px;font-weight:700">1</text>
+<text x="136" y="1070" class="b" style="font-weight:600">Certificate at the door</text>
+<text x="88" y="1114" class="s">Only your phone and your laptop get in.</text><text x="88" y="1144" class="s">The phone’s key cannot be copied out.</text>
+<rect x="562" y="1020" width="476" height="160" rx="16" class="box"/><circle cx="602" cy="1062" r="20" class="l"/><text x="602" y="1070" text-anchor="middle" class="d" style="font-size:23px;font-weight:700">2</text>
+<text x="638" y="1070" class="b" style="font-weight:600">Pairing between the two</text>
+<text x="590" y="1114" class="s">Seals the content. Cloudflare and the</text><text x="590" y="1144" class="s">college see only that something is sent.</text>
+<rect x="1064" y="1020" width="476" height="160" rx="16" class="box"/><circle cx="1104" cy="1062" r="20" class="l"/><text x="1104" y="1070" text-anchor="middle" class="d" style="font-size:23px;font-weight:700">3</text>
+<text x="1140" y="1070" class="b" style="font-weight:600">Your fingerprint</text>
+<text x="1092" y="1114" class="s">Opens screen, files and unlock.</text><text x="1092" y="1144" class="s">sudo never works while apart.</text>
+</g>
+</svg>

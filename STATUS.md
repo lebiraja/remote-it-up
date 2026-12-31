@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 21:59] — The relay works on the laptop
+**What:** `away/relay/`: two seats, client certificates, newest call wins, nothing from an old link reaches a new one. A picture of the whole design in `docs/away/architecture.svg`.
+**Why:** Stage 0 of `docs/away/`.
+**State:** 22 tests pass in Cloudflare's local engine: strangers, wrong settings, takeover, limits, and TLS 1.3 from device to device through the relay. Not deployed. The certificate check itself is Cloudflare's and was only simulated. No carrier yet, so neither app uses it. `npm audit` reports two problems in `ws`, which only the test tools use.
+**Next:** Lebi's approval, then deploying to a subdomain and measuring.
+
 ## [2026-12-31 21:53] — Design changed: an own relay on a subdomain
 **What:** `docs/away/` now uses a small relay in Lebi's Cloudflare account instead of Cloudflare Mesh. `tools/away-check` only needs TCP 443 now, and can try the own subdomain.
 **Why:** Lebi's idea. No second app and no VPN on the phone.
