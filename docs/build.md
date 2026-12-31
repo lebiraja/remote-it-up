@@ -38,11 +38,11 @@ Release builds are signed with `~/.android/debug.keystore`. A build signed with 
 3. `sudo phonesudo test`, then `sudo phonesudo enable`.
 
 ## Tests
-| Part | Command | Count on 2026-12-24 |
+| Part | Command | Count on 2026-12-31 |
 |---|---|---|
-| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 163 |
-| Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 13 |
-| Helper | `cargo test` in `phonesudo/laptop` | 7 |
+| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 164 |
+| Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 16 |
+| Helper | `cargo test` in `phonesudo/laptop` | 8 |
 
 `lanipv6test` and `lanratelimittest` abort outside the isolated network when a running service is visible through Avahi. The tests skip a D-Bus type registration that the real service does in `core/daemon.cpp`.
 

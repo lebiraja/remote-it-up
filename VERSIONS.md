@@ -2,6 +2,11 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## 0.6.1 (2026-12-31)
+- `phonesudo pair` no longer shows the channel key in the process list
+- Bug and source links lead to this project, also in the phone app
+- The licence texts are in the package
+
 ## 0.6.0 (2026-12-27)
 - Webcam page in the app: live picture, on and off, which camera, turn, mirror
 - Mirror the webcam's picture, also in the camera window and the top-bar menu
