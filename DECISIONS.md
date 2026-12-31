@@ -55,3 +55,6 @@ Replaces "one private repo" of 2026-12-24; the layout stays. Same licence as KDE
 
 ## 2026-12-31 The laptop's screen goes over RDP, behind our own gate
 `gnome-remote-desktop` and FreeRDP already do video, touch and typing. The server cannot limit who reaches its port, so it runs in a private network and only the paired phone gets through the gate. Without that private network there is no session.
+
+## 2026-12-31 Laptop screen: a fingerprint for every session, and the laptop asks once
+No grace time after a session. Only a dropped connection of the same session may come back without a fingerprint, for 20 s. The accepted key is part of the pairing, so unpairing removes it. The sign-in key is not the one for `sudo`.
