@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 16:50] — Laptop screen on the phone: the first trial works
+**What:** Stage 1 of the plan. `gnome-remote-desktop` in a private network, a gate that only lets the paired phone in, and FreeRDP in a bare Android test app. Design, numbers and traps in `docs/laptop-screen.md`. No code in the apps yet.
+**Why:** Asked for by Lebi: see and control the laptop from the phone, and only from the paired phone.
+**State:** Works between a headless GNOME and an emulator: right picture, exact touch, 31 to 39 ms without Wi-Fi, 42 to 45 pictures a second. All break-in tries were refused. Not tried: a real phone, locking during a session, battery.
+**Next:** The same test app on Lebi's phone, then the laptop plugin.
+
 ## [2026-12-31 16:00] — Ready to be a public repo
 **What:** One licence for everything and the Lucide notice, bug and source links that lead here instead of to KDE, the pairing key out of the process list, README warnings, `SECURITY.md`, a note on top of both forks' READMEs. The desktop panel picture is gone, because of its wallpaper. Package 0.6.1-1, built, not installed.
 **Why:** Lebi wants the project to be open source.
