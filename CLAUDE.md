@@ -4,14 +4,14 @@ A public fork of KDE Connect (phone app and laptop service) with fingerprint `su
 Read `HANDOVER.md` and the top of `STATUS.md` before changing code. Layout: `README.md`. How it works: `docs/architecture.md`.
 
 ## Hard rules
-- Short range first, and everything there works without the internet. The only way in from other networks is Lebi's own Cloudflare Mesh (`docs/away/`). No other relay, server or cloud account.
+- Short range first, and everything there works without the internet. The only way in from other networks is our relay on a subdomain in Lebi's own Cloudflare account (`docs/away/`). No other relay, server or cloud account.
 - What goes through Cloudflare must be sealed by our own encryption first. Cloudflare must never be able to read, change or approve anything.
 - Idle cost stays near zero: no polling, no permanent wake locks, no Bluetooth or mDNS scanning loops.
 - The password must always keep working for `sudo` and the lock screen, whatever breaks.
 - Being paired in KDE Connect must never be enough to approve or unlock. Only a signature from the phone's Keystore is.
 - Get Lebi's approval before merging changes to `phonesudo/`, either `plugins/approve`, `lockdevice` or PAM files.
 - The repo is public. Issues, PRs, commits and logs are too.
-- Never put phone serials, device ids, network addresses, passwords or pairing keys in the repo.
+- Never put phone serials, device ids, network addresses, passwords or pairing keys in the repo. The same goes for the relay's subdomain and certificate fingerprints.
 - Nothing goes upstream. KDE does not accept merge requests that are mostly AI-written.
 
 ## Build and test

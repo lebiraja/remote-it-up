@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Can this network reach Cloudflare Mesh? Needs no account, no root, and changes nothing.
+"""Can this network reach the relay at Cloudflare? Needs no account, no root, and changes nothing.
 
   tools/away-check           one report
+  tools/away-check <name>    also tries your own subdomain
   tools/away-check --watch   a line per change until Ctrl-C, for finding out when a login ends
 """
-import http.client, os, re, socket, ssl, sys, time
+import http.client, re, socket, ssl, sys, time
 
 HOST = "www.cloudflare.com"
-MESH = "162.159.197.1"  # where Cloudflare's own client connects
 
 
 def tcp(address, port=443):
@@ -19,26 +19,10 @@ def tcp(address, port=443):
         return None
 
 
-def udp(address, port=443):
-    """A QUIC packet of a version that does not exist. Every QUIC server answers with those it knows."""
-    packet = b"\xc0\x1a\x2a\x3a\x4a\x08" + os.urandom(8) + b"\x08" + os.urandom(8)
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        s.settimeout(1.5)
-        for _ in range(3):
-            start = time.monotonic()
-            try:
-                s.sendto(packet.ljust(1200, b"\0"), (address, port))
-                if s.recvfrom(2048)[0][1:5] == b"\0\0\0\0":
-                    return f"{(time.monotonic() - start) * 1000:.0f} ms"
-            except OSError:
-                pass
-    return None
-
-
-def trace():
+def trace(host=HOST):
     """Cloudflare's city, who signed the certificate, and whether anything opened the connection."""
     try:
-        c = http.client.HTTPSConnection(HOST, timeout=5, context=ssl.create_default_context())
+        c = http.client.HTTPSConnection(host, timeout=5, context=ssl.create_default_context())
         c.request("GET", "/cdn-cgi/trace")
         issuer = dict(x[0] for x in c.sock.getpeercert()["issuer"]).get("organizationName", "?")
         colo = re.search(r"^colo=(\w+)", c.getresponse().read().decode(), re.M)
@@ -74,26 +58,27 @@ def watch():
         time.sleep(30)
 
 
-def report():
+def report(own):
     page = login_page()
     print("Login page in the way:  ", {True: "YES, sign in first", False: "no", None: "no answer at all"}[page])
-    u, t = udp(MESH), tcp(MESH)
-    print("UDP 443 to Mesh:        ", u or "BLOCKED")
-    print("TCP 443 to Mesh:        ", t or "BLOCKED")
+    t = tcp(HOST)
+    print("TCP 443 to Cloudflare:  ", t or "BLOCKED")
     colo, issuer, problem = trace()
     print("Cloudflare city:        ", colo or "unknown")
     print("Certificate signed by:  ", issuer or problem)
+    ok = bool(t and issuer and not page)
+    if own:
+        _, issuer, problem = trace(own)
+        ok = ok and bool(issuer)
+        print("Your subdomain:         ", "reached" if issuer else problem)
     print()
-    if page or not (u or t):
-        print("Result: Mesh cannot connect from here right now.")
-        return 1
-    print("Result: the way is open" + ("." if u else ", but only the slower one over TCP.")
-          + " Only joining the Mesh proves that it works.")
-    return 0
+    print("Result: the way is open." if ok else "Result: the relay cannot be reached from here right now.")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
     try:
-        sys.exit(watch() if "--watch" in sys.argv[1:] else report())
+        args = sys.argv[1:]
+        sys.exit(watch() if "--watch" in args else report(args[0] if args else None))
     except KeyboardInterrupt:
         pass
