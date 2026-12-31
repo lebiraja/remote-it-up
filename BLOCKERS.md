@@ -3,6 +3,7 @@
 Nothing blocks work right now.
 
 ## Needs Lebi
+- Answer the five decisions in `docs/remote-access.md`, section 12, before anything for other networks is built (since 2026-12-31).
 - Check that the notes arrive and how the mirrored screen looks.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.
