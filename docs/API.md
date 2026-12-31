@@ -35,6 +35,48 @@ Phone to laptop, by `kind`:
 
 `status` is `working`, `done`, `no_summary`, `no_text` or `failed`. A new `revision` means the copy is out of date. Only a `done` note is copied; `note` and `audio` answer `gone` for any other.
 
+## Packets `kdeconnect.remoteitup.screen.request` and `kdeconnect.remoteitup.screen`
+Phone to laptop (`kdeconnect.remoteitup.screen.request`), by `action`:
+
+| `action` | Fields | Meaning |
+|---|---|---|
+| `start` | `key` | Ask to start a session. `key` is the base64 SubjectPublicKeyInfo EC P-256 public key |
+| `sign` | `signature` | Base64 ECDSA P-256 SHA-256 signature of the challenge |
+| `reconnect` | `session` | Ask to reopen the gate for an active session id after a dropped link |
+| `stop` | | End the session or pending request |
+| `unlock` | | Ring the phone via `/run/phonesudo-return.sock` to unlock a locked laptop |
+
+Laptop to phone (`kdeconnect.remoteitup.screen`), by `state`:
+
+| `state` | Fields | Meaning |
+|---|---|---|
+| `challenge` | `challenge` | Base64 32 random bytes, valid for 30 s |
+| `question` | | Laptop is asking "Allow" or "Do not allow" in a notification (60 s) |
+| `open` | `session`, `port`, `user`, `password`, `fingerprint` | Gate is open on `port` (1730 to 1738); `fingerprint` is the SHA-256 hex of the server's one-time certificate |
+| `unlocked` | | Laptop was unlocked within 60 s of `unlock` |
+| `ended` | `reason` | Session ended or could not start |
+
+`reason` in `ended`:
+
+| `reason` | Meaning |
+|---|---|
+| `not-gnome` | Desktop is not GNOME |
+| `missing` | `gnome-remote-desktop-daemon` was not found |
+| `locked` | Laptop session is locked |
+| `busy` | Another screen session is already active |
+| `gnome-sharing` | GNOME's own remote desktop is running |
+| `mirroring` | Phone screen mirroring is active |
+| `no-wifi` | No local IP address faces the phone |
+| `declined` | User declined the key or the 60 s question timed out |
+| `bad-signature` | Invalid key, expired challenge, or failed signature check |
+| `port` | No free port in 1730 to 1738 |
+| `server-failed` | Helper or `gnome-remote-desktop-daemon` failed to start or ended |
+| `sleep` | Laptop is going to sleep |
+| `stopped` | Stopped by user, phone, or plugin teardown |
+| `lost` | Connection or link did not return within 20 s, gate closed, or unknown session |
+
+Signed message: `"remote-it-up screen v1\n"` + 32-byte challenge + SHA-256 of the laptop's certificate (DER) + SHA-256 of the phone's certificate (DER), signed with SHA256withECDSA.
+
 ## Edge Notes provider `app.edgenotes.notes`
 Where the phone app reads the notes. It needs `app.edgenotes.permission.READ_NOTES`, which Android gives only to apps signed with Edge Notes' key or ours: Edge Notes lists the SHA-256 of our certificate. `notes`, `notes/<key>` and `notes/<key>/audio` have the fields above; `call("withdrawn")` takes and returns `keys`. The diary does not exist there.
 
@@ -45,6 +87,9 @@ Each note in the index has `todos`, a list of `id` and `text`, taken from the li
 
 ## D-Bus `org.kde.kdeconnect.device.mirror`
 At `/modules/kdeconnect/devices/<id>/mirror`. `toggle(mode)` with `screen`, `back` or `front`; `turnCamera()` turns the picture of the running webcam a quarter clockwise and remembers it for that camera; `flipCamera()` mirrors it, left to right, or back; property `flipped` lists the mirrored cameras; `openCamera()` opens the live camera window, `remote-it-up-camera --device <id>`; property `active` lists what is on. It runs `/usr/bin/mirrored` (`REMOTEITUP_MIRRORED` overrides the path for tests).
+
+## D-Bus `org.kde.kdeconnect.device.laptopscreen`
+At `/modules/kdeconnect/devices/<id>/laptopscreen`. Properties `active` (bool, whether this device has a session) and `allowed` (bool, whether a key is stored in the pairing record). Methods `stop()` and `forget()` (removes the stored key and stops any active session). Signal `activeChanged()`.
 
 ## Approval stream
 Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo/laptop/src/proto.rs`.

@@ -9,6 +9,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 - Lock, sleep, restart or shut down the laptop from the phone.
 - The phone on the GNOME desktop: battery, notifications and quick buttons.
 - See and control the phone's screen, or use its camera as a webcam.
+- See and control the laptop's screen from the phone, after a fingerprint, on the same Wi-Fi, GNOME only.
 - Notes and recordings from Edge Notes, copied to the laptop.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.
@@ -39,3 +40,5 @@ Start with [docs/build.md](docs/build.md) to build and install, [docs/architectu
 GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL, the same as KDE Connect, for everything in this repo unless a file says otherwise. The texts are in [LICENSES](LICENSES), and [LICENSE](LICENSE) is version 3. Upstream's authors keep their copyright; `docs/build.md` names the commits the forks start from.
 
 IBM Plex is under the SIL Open Font License. Lucide icons are under ISC, some of them under MIT (`ISC-Lucide.txt` in each fork's `LICENSES`). This project is not affiliated with KDE.
+
+When the phone app is built with its laptop screen part, the app as a whole is under GPL version 3, because that part contains OpenSSL (Apache-2.0). That part also contains FreeRDP (Apache-2.0) and uriparser (BSD-3-Clause).

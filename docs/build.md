@@ -32,6 +32,11 @@ Needs JDK 17 and the Android SDK.
 
 Release builds are signed with `~/.android/debug.keystore`. A build signed with another key cannot update the installed app: it has to be uninstalled first, and paired again.
 
+### Native library for Laptop screen
+`kdeconnect-android/rdp/build.sh` builds `libriurdp.so` from pinned FreeRDP, OpenSSL, and uriparser sources plus `riu_rdp.c`. It needs the Android NDK (`ANDROID_NDK_HOME`, or NDK `28.*` under `ANDROID_HOME`). Pass ABI names as arguments (`arm64-v8a` by default for phones, `x86_64` for the emulator; release builds exclude `x86_64`). Output goes to `kdeconnect-android/rdp/out/<abi>/libriurdp.so`.
+
+`RDP_WORK` sets the working directory (default `kdeconnect-android/rdp/work`). `ONLY_LINK=1` skips fetching and building the dependencies and only recompiles and links `riu_rdp.c` against what the last run left in `RDP_WORK`. The app still builds without `kdeconnect-android/rdp/out/arm64-v8a/libriurdp.so`, but `BuildConfig.HAS_LAPTOP_SCREEN` is then `false` and the Laptop screen feature is disabled.
+
 ## First pairing
 1. Pair phone and laptop in the app, on the same Wi-Fi.
 2. Connect the phone by cable and run `sudo phonesudo pair`.

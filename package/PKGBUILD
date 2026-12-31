@@ -3,7 +3,7 @@
 # One package for the whole laptop side: the KDE Connect fork and the fingerprint helper.
 # Packages what is already built, see README.md.
 pkgname=remote-it-up
-pkgver=0.6.1
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="Phone and laptop link: KDE Connect fork with fingerprint sudo and unlock"
 arch=(x86_64)
@@ -12,7 +12,8 @@ depends=(breeze breeze-icons kcolorscheme kcrash kdeclarative kguiaddons kio kir
          kstatusnotifieritem kwindowsystem libei libevdev libfakekey modemmanager-qt pam pulseaudio-qt
          qqc2-desktop-style qt6-connectivity qt6-multimedia solid sshfs)
 optdepends=('scrcpy: mirroring and webcam' 'android-tools: mirroring and webcam' 'v4l2loopback-dkms: phone as webcam'
-            'v4l-utils: phone as webcam' 'nmap: finding the phone for mirroring' 'avahi: finding the phone on another address')
+            'v4l-utils: phone as webcam' 'nmap: finding the phone for mirroring' 'avahi: finding the phone on another address'
+            'gnome-remote-desktop: see and control this laptop from the phone')
 provides=(kdeconnect)
 conflicts=(kdeconnect)
 options=(!debug)
