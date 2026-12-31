@@ -16,10 +16,8 @@ val applicationAboutData = AboutData(
         name = R.string.kde_connect,
         icon = R.drawable.icon,
         versionName = BuildConfig.VERSION_NAME,
-        bugURL = "https://bugs.kde.org/enter_bug.cgi?product=kdeconnect&amp;component=android-application",
-        websiteURL = "https://kdeconnect.kde.org/",
-        sourceCodeURL = "https://invent.kde.org/network/kdeconnect-android/",
-        donateURL = "https://kde.org/community/donations/?app=kdeconnect-android&source=in-app",
+        bugURL = "https://github.com/lebiraja/remote-it-up/issues",
+        sourceCodeURL = "https://github.com/lebiraja/remote-it-up",
         authorsFooterText = R.string.everyone_else,
         authors = listOf(
             // Have you made some contributions and think your name should be here? Open a MR to add yourself to the list :)

@@ -81,6 +81,7 @@ int main(int argc, char *argv[])
                          i18n("KDE Connect Daemon"),
                          KAboutLicense::GPL,
                          i18n("© 2015–2025 KDE Connect Team"));
+    aboutData.setBugAddress("https://github.com/lebiraja/remote-it-up/issues");
     KAboutData::setApplicationData(aboutData);
     app.setQuitOnLastWindowClosed(false);
 

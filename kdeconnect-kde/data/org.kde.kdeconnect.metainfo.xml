@@ -156,8 +156,8 @@
     <p xml:lang="zh-CN">KDE Connect 让您的手机和电脑能够协同工作：共享剪贴板、跨设备访问文件、用手机遥控电脑、通过电脑查找手机位置、在电脑上查看手机的通知，以及其他更多功能。</p>
     <p xml:lang="zh-TW">《KDE Connect》讓您的手機與電腦能一同工作：在裝置間分享剪貼簿或存取檔案、將手機當作電腦的遙控器使用、手機不知道收到哪裡去的時候讓它發出聲音、從電腦查看手機的通知，還有更多功能！</p>
   </description>
-  <url type="homepage">https://kdeconnect.kde.org</url>
-  <url type="bugtracker">https://bugs.kde.org/enter_bug.cgi?format=guided&amp;product=kdeconnect</url>
+  <url type="homepage">https://github.com/lebiraja/remote-it-up</url>
+  <url type="bugtracker">https://github.com/lebiraja/remote-it-up/issues</url>
   <url type="help">https://docs.kde.org/?application=kdeconnect-kde</url>
   <screenshots>
     <screenshot type="default">
