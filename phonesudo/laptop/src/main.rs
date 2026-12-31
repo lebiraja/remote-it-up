@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Lebi
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 //! phonesudo: approve sudo with the fingerprint reader on your phone.
 //! There is no laptop daemon. PAM starts `phonesudo auth` for each sudo and
 //! `phonesudo unlock` when the lock screen asks for a password. The password works
