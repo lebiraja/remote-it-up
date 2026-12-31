@@ -7,13 +7,13 @@ Rights: **free** = always, **1 fingerprint** = once per connection, **each time*
 ## 1. Existing features
 | Feature | A | B | What changes |
 |---|---|---|---|
-| **Laptop screen** | 1 fingerprint | | Works over the Mesh. Adapts to the line, 60 s to come back instead of 20, own error texts instead of "no Wi-Fi". The first "Allow" on the laptop must be done near |
+| **Laptop screen** | 1 fingerprint | | Works through the relay. Adapts to the line, 60 s to come back instead of 20, own error texts instead of "no Wi-Fi". The first "Allow" on the laptop must be done near |
 | **Unlock laptop** | each time | | Needed almost always: the laptop locks when the phone walks away. **The same fingerprint also opens the connection and the screen**, so the usual start is one tap and one fingerprint. 10 s to find the phone instead of 3 |
 | **`sudo` approval** | **off** | **off** | Refused on both routes: over the link and directly at port 47123. The password still works |
 | **Send file, phone to laptop** | 1 fingerprint | switch | Resume, 15 s instead of 1 s between files. Never opened by itself on the laptop |
 | **Send file, laptop to phone** | from the new Laptop files page | switch | |
 | **Browse phone files on the laptop** | off | switch | Unmounts after 60 s without contact, instead of a hanging file manager |
-| **Mirror the phone** | off | switch | Only the Mesh address, no searching. **Only with adb's encrypted wireless debugging:** the old way on port 5555 is readable for Cloudflare. **It must check that it is this phone** before using an adb connection that already exists **[code]** |
+| **Mirror the phone** | off | switch | adb runs as a stream inside our own sealing, no searching on the network. **It must check that it is this phone** before using an adb connection that already exists **[code]** |
 | **Phone as webcam** | off | switch | Lower bitrate |
 | **Touchpad, keyboard** | 1 fingerprint | | Offered inside the laptop screen. Old moves, clicks and keys are thrown away after a break: a late click could hit another window |
 | **Presenter** | 1 fingerprint | | |
@@ -31,7 +31,7 @@ Rights: **free** = always, **1 fingerprint** = once per connection, **each time*
 | **Contacts** | off | off | Wait until near |
 | **Battery, signal, ping, ring** | free | free | Ringing the phone needs it reachable (B) |
 | **Keep the screen unlocked while linked** | **off** | off | Would keep an empty laptop open **[code]** |
-| **Walk-away lock** | Bluetooth only | | The Mesh never counts as "the phone is back" |
+| **Walk-away lock** | Bluetooth only | | The relay never counts as "the phone is back" |
 | **Shared mouse and keyboard, second monitor** | off | off | Made for devices side by side |
 | **Pairing, changing Away settings** | off | off | Near only |
 
@@ -87,12 +87,12 @@ Above 20 MB on mobile data the phone asks first.
 | **Later** | **Sound** of the laptop on the phone | Already wanted for near | 8 |
 | **Later** | **Alerts without a connection** | Needs Google's push service or a second permanent connection. Decision 5 | |
 | **Later** | **Terminal page** | The screen already offers one. Own security decision | |
-| **Later** | **Login after a restart**, through GNOME's own remote login | Solves the worst case, but opens the login screen to the Mesh. Own security decision | |
+| **Later** | **Login after a restart**, through GNOME's own remote login | Solves the worst case, but opens the login screen to the relay. Own security decision | |
 | **Not planned** | Reaching other devices on the laptop's network, exit through the laptop, several users | Would turn it into a general VPN | |
 
 ## 5. During use
 - **"In use"** means: the screen is open, something was typed or tapped, a file is running, or a watched job runs. State updates do not count.
-- The away link closes 10 minutes after the last use. Cloudflare's app on the phone stays as Lebi left it. The fingerprint counts until then, for 4 hours at most.
+- The away link closes 10 minutes after the last use. The fingerprint counts until then, for 4 hours at most.
 - **A phone call:** the picture pauses, the session waits up to 10 minutes, files go on, the laptop stays unlocked because the phone is still connected.
 - **Away stays on** until Lebi switches it off, or after 30 days without being near. The phone warns 5 days before.
 

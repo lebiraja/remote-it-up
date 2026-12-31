@@ -1,24 +1,23 @@
-# Network: ports, drops and login pages
+# Network: the one connection, drops and login pages
 
-## 1. The way to Cloudflare
+## 1. The way to the relay
 | Topic | Value |
 |---|---|
-| Protocol | MASQUE, the default **[doc]** |
-| Port | UDP 443. If blocked: UDP 500, 1701, 4500, 4443, 8443, 8095, then **TCP 443** **[doc]** |
-| Addresses | One per device from 100.96.0.0/12. Stays until the device is removed from the account **[doc]** |
-| What goes through it | Only that range (split tunnel, "Include"). Normal internet use stays outside |
-| Name lookups | The mode that Cloudflare names for Mesh also sends **all name lookups** to Cloudflare **[doc]**. "Traffic only" would avoid that and is tried in stage 0 |
-| Packet size | About 1280 bytes. Docker needs a smaller value too, or containers may lose their connection **[doc]** |
-| Delay | Depends on where Cloudflare takes the traffic. Older user reports from India mention detours through Singapore. Measured in stage 0 |
+| Protocol | WebSocket over TLS on TCP 443, like a website. Nothing else is needed |
+| Name | A subdomain of Lebi's domain. Not in the repo. The name can become known, so it protects nothing |
+| Keeping it open | A tiny message every 60 s, which the relay answers without waking up **[doc]**. Silence for 90 s, or 10 s while in use, means the line is dead |
+| New network | The phone changes from Wi-Fi to mobile data: a new call at once. The streams end, the link comes back, files go on where they stopped |
+| Trying again | After 1, 2, 4, 8 s and so on up to 60 s, with some chance in it. At once after a network change |
+| Cloudflare restarts the relay | Both lines break now and then, for example after an update of the relay **[doc]**. Same handling |
+| Delay | Phone to Cloudflare to the relay to the laptop. The relay is asked to run in Asia, but the exact city is not ours to choose **[doc]**. Measured in stage 0 |
 
-- The phone switches between Wi-Fi and mobile data, the laptop between cable and Wi-Fi. The address on the Mesh stays, so open connections can survive. How well they do is not documented and gets tested.
-- Only one VPN at a time on the phone. On the laptop, no other VPN beside it.
+**Streams do not survive a new call.** Going on inside the same connection would need numbering and keeping of everything sent. Files have their own resume and the screen opens again, so it is not worth it.
 
 ## 2. When the laptop's Wi-Fi drops
-Nobody is near the laptop, so it has to help itself. The guardian listens to NetworkManager's signals and does not poll. It also listens to the Cloudflare client's state, because NetworkManager only checks every 300 s **[source 4]**.
+Nobody is near the laptop, so it has to help itself. The guardian listens to NetworkManager's signals and does not poll. The carrier tells it when the relay falls silent, because NetworkManager only checks every 300 s **[source 4]**.
 
 ```text
-      ┌──────────┐ joined  ┌──────────┐ has internet ┌──────────┐  Mesh connected ┌────────┐
+      ┌──────────┐ joined  ┌──────────┐ has internet ┌──────────┐   relay answers ┌────────┐
  ────►│ No Wi-Fi ├────────►│ Joined   ├─────────────►│ Internet ├───────────────►│ Online │
       └────▲─────┘         └────┬─────┘              └────▲─────┘                └───┬────┘
            │                    │ login page              │ signed in                │
@@ -31,7 +30,7 @@ Nobody is near the laptop, so it has to help itself. The guardian listens to Net
 
 | Step | After | The guardian does |
 |---|---|---|
-| 0 | Always first | Does the internet work and only the Mesh is down? Then the Wi-Fi is left alone and `warp-svc` is restarted, at most every 10 minutes |
+| 0 | Always first | Does the internet work and only the relay is silent? Then the Wi-Fi is left alone and the carrier keeps trying |
 | 1 | 0 s | Asks NetworkManager to check the internet now |
 | 2 | Login page seen | Signs in (section 4) |
 | 3 | Wi-Fi gone | "Connect" for the saved network after 5, 10, 20, 40 s, then every 60 s, for ever |
@@ -53,9 +52,9 @@ Exception: if the Wi-Fi **rejects** the password (not a timeout), try 3 times, t
 | Longer | One tap | One fingerprint | Locked | Goes on after the tap |
 
 Locking after 60 s is on purpose: an open desktop in a lab with nobody controlling it is worse than one more fingerprint.
-After the Wi-Fi is back, add the time it needs to join (up to 60 s until the next try) and the time Cloudflare's client needs, which is not known yet.
+After the Wi-Fi is back, add the time it needs to join (up to 60 s until the next try) and up to 60 s until the next call.
 
-Today the service drops a silent link after about 35 s and does not come back within 25 s **[lab]**. The fix is a hello as soon as the Mesh is back, not another timer.
+Today the service drops a silent link after about 35 s and does not come back within 25 s **[lab]**. The fix is a hello as soon as the carrier is back, not another timer.
 
 ## 3. Campus Wi-Fi with one account
 A typical campus network of this kind:
@@ -65,8 +64,8 @@ A typical campus network of this kind:
 | Company-style sign-in (WPA2-Enterprise, PEAP) | The Wi-Fi password must be stored for the whole system, not only for the logged-in user. The setup checks it |
 | Only **one registered device address** per account | The guardian never changes the Wi-Fi address. "Ready to leave" compares the active one with the registered one. A second device on the same account may not get in, so the phone probably uses mobile data |
 | A FortiGate-style login page after joining | Section 4 |
-| Devices may be kept apart from each other | Does not matter: both go out to Cloudflare |
-| Unknown rules for outgoing traffic | Stage 0 measures UDP 443 and TCP 443 to Cloudflare |
+| Devices may be kept apart from each other | Does not matter: both call the relay |
+| Unknown rules for outgoing traffic | TCP 443 to Cloudflare is what every second website needs. Stage 0 checks it |
 | Several campus networks with different rules | Lebi picks one. No automatic hopping |
 
 **Check this before leaving a laptop alone:** does the Wi-Fi profile check the network's certificate? Many campus instructions leave it out. Then a fake access point with the same name could collect the account name and crack the password offline **[source 5]**. The laptop alone in a room would join it by itself. The setup looks at this and warns. The fix is to set the certificate authority and server name in the profile. It has to be tried while sitting at the laptop, because a wrong value locks it out.
@@ -80,7 +79,7 @@ A typical campus network of this kind:
 | 2 | Follows the redirect. Goes on only if the address is **exactly the saved host**, over HTTPS, with a valid certificate |
 | 3 | Reads the form and fills in name and password |
 | 4 | If a keepalive page is offered, a small service stays running and asks for it again at the pace it states, until the network changes |
-| 5 | Checks the internet, then the Mesh |
+| 5 | Checks the internet, then the relay |
 | 6 | On "wrong password": one more try after 6 hours, then only after a newly typed password. The phone mostly cannot be told, because the laptop is offline |
 | 7 | At most 3 tries in 10 minutes, then every 15 minutes |
 
@@ -89,8 +88,7 @@ A typical campus network of this kind:
 - It signs in with **Lebi's own account only**.
 - A captcha or a one-time code cannot be automated. Then the app says "Your laptop needs someone to sign in to the Wi-Fi".
 - **Rules:** a campus may forbid automatic sign-in, tunnels or remote access. Lebi checks that. This project does not hide its traffic, pretend to be something else, or get around a block. If both ways are blocked, the app says so.
-- If the network opens encrypted connections (inspection), Cloudflare's client will not connect. The campus's certificate is never installed to get around that.
-- Cloudflare's client notices login pages and then lets the browser through for a while **[doc]**. It does not sign in, so the helper is still needed. The two are tested together.
+- If the network opens encrypted connections (inspection), the relay's certificate will not match and the carrier refuses. Lock 2 would hold even then. The campus's certificate is never installed to get around that.
 
 ## 5. Staying awake
 | Cause | Today | Fix |

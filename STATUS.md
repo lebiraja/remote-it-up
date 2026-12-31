@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 21:53] — Design changed: an own relay on a subdomain
+**What:** `docs/away/` now uses a small relay in Lebi's Cloudflare account instead of Cloudflare Mesh. `tools/away-check` only needs TCP 443 now, and can try the own subdomain.
+**Why:** Lebi's idea. No second app and no VPN on the phone.
+**State:** Design only, not reviewed by anybody else. Checked in Cloudflare's documentation: client certificates work on every plan, and the free limits are enough for one relay. Nothing was created on the domain.
+**Next:** Build and test the relay on the laptop.
+
 ## [2026-12-31 22:30] — Design for other networks, over Cloudflare Mesh
 **What:** `docs/away/`: architecture, network, features and rights, security, about 60 failures, setup, stages. `tools/away-check` tests whether a network lets the Mesh through. The "no relay, no account" rule now has this one exception. Replaces `docs/remote-access.md`.
 **Why:** Asked for by Lebi, who also chose Cloudflare.
