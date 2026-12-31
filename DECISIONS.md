@@ -61,3 +61,6 @@ No grace time after a session. Only a dropped connection of the same session may
 
 ## 2026-12-31 Laptop screen: one tap, no fingerprint for each session
 Replaces "a fingerprint for every session" of the same day. Lebi wants it to open like `mirrored`. The laptop still asks once, and the phone still signs each start with its Keystore key, which only works while the phone is unlocked. The price: whoever holds the unlocked phone can control the unlocked laptop. Unlocking the laptop and `sudo` keep the fingerprint.
+
+## 2026-12-31 Other networks go through Lebi's own Cloudflare Mesh
+Changes "no relay, no server, no account". Lebi chose it over an own server and over Tailscale: nothing to rent or look after, and it works over port 443. The price: no direct path, a second app on the phone, a company in between, and terms that could change. Our own encryption stays inside, and the code only knows an interface and an address, so the way in can be replaced.

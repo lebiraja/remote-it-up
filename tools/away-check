@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Can this network reach Cloudflare Mesh? Needs no account, no root, and changes nothing.
+
+  tools/away-check           one report
+  tools/away-check --watch   a line per change until Ctrl-C, for finding out when a login ends
+"""
+import http.client, os, re, socket, ssl, sys, time
+
+HOST = "www.cloudflare.com"
+MESH = "162.159.197.1"  # where Cloudflare's own client connects
+
+
+def tcp(address, port=443):
+    start = time.monotonic()
+    try:
+        with socket.create_connection((address, port), 4):
+            return f"{(time.monotonic() - start) * 1000:.0f} ms"
+    except OSError:
+        return None
+
+
+def udp(address, port=443):
+    """A QUIC packet of a version that does not exist. Every QUIC server answers with those it knows."""
+    packet = b"\xc0\x1a\x2a\x3a\x4a\x08" + os.urandom(8) + b"\x08" + os.urandom(8)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(1.5)
+        for _ in range(3):
+            start = time.monotonic()
+            try:
+                s.sendto(packet.ljust(1200, b"\0"), (address, port))
+                if s.recvfrom(2048)[0][1:5] == b"\0\0\0\0":
+                    return f"{(time.monotonic() - start) * 1000:.0f} ms"
+            except OSError:
+                pass
+    return None
+
+
+def trace():
+    """Cloudflare's city, who signed the certificate, and whether anything opened the connection."""
+    try:
+        c = http.client.HTTPSConnection(HOST, timeout=5, context=ssl.create_default_context())
+        c.request("GET", "/cdn-cgi/trace")
+        issuer = dict(x[0] for x in c.sock.getpeercert()["issuer"]).get("organizationName", "?")
+        colo = re.search(r"^colo=(\w+)", c.getresponse().read().decode(), re.M)
+        return colo and colo[1], issuer, None
+    except ssl.SSLCertVerificationError as e:
+        return None, None, f"wrong certificate, something opens encrypted traffic: {e.verify_message}"
+    except (OSError, http.client.HTTPException) as e:
+        return None, None, type(e).__name__
+
+
+def login_page():
+    """True if plain web requests are answered by somebody else, None without any answer."""
+    try:
+        c = http.client.HTTPConnection("cp.cloudflare.com", timeout=5)
+        c.request("GET", "/generate_204")
+        return c.getresponse().status != 204
+    except (OSError, http.client.HTTPException):
+        return None
+
+
+def state():
+    page = login_page()
+    return "login page" if page else "online" if tcp(HOST) else "offline" if page is None else "web pages blocked"
+
+
+def watch():
+    last = None
+    while True:
+        now = state()
+        if now != last:
+            print(time.strftime("%Y-%m-%d %H:%M:%S"), now, flush=True)
+            last = now
+        time.sleep(30)
+
+
+def report():
+    page = login_page()
+    print("Login page in the way:  ", {True: "YES, sign in first", False: "no", None: "no answer at all"}[page])
+    u, t = udp(MESH), tcp(MESH)
+    print("UDP 443 to Mesh:        ", u or "BLOCKED")
+    print("TCP 443 to Mesh:        ", t or "BLOCKED")
+    colo, issuer, problem = trace()
+    print("Cloudflare city:        ", colo or "unknown")
+    print("Certificate signed by:  ", issuer or problem)
+    print()
+    if page or not (u or t):
+        print("Result: Mesh cannot connect from here right now.")
+        return 1
+    print("Result: the way is open" + ("." if u else ", but only the slower one over TCP.")
+          + " Only joining the Mesh proves that it works.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(watch() if "--watch" in sys.argv[1:] else report())
+    except KeyboardInterrupt:
+        pass
