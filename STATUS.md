@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 17:55] — Laptop screen works on the real phone, merged, 0.7.0 installed
+**What:** PR #30 merged after Lebi tried it. Package 0.7.0-1 and the new phone app are installed, the service was restarted.
+**Why:** Asked for by Lebi.
+**State:** On the phone's hotspot: about 51 pictures a second with a moving test window, 11 ms network delay, about 10% of one laptop core, no open port during the session. Lebi tested it and it works. Not measured: touch position on the real phone (the try was in touchpad mode), delay from finger to picture, battery. Not tried: a real lock screen, a phone call, an external monitor.
+**Next:** Log out and in once for the new panel button. Then sound and picture quality.
+
 ## [2026-12-31 17:45] — The laptop's screen is in both apps
 **What:** Stages 2 to 5 of the laptop screen, and most of 6. A Screen button on the phone's laptop page, fingerprint for each session, one question on the laptop the first time, touch, touchpad mode, zoom, keyboard with extra keys, look only, lock, unlock and go on. Stop in the notification, the laptop app and the desktop panel. Package version 0.7.0.
 **Why:** Asked for by Lebi: one app for everything, and better than the trial.

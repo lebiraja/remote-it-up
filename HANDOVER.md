@@ -7,10 +7,9 @@ A phone and laptop link that works only at short range: control each one from th
 Started as a rebuild (`IDEA.md`), then became a fork of KDE Connect plus Lebi's `mirrored` script (`PLAN.md`). Fingerprint approval came first as a separate app, then moved into the fork. Bluetooth backup, walk-away lock and the new design followed. Reasons are in `DECISIONS.md`.
 
 ## Current state
-- **Working on the real devices:** pairing over Wi-Fi and Bluetooth together, fingerprint `sudo`, fingerprint lock-screen unlock, Super+L.
-- **Installed:** laptop package 0.6.0-1 (0.6.1-1 is built), the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
-- **Waiting for approval:** the laptop's screen on the phone, branch `feat/laptop-screen`, see `docs/laptop-screen.md`.
-- **Tested on an emulator only:** the laptop's screen; copying notes; the redesigned touchpad, media and speakers pages.
+- **Working on the real devices:** pairing over Wi-Fi and Bluetooth together, fingerprint `sudo`, fingerprint lock-screen unlock, Super+L, the laptop's screen on the phone.
+- **Installed:** laptop package 0.7.0-1, the phone app with the notes plugin, Edge Notes with the notes provider, and the desktop widgets.
+- **Tested on an emulator only:** copying notes; the redesigned touchpad, media and speakers pages.
 - **Not tested for real:** mouse movement, two-finger gestures, switching speakers, walk-away lock, clipboard from the phone, mounting phone files, a day of battery.
 - **Old layout still:** commands and settings pages on the phone; inner pages of the laptop app.
 
@@ -24,7 +23,7 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 `PLAN.md`
 
 ## Exact next steps
-1. With Lebi's go-ahead, merge the laptop screen, install 0.7.0 and try it on the real phone. Then sound and picture quality.
+1. Laptop screen: sound and picture quality, issue #28.
 2. With Lebi's go-ahead, test the touchpad and speakers page on the real phone.
 3. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 4. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
