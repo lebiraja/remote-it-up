@@ -6,8 +6,6 @@
 **State:** 208 phone tests and 8 helper tests pass. The refusal is tested end to end with a stand-in laptop. The interface name of the real phone's hotspot was read and fits. Not tried on the real phone, not installed, not merged.
 **Next:** Lebi tries it and approves the PR.
 
-## [2026-12-31 21:47] — Design for other networks, over Cloudflare Mesh
-
 ## [2026-12-31 22:01] — Relay merged, pause until January
 **What:** PR #39 merged with Lebi's approval. Work goes on on 4 or 5 January 2027.
 **Why:** The next steps need the campus Wi-Fi and Lebi.
