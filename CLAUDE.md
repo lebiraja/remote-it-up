@@ -1,6 +1,6 @@
 # Remote It Up
 
-A private fork of KDE Connect (phone app and laptop service) with fingerprint `sudo`/unlock and its own design.
+A public fork of KDE Connect (phone app and laptop service) with fingerprint `sudo`/unlock and its own design.
 Read `HANDOVER.md` and the top of `STATUS.md` before changing code. Layout: `README.md`. How it works: `docs/architecture.md`.
 
 ## Hard rules
@@ -9,6 +9,7 @@ Read `HANDOVER.md` and the top of `STATUS.md` before changing code. Layout: `REA
 - The password must always keep working for `sudo` and the lock screen, whatever breaks.
 - Being paired in KDE Connect must never be enough to approve or unlock. Only a signature from the phone's Keystore is.
 - Get Lebi's approval before merging changes to `phonesudo/`, either `plugins/approve`, `lockdevice` or PAM files.
+- The repo is public. Issues, PRs, commits and logs are too.
 - Never put phone serials, device ids, network addresses, passwords or pairing keys in the repo.
 - Nothing goes upstream. KDE does not accept merge requests that are mostly AI-written.
 

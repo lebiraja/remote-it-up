@@ -1,5 +1,7 @@
 # KDE Connect - desktop app
 
+> This is a modified copy of KDE Connect, part of [Remote It Up](../README.md). It is not made or supported by KDE. Report problems with it [here](https://github.com/lebiraja/remote-it-up/issues), not to KDE. What changed: [docs/architecture.md](../docs/architecture.md#what-differs-from-upstream). Upstream's own text follows.
+
 KDE Connect is a multi-platform app that allows your devices to communicate (eg: your phone and your computer).
 
 ## (Some) Features

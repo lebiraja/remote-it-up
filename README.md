@@ -13,7 +13,14 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.
 
-Built for one setup: Arch Linux (CachyOS) with GNOME on Wayland, and an Android 12+ phone.
+## Before you use it
+- **Experimental.** It adds a module to PAM, which decides who gets `sudo` and past the lock screen. No independent person has reviewed it. Keep a root shell open the first time you run `sudo phonesudo enable`, and read [SECURITY.md](SECURITY.md).
+- Built for one setup: Arch Linux (CachyOS) with GNOME on Wayland, and an Android 12+ phone. Other systems are untested.
+- The laptop package replaces `kdeconnect`; the two cannot be installed together.
+- There are no ready-made downloads. You build it yourself.
+- Notes and recordings come from Edge Notes, a separate app that is not public. Without it that page stays empty; nothing else needs it.
+
+## What is where
 
 | Folder | What it is |
 |---|---|

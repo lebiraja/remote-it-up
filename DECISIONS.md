@@ -49,3 +49,6 @@ Lebi chose: the diary stays on the phone, deleted notes stay on the laptop. Edge
 
 ## 2026-12-24 The hotspot comes first, Wi-Fi Direct is for when there is none
 Lebi wants everything to work on the phone's hotspot. The phone cannot run its hotspot and Wi-Fi Direct together, so the direct link must never switch the hotspot off.
+
+## 2026-12-31 The repo is public
+Replaces "one private repo" of 2026-12-24; the layout stays. Same licence as KDE Connect for everything. The history stays as it is: a scan of all commits found no secrets.
