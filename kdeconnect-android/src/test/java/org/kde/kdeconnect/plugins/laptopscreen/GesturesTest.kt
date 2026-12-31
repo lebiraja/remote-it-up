@@ -18,7 +18,7 @@ class GesturesTest {
         setView(2400, 1000, 0)
         setPicture(3200, 2000)
     }
-    private val touch = TouchGestures(view, laptop, 1f)
+    private val touch = TouchGestures(view, laptop, 1f, time::after)
     private val pointer = PointerGestures(view, laptop, 1f, time::after).apply { centre() }
 
     private fun at(vararg places: Pair<Int, Int>) = places.mapIndexed { i, (x, y) -> Finger(i, x.toFloat(), y.toFloat()) }
@@ -87,6 +87,8 @@ class GesturesTest {
     @Test
     fun oneFingerIsPassedOn() {
         touch.down(at(1200 to 500), 0, 0)
+        assertEquals(emptyList<String>(), laptop.take()) // a second finger may still come
+        time.pass(100)
         touch.move(at(1201 to 500), 10)
         touch.move(at(1201 to 500), 20) // the same place is not worth a packet
         touch.up(at(1201 to 500), 0, 30)
@@ -110,9 +112,26 @@ class GesturesTest {
         touch.up(at(900 to 500, 1300 to 500), 1, 30)
         touch.move(at(950 to 500), 40)
         touch.up(at(950 to 500), 0, 50)
-        assertEquals(listOf("down 0 1200,1000", "cancel 0 1200,1000"), laptop.take())
+        assertEquals(emptyList<String>(), laptop.take()) // not even a click where the first finger was
         touch.tap(1200 to 500)
         assertEquals(2, laptop.take().size) // the next touch counts again
+    }
+
+    @Test
+    fun aLateSecondFingerTakesTheFirstBack() {
+        touch.down(at(1000 to 500), 0, 0)
+        time.pass(200)
+        touch.down(at(1000 to 500, 1200 to 500), 1, 200)
+        assertEquals(listOf("down 0 1200,1000", "cancel 0 1200,1000"), laptop.take())
+    }
+
+    @Test
+    fun aQuickSwipeStartsWhereTheFingerDid() {
+        touch.down(at(1000 to 500), 0, 0)
+        touch.move(at(1000 to 400), 10)
+        touch.up(at(1000 to 400), 0, 20)
+        time.pass(500)
+        assertEquals(listOf("down 0 1200,1000", "move 0 1200,800", "up 0 1200,800"), laptop.take())
     }
 
     @Test
@@ -180,6 +199,30 @@ class GesturesTest {
         assertEquals("left down", laptop.take().first())
         pointer.release() // the app was left meanwhile
         assertEquals(listOf("left up"), laptop.take())
+    }
+
+    @Test
+    fun liftingTheDraggingFingerDropsIt() {
+        pointer.down(at(500 to 500), 0, 0)
+        time.pass(500)
+        pointer.move(at(600 to 500), 500)
+        pointer.down(at(600 to 500, 900 to 900), 1, 550)
+        laptop.take()
+        pointer.up(at(600 to 500, 900 to 900), 0, 600)
+        assertEquals(listOf("left up"), laptop.take())
+        pointer.move(listOf(Finger(1, 950f, 950f)), 650)
+        pointer.up(listOf(Finger(1, 950f, 950f)), 0, 700)
+        assertEquals(emptyList<String>(), laptop.take())
+    }
+
+    @Test
+    fun aThirdFingerCanComeBack() {
+        val three = at(1000 to 500, 1200 to 500, 1400 to 500)
+        three.indices.forEach { touch.down(three.take(it + 1), it, 0) }
+        touch.up(three, 2, 50)
+        laptop.take()
+        touch.down(three, 2, 100)
+        assertEquals(listOf("down 2 2000,1000"), laptop.take())
     }
 
     @Test

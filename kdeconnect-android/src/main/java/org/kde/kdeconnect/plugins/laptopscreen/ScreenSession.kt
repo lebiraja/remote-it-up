@@ -90,6 +90,7 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
     /** Whether there was a picture yet, so whether there is one to look at while getting back */
     var wasLive = false
         private set
+    private var isWatched = true
     private var id = ""
     private var key = ""
     private var returns = 0
@@ -151,7 +152,8 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
                 end(Ending.LOCKED, tell = false)
                 start(key)
             }
-            "ended" -> if (!isOver && now !is State.Unlocking) end(Ending.of(field("reason")), tell = false)
+            // "stopped" right after asking is the answer to the stop before it
+            "ended" -> if (!isOver && now !is State.Unlocking && !(now is State.Asking && field("reason") == Ending.STOPPED.code)) end(Ending.of(field("reason")), tell = false)
         }
     }
 
@@ -175,6 +177,7 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
             }
         })
         _connection.value = mine
+        if (!isWatched) mine?.watch(false)
         if (mine == null) end(Ending.NO_WIFI, tell = true)
     }
 
@@ -202,6 +205,7 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
 
     /** Another app is in front. Nothing is sent meanwhile, and after a minute it is over. */
     fun background() {
+        isWatched = false
         _connection.value?.watch(false)
         stopAbsence()
         stopAbsence = after(ABSENT_MS) { end(Ending.CLOSED, tell = true) }
@@ -209,6 +213,7 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
 
     fun foreground() {
         stopAbsence()
+        isWatched = true
         _connection.value?.watch(true)
     }
 

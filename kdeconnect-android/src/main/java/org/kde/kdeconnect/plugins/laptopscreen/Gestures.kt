@@ -47,7 +47,15 @@ abstract class Gestures(protected val view: Viewport, protected val out: LaptopI
  * The laptop feels the fingers. One finger is passed on as it is. Two zoom and move the picture on
  * the phone. Three and more are passed on again: GNOME has gestures for them.
  */
-class TouchGestures(view: Viewport, out: LaptopInput, density: Float) : Gestures(view, out, density) {
+class TouchGestures(
+    view: Viewport,
+    out: LaptopInput,
+    density: Float,
+    private val after: (ms: Long, action: () -> Unit) -> (() -> Unit),
+) : Gestures(view, out, density) {
+    /** The first finger, until it is clear that no second one comes: GNOME takes back no touch without a click */
+    private var waiting: Finger? = null
+    private var stopWaiting: () -> Unit = {}
     private val held = LinkedHashMap<Int, Pair<Int, Int>>()
     private var pinch: Pinch? = null
     private var started: Pinch? = null
@@ -67,26 +75,38 @@ class TouchGestures(view: Viewport, out: LaptopInput, density: Float) : Gestures
         out.touch(what, finger.id, at.first, at.second)
     }
 
+    private fun begin() {
+        stopWaiting()
+        waiting?.let { send(LaptopInput.TOUCH_DOWN, it) }
+        waiting = null
+    }
+
     override fun down(fingers: List<Finger>, index: Int, time: Long) {
         when (fingers.size) {
-            1 -> if (view.isOnPicture(fingers[0].x, fingers[0].y, 24 * density)) send(LaptopInput.TOUCH_DOWN, fingers[0])
+            1 -> if (view.isOnPicture(fingers[0].x, fingers[0].y, 24 * density)) {
+                waiting = fingers[0]
+                stopWaiting = after(SECOND_FINGER_MS, ::begin)
+            }
             2 -> {
                 release() // the first finger was not meant for the laptop
                 pinch = Pinch(fingers)
                 started = pinch
                 zoomed = false
             }
-            3 -> if (pinch != null && !zoomed) {
+            in 3..10 -> if (held.isNotEmpty()) {
+                send(LaptopInput.TOUCH_DOWN, fingers[index])
+            } else if (pinch != null && !zoomed) {
                 pinch = null
                 fingers.forEach { send(LaptopInput.TOUCH_DOWN, it) }
             }
-            else -> if (held.isNotEmpty()) send(LaptopInput.TOUCH_DOWN, fingers[index])
+            else -> Unit
         }
     }
 
     override fun move(fingers: List<Finger>, time: Long) {
         val before = pinch
         if (before == null) {
+            waiting?.let { if (hypot(fingers[0].x - it.x, fingers[0].y - it.y) < slop / 2) return else begin() }
             fingers.forEach { send(LaptopInput.TOUCH_MOVE, it) }
         } else if (fingers.size >= 2) {
             val now = Pinch(fingers)
@@ -100,6 +120,7 @@ class TouchGestures(view: Viewport, out: LaptopInput, density: Float) : Gestures
     }
 
     override fun up(fingers: List<Finger>, index: Int, time: Long) {
+        begin()
         send(LaptopInput.TOUCH_UP, fingers[index])
         val left = fingers.filterIndexed { i, _ -> i != index }
         if (left.isEmpty()) {
@@ -110,9 +131,15 @@ class TouchGestures(view: Viewport, out: LaptopInput, density: Float) : Gestures
     }
 
     override fun release() {
+        stopWaiting()
+        waiting = null
         held.forEach { (finger, at) -> out.touch(LaptopInput.TOUCH_CANCEL, finger, at.first, at.second) }
         held.clear()
         pinch = null
+    }
+
+    private companion object {
+        const val SECOND_FINGER_MS = 70L
     }
 }
 
@@ -207,7 +234,7 @@ class PointerGestures(
 
     override fun move(fingers: List<Finger>, time: Long) {
         when (doing) {
-            Doing.POINTING -> point(fingers[0], time)
+            Doing.POINTING -> fingers.find { it.id == start.id }?.let { point(it, time) }
             Doing.PAIR, Doing.SCROLLING, Doing.ZOOMING -> if (fingers.size == 2) pair(fingers)
             else -> Unit
         }
@@ -266,7 +293,10 @@ class PointerGestures(
 
     override fun up(fingers: List<Finger>, index: Int, time: Long) {
         stopWaiting()
-        if (fingers.size > 1) return
+        if (fingers.size > 1) {
+            if (doing == Doing.POINTING && fingers[index].id == start.id) release() // another finger rests on the glass
+            return
+        }
         val short = time - startTime < TAP_MS
         when {
             pressed != 0 -> letGo()

@@ -41,7 +41,7 @@ class ScreenView(context: Context, after: (ms: Long, action: () -> Unit) -> (() 
         override fun key(scancode: Int, down: Boolean) { to?.key(scancode, down) }
         override fun unicode(char: Char, down: Boolean) { to?.unicode(char, down) }
     }
-    private val touch = TouchGestures(view, out, density)
+    private val touch = TouchGestures(view, out, density, after)
     private val pointing = PointerGestures(view, out, density, after)
     private var gestures: Gestures = touch
     private var covered = 0
@@ -58,6 +58,8 @@ class ScreenView(context: Context, after: (ms: Long, action: () -> Unit) -> (() 
             field?.show(null)
             field = value
             typing.clear()
+            // What the keyboard composes now never arrived there
+            context.getSystemService(InputMethodManager::class.java).restartInput(this)
             value?.show(picture.holder.surface.takeIf { it.isValid })
             value?.onSize = { width, height ->
                 view.setPicture(width, height)
@@ -108,17 +110,21 @@ class ScreenView(context: Context, after: (ms: Long, action: () -> Unit) -> (() 
         if (covered == this.covered) return
         this.covered = covered
         view.setView(width, height, covered)
-        // Keep in sight what is being typed into
-        if (covered > 0) {
-            if (asTouchpad) view.reveal(pointing.pointerX, pointing.pointerY, 48 * density)
-            else touch.last?.let { (x, y) -> view.reveal(x.toFloat(), y.toFloat(), 48 * density) }
-        }
+        reveal()
         place()
+    }
+
+    /** Keeps in sight what is being typed into. */
+    private fun reveal() {
+        if (covered == 0) return
+        if (asTouchpad) view.reveal(pointing.pointerX, pointing.pointerY, 48 * density)
+        else touch.last?.let { (x, y) -> view.reveal(x.toFloat(), y.toFloat(), 48 * density) }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         view.setView(w, h, covered)
+        reveal()
         post(::resize) // a layout pass is running
     }
 

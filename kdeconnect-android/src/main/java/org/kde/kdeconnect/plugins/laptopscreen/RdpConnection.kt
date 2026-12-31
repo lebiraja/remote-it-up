@@ -111,6 +111,8 @@ class RdpConnection(
     override fun close() {
         val old = synchronized(this) {
             closed = true
+            // The surface may go away before the connection does
+            if (handle != 0L) Rdp.surface(handle, null)
             handle.also { handle = 0L }
         }
         // Waits for the connection to be gone, so not here

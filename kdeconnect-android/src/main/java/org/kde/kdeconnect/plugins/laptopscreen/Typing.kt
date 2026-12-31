@@ -60,8 +60,9 @@ class Typing(private val out: LaptopInput) {
 
     /** Replaces [old], which was typed before, by [new]. Keyboards do that while they compose a word. */
     fun replace(old: CharSequence, new: CharSequence) {
-        val same = old.commonPrefixWith(new).length
-        repeat(old.length - same) { tap(Key.BACKSPACE) }
+        val before = old.filterNot(Char::isSurrogate) // was never typed, see text()
+        val same = before.commonPrefixWith(new).length
+        repeat(before.length - same) { tap(Key.BACKSPACE) }
         text(new.subSequence(same, new.length))
     }
 

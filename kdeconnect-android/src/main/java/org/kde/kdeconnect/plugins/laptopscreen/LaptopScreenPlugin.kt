@@ -62,6 +62,11 @@ class LaptopScreenPlugin : Plugin() {
         main.post { session.onLinked() }
     }
 
+    /** Switched off, or the app's service ends. Not called for a lost link, see [keepAliveWhenUnreachable]. */
+    override fun onDestroy() {
+        main.post { session.stop() }
+    }
+
     override fun onPacketReceived(np: NetworkPacket): Boolean {
         if (np.type != PACKET_TYPE_SCREEN) return false
         main.post { session.onPacket(np.getString("state")) { np.getString(it, "") } }

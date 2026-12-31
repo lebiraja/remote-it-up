@@ -14,6 +14,7 @@
 #include <jni.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -94,6 +95,8 @@ static JNIEnv* attached(void)
 static void callback(Session* s, jmethodID method, int a, int b)
 {
 	JNIEnv* env = attached();
+	if (!env)
+		return;
 	(*env)->CallVoidMethod(env, s->listener, method, (jint)a, (jint)b);
 	if ((*env)->ExceptionCheck(env))
 	{
@@ -109,6 +112,7 @@ static void paint(Session* s, rdpGdi* gdi, ARect part)
 {
 	ANativeWindow_Buffer buffer;
 	pthread_mutex_lock(&s->lock);
+	bool failed = s->window != NULL;
 	if (s->window && ANativeWindow_lock(s->window, &buffer, &part) == 0)
 	{
 		if (part.left < 0)
@@ -130,9 +134,11 @@ static void paint(Session* s, rdpGdi* gdi, ARect part)
 				memcpy((BYTE*)buffer.bits + 4u * ((size_t)y * buffer.stride + part.left),
 				       gdi->primary_buffer + (size_t)y * gdi->stride + 4u * part.left, bytes);
 		}
-		ANativeWindow_unlockAndPost(s->window);
+		failed = ANativeWindow_unlockAndPost(s->window) != 0;
 	}
 	pthread_mutex_unlock(&s->lock);
+	if (!failed && !atomic_exchange(&s->pictureSeen, true))
+		callback(s, gOnPicture, gdi->width, gdi->height);
 }
 
 static void fitWindow(Session* s, rdpGdi* gdi)
@@ -173,8 +179,6 @@ static BOOL endPaint(rdpContext* context)
 	window->invalid->null = TRUE;
 	window->ninvalid = 0;
 	paint(s, gdi, part);
-	if (!atomic_exchange(&s->pictureSeen, true))
-		callback(s, gOnPicture, gdi->width, gdi->height);
 	return TRUE;
 }
 
@@ -397,6 +401,8 @@ JNIEXPORT jlong JNICALL Java_org_kde_kdeconnect_plugins_laptopscreen_Rdp_open(JN
 	(void)type;
 	char text[512];
 	copy(env, home, text, sizeof(text));
+	if ((*env)->ExceptionCheck(env))
+		return 0;
 	setenv("HOME", text, 1); /* FreeRDP refuses to start without a home */
 
 	Session* s = calloc(1, sizeof(Session));
@@ -459,7 +465,7 @@ JNIEXPORT jlong JNICALL Java_org_kde_kdeconnect_plugins_laptopscreen_Rdp_open(JN
 	for (size_t i = 0; i < sizeof(switches) / sizeof(switches[0]); i++)
 		ok &= freerdp_settings_set_bool(settings, switches[i].key, switches[i].value);
 
-	if (!ok || pthread_create(&s->thread, NULL, run, s) != 0)
+	if (!ok || (*env)->ExceptionCheck(env) || pthread_create(&s->thread, NULL, run, s) != 0)
 	{
 		destroy(env, s);
 		return 0;

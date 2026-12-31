@@ -173,12 +173,13 @@ private fun Controls(typing: Typing, state: BarState, onPress: (BarButton) -> Un
     }
     Box(Ui.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
         Column(
-            Ui.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.ime),
+            Ui.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).windowInsetsPadding(WindowInsets.ime)
+                .padding(bottom = if (state.keyboard) LaptopScreenActivity.KEYS_HEIGHT_DP.dp else 0.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (!state.crowded || open) {
                 Surface(
-                    Ui.padding(if (wide) 8.dp else 12.dp).padding(bottom = if (state.keyboard) LaptopScreenActivity.KEYS_HEIGHT_DP.dp else 0.dp),
+                    Ui.padding(if (wide) 8.dp else 12.dp),
                     shape = RoundedCornerShape(14.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -206,15 +207,19 @@ private fun Controls(typing: Typing, state: BarState, onPress: (BarButton) -> Un
 
 @Composable
 private fun BarButtons(state: BarState, onPress: (BarButton) -> Unit) {
+    // Next to a keyboard on a phone held sideways there is only room for two
+    val narrow = state.keyboard && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     if (!state.onlyLook) {
         BarIcon(R.drawable.riu_keyboard, R.string.screen_bar_keyboard, state.keyboard) { onPress(BarButton.KEYBOARD) }
+    }
+    if (!state.onlyLook && !narrow) {
         BarIcon(
             if (state.asTouchpad) R.drawable.riu_touchpad else R.drawable.riu_hand,
             if (state.asTouchpad) R.string.screen_bar_touch else R.string.screen_bar_pointer,
         ) { onPress(BarButton.MODE) }
     }
-    BarIcon(R.drawable.riu_eye, if (state.onlyLook) R.string.screen_bar_control else R.string.screen_bar_look, state.onlyLook) { onPress(BarButton.LOOK) }
-    BarIcon(R.drawable.riu_lock, R.string.power_lock) { onPress(BarButton.LOCK) }
+    if (!narrow) BarIcon(R.drawable.riu_eye, if (state.onlyLook) R.string.screen_bar_control else R.string.screen_bar_look, state.onlyLook) { onPress(BarButton.LOOK) }
+    if (!narrow) BarIcon(R.drawable.riu_lock, R.string.power_lock) { onPress(BarButton.LOCK) }
     BarIcon(R.drawable.riu_close, R.string.screen_bar_end) { onPress(BarButton.END) }
 }
 

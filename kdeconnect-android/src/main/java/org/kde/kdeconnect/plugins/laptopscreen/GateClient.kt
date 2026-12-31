@@ -56,13 +56,18 @@ class GateClient(private val key: PrivateKey, private val own: Certificate, priv
         val path = File(folder, UUID.randomUUID().toString().take(8))
         val bound = keep(LocalSocket())
         bound.bind(LocalSocketAddress(path.path, LocalSocketAddress.Namespace.FILESYSTEM))
-        val server = keep(LocalServerSocket(bound.fileDescriptor))
+        val server = try {
+            keep(LocalServerSocket(bound.fileDescriptor))
+        } catch (e: IOException) {
+            path.delete()
+            throw e
+        }
         thread(name = "screen-gate") {
             try {
                 val local = keep(server.accept())
                 path.delete()
-                thread(name = "screen-gate-out") { pump(local.inputStream, tls.outputStream) }
-                pump(tls.inputStream, local.outputStream)
+                thread(name = "screen-gate-out") { pump({ local.inputStream }, { tls.outputStream }) }
+                pump({ tls.inputStream }, { local.outputStream })
             } catch (_: IOException) {
                 close()
             } finally {
@@ -107,9 +112,12 @@ class GateClient(private val key: PrivateKey, private val own: Certificate, priv
         }
     }
 
-    private fun pump(from: InputStream, to: OutputStream) {
+    /** Even asking a closed socket for its streams throws. */
+    private fun pump(source: () -> InputStream, sink: () -> OutputStream) {
         val buffer = ByteArray(64 * 1024)
         try {
+            val from = source()
+            val to = sink()
             while (true) {
                 val count = from.read(buffer)
                 if (count < 0) break

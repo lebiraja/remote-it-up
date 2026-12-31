@@ -98,6 +98,15 @@ class LaptopScreenActivity : ComponentActivity() {
         if (session.isOver) begin()
     }
 
+    /** Opened again from the laptop's page, while this one was behind it. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (!::plugin.isInitialized || intent.getStringExtra(DEVICE_ID) == plugin.device.deviceId) return
+        session.stop()
+        setIntent(intent)
+        recreate()
+    }
+
     private fun begin() {
         if (getSystemService(BiometricManager::class.java).canAuthenticate(BIOMETRIC_STRONG) != BiometricManager.BIOMETRIC_SUCCESS) {
             session.cannotStart(Ending.NO_FINGERPRINT)
@@ -131,6 +140,7 @@ class LaptopScreenActivity : ComponentActivity() {
             session.stop(Ending.BAD_SIGNATURE)
             return
         }
+        val cancel = CancellationSignal().also { prompt = it }
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                 prompt = null
@@ -145,11 +155,11 @@ class LaptopScreenActivity : ComponentActivity() {
             }
 
             override fun onAuthenticationError(code: Int, message: CharSequence) {
+                if (cancel.isCanceled) return // by us, maybe for an activity that takes over
                 prompt = null
                 if (session.state.value is ScreenSession.State.Fingerprint) session.stop(Ending.CANCELLED)
             }
         }
-        val cancel = CancellationSignal().also { prompt = it }
         BiometricPrompt.Builder(this)
             .setTitle(getString(R.string.screen_fingerprint_title, plugin.device.name))
             .setAllowedAuthenticators(BIOMETRIC_STRONG)

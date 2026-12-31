@@ -61,6 +61,8 @@ class TypingTest {
         assertEquals("'h''e''l''l''o'", laptop.take().joinToString(""))
         typing.replace("hello", "help ")
         assertEquals("+e -e +e -e 'p' ' '", laptop.take().joinToString(" "))
+        typing.replace("a\uD83D\uDE00", "ab")
+        assertEquals("'b'", laptop.take().joinToString(" ")) // the emoji never got there
         typing.replace("same", "same")
         assertEquals(emptyList<String>(), laptop.take())
     }

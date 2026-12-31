@@ -119,7 +119,7 @@ class ScreenSessionTest {
     @Test
     fun saysWhatTheLaptopSaid() {
         Ending.entries.forEach {
-            session.start("KEY")
+            signIn()
             packet("ended", "reason" to it.code)
             assertEquals(it, why)
         }
@@ -127,6 +127,15 @@ class ScreenSessionTest {
         packet("ended", "reason" to "something new")
         assertEquals(Ending.SERVER_FAILED, why)
         assertFalse("stop" in actions()) // it knows
+    }
+
+    @Test
+    fun aLateAnswerToTheLastStopDoesNotEndTheNextTry() {
+        signIn()
+        session.stop()
+        session.start("KEY")
+        packet("ended", "reason" to "stopped")
+        assertEquals(State.Asking, session.state.value)
     }
 
     @Test
@@ -201,6 +210,16 @@ class ScreenSessionTest {
         time.pass(61_000)
         assertEquals(Ending.CLOSED, why)
         assertTrue(line.closed)
+    }
+
+    @Test
+    fun leavingBeforeThePictureStopsItToo() {
+        signIn()
+        session.background()
+        open()
+        assertFalse(lines.last().watched)
+        session.foreground()
+        assertTrue(lines.last().watched)
     }
 
     @Test
