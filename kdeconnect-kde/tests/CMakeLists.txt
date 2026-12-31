@@ -71,4 +71,11 @@ if (LINUX)
     target_include_directories(laptopscreentest PRIVATE ${PROJECT_BINARY_DIR}/core ${PROJECT_SOURCE_DIR})
     target_compile_definitions(laptopscreentest PRIVATE SCREEN_HELPER="$<TARGET_FILE:remote-it-up-screen>")
     add_dependencies(laptopscreentest remote-it-up-screen)
+    ecm_add_test(laptopscreenplugintest.cpp testdevice.cpp ${laptopscreen_dir}/screenauth.cpp
+        ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
+        TEST_NAME laptopscreenplugintest LINK_LIBRARIES ${kdeconnect_libraries} Qt::Gui OpenSSL::Crypto)
+    target_compile_definitions(laptopscreenplugintest PRIVATE NOTIFYRC="${PROJECT_SOURCE_DIR}/plugins/kdeconnect.notifyrc")
+    target_include_directories(laptopscreenplugintest PRIVATE ${PROJECT_BINARY_DIR}/core ${PROJECT_SOURCE_DIR})
+    add_dependencies(laptopscreenplugintest kdeconnect_laptopscreen remote-it-up-screen)
+    set_tests_properties(laptopscreenplugintest PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

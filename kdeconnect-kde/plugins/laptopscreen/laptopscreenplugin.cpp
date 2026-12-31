@@ -162,10 +162,7 @@ void LaptopScreenPlugin::receivePacket(const NetworkPacket &np)
         reconnect(np.get<QString>(QStringLiteral("session")));
     } else if (action == QLatin1String("stop")) {
         m_offeredKey.clear();
-        if (m_question) {
-            m_question->close();
-        }
-        m_patience.stop();
+        takeQuestionBack();
         stop();
     } else if (action == QLatin1String("unlock")) {
         // Only rings the phone. Root's helper unlocks for a signed approval, see phonesudo/README.md
@@ -231,6 +228,7 @@ void LaptopScreenPlugin::sendEnd(const QString &reason)
 
 void LaptopScreenPlugin::ask(const NetworkPacket &np)
 {
+    takeQuestionBack(); // it was about the key of the last request
     if (ScreenSession *session = mySession()) {
         // It starts anew, so it does not know about the old one any more
         session->disconnect(this);
@@ -267,8 +265,20 @@ void LaptopScreenPlugin::signIn(const NetworkPacket &np)
     }
 }
 
+void LaptopScreenPlugin::takeQuestionBack()
+{
+    m_patience.stop();
+    m_signedKey.clear();
+    if (m_question) {
+        m_question->disconnect(this);
+        m_question->close();
+        m_question.clear();
+    }
+}
+
 void LaptopScreenPlugin::question()
 {
+    m_signedKey = m_offeredKey;
     m_question = new KNotification(QStringLiteral("laptopScreenAsk"), KNotification::Persistent);
     m_question->setComponentName(QStringLiteral("kdeconnect"));
     m_question->setIconName(QStringLiteral("computer-laptop"));
@@ -297,13 +307,8 @@ void LaptopScreenPlugin::answer(bool allow)
     if (!m_patience.isActive() && !m_question) {
         return;
     }
-    m_patience.stop();
-    if (m_question) {
-        m_question->disconnect(this);
-        m_question->close();
-        m_question.clear();
-    }
-    const QByteArray key = m_offeredKey;
+    const QByteArray key = m_signedKey;
+    takeQuestionBack();
     if (!allow || key.isEmpty()) {
         sendEnd(QStringLiteral("declined"));
         return;

@@ -60,6 +60,7 @@ private:
     void ask(const NetworkPacket &np);
     void signIn(const NetworkPacket &np);
     void question();
+    void takeQuestionBack();
     void answer(bool allow);
     void begin();
     void adopt(ScreenSession *session);
@@ -71,7 +72,8 @@ private:
     void sendEnd(const QString &reason);
 
     ScreenAuth m_auth;
-    QByteArray m_offeredKey;
+    QByteArray m_offeredKey; // from the phone, proven by nothing yet
+    QByteArray m_signedKey; // the one the question is about
     QPointer<KNotification> m_question;
     QTimer m_patience;
     QDeadlineTimer m_unlocking{0}; // until then the phone waits to hear that the laptop is unlocked
