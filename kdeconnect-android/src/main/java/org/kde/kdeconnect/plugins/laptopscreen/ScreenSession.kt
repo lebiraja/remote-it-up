@@ -21,8 +21,6 @@ enum class Ending(val code: String, val help: Help = Help.RETRY) {
     NO_WIFI("no-wifi"),
     DECLINED("declined"),
     BAD_SIGNATURE("bad-signature"),
-    NO_FINGERPRINT("no-fingerprint", Help.CLOSE),
-    CANCELLED("cancelled"),
     PORT("port"),
     SERVER_FAILED("server-failed"),
     WRONG_LAPTOP("cert-mismatch", Help.CLOSE),
@@ -49,6 +47,9 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
     interface Laptop {
         fun send(vararg body: Pair<String, String>)
 
+        /** This phone's answer to the laptop's challenge, in base64. Null if its key does not work. */
+        fun sign(challenge: ByteArray): String?
+
         /** Starts to connect and returns at once. Null if there is no Wi-Fi link. */
         fun connect(door: Door, events: Events): Connection?
     }
@@ -67,7 +68,6 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
 
     sealed interface State {
         data object Asking : State
-        class Fingerprint(val challenge: ByteArray) : State
 
         /** The laptop asks the person in front of it, the first time. */
         data object Question : State
@@ -117,8 +117,8 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
         laptop.send("action" to "start", "key" to publicKey)
     }
 
-    fun sign(signature: String) {
-        if (_state.value !is State.Fingerprint) return
+    private fun answer(challenge: ByteArray) {
+        val signature = laptop.sign(challenge) ?: return end(Ending.BAD_SIGNATURE, tell = true)
         enter(State.Connecting, SERVER_MS, Ending.NO_ANSWER)
         laptop.send("action" to "sign", "signature" to signature)
     }
@@ -140,9 +140,7 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
     fun onPacket(state: String, field: (String) -> String) {
         val now = _state.value
         when (state) {
-            "challenge" -> if (now is State.Asking) {
-                enter(State.Fingerprint(field("challenge").decodeBase64()), FINGERPRINT_MS, Ending.CANCELLED)
-            }
+            "challenge" -> if (now is State.Asking) answer(field("challenge").decodeBase64())
             "question" -> if (now is State.Connecting) enter(State.Question, QUESTION_MS, Ending.DECLINED)
             "open" -> if (now is State.Connecting || now is State.Question || now is State.Live || now is State.Returning) {
                 id = field("session")
@@ -235,7 +233,6 @@ class ScreenSession(private val laptop: Laptop, private val after: (ms: Long, ac
 
     companion object {
         private const val ANSWER_MS = 6_000L
-        private const val FINGERPRINT_MS = 30_000L // as long as the challenge is good for
         private const val SERVER_MS = 12_000L
         private const val QUESTION_MS = 65_000L
         private const val PICTURE_MS = 10_000L

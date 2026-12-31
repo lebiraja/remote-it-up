@@ -6,7 +6,7 @@
                 "Name": "Lebi"
             }
         ],
-        "Description": "See and control this laptop from the phone, after its fingerprint",
+        "Description": "See and control this laptop from the phone",
         "EnabledByDefault": true,
         "Icon": "computer-laptop",
         "License": "GPL",

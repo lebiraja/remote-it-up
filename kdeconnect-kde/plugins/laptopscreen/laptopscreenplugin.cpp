@@ -284,7 +284,7 @@ void LaptopScreenPlugin::question()
     m_question->setIconName(QStringLiteral("computer-laptop"));
     m_question->setUrgency(KNotification::CriticalUrgency);
     m_question->setTitle(i18n("Let %1 see and control this laptop?", device()->name()));
-    m_question->setText(i18n("Each time, it will need the fingerprint on that phone. This is asked only once."));
+    m_question->setText(i18n("This is asked only once. After that, one tap on that phone is enough while it is unlocked."));
     connect(m_question->addAction(i18n("Allow")), &KNotificationAction::activated, this, [this] {
         answer(true);
     });

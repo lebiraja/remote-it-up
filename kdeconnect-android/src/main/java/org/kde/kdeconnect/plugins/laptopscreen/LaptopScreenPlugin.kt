@@ -9,7 +9,10 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
+import android.util.Log
 import org.kde.kdeconnect.NetworkPacket
+import org.kde.kdeconnect.helpers.security.SslHelper
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory.LoadablePlugin
 import org.kde.kdeconnect_tp.BuildConfig
@@ -17,8 +20,8 @@ import org.kde.kdeconnect_tp.R
 import java.net.InetSocketAddress
 
 /**
- * Shows the laptop's screen here and controls it. The laptop lets only this phone in, and only after
- * its fingerprint. See docs/laptop-screen.md.
+ * Shows the laptop's screen here and controls it. The laptop lets only this phone in, with a
+ * key that was accepted there once. See docs/laptop-screen.md.
  */
 @LoadablePlugin
 class LaptopScreenPlugin : Plugin() {
@@ -32,6 +35,14 @@ class LaptopScreenPlugin : Plugin() {
             object : ScreenSession.Laptop {
                 override fun send(vararg body: Pair<String, String>) {
                     device.sendPacket(NetworkPacket(PACKET_TYPE_SCREEN_REQUEST).also { np -> body.forEach { (name, value) -> np[name] = value } })
+                }
+
+                override fun sign(challenge: ByteArray): String? = try {
+                    val message = ScreenKey.message(challenge, device.certificate, SslHelper.certificate)
+                    Base64.encodeToString(ScreenKey.sign(device.deviceId, message), Base64.NO_WRAP)
+                } catch (e: Exception) {
+                    Log.w("KDE/LaptopScreen", "key unusable", e)
+                    null
                 }
 
                 override fun connect(door: ScreenSession.Door, events: ScreenSession.Events): ScreenSession.Connection? {

@@ -110,7 +110,6 @@ private fun Status(state: ScreenSession.State, laptop: String, onHelp: (Ending.H
     val ended = (state as? ScreenSession.State.Ended)?.why
     val (title, help) = when (state) {
         is ScreenSession.State.Ended -> state.why.words
-        is ScreenSession.State.Fingerprint -> R.string.screen_fingerprint to null
         ScreenSession.State.Question -> R.string.screen_question to R.string.screen_question_help
         ScreenSession.State.Unlocking -> R.string.screen_unlocking to R.string.screen_unlocking_help
         ScreenSession.State.Asking -> R.string.screen_asking to null
@@ -277,8 +276,6 @@ private val Ending.words: Pair<Int, Int?>
         Ending.NO_WIFI -> R.string.screen_end_no_wifi to R.string.screen_help_no_wifi
         Ending.DECLINED -> R.string.screen_end_declined to R.string.screen_help_declined
         Ending.BAD_SIGNATURE -> R.string.screen_end_bad_signature to R.string.screen_help_bad_signature
-        Ending.NO_FINGERPRINT -> R.string.screen_end_no_fingerprint to R.string.screen_help_no_fingerprint
-        Ending.CANCELLED -> R.string.screen_end_cancelled to R.string.screen_help_cancelled
         Ending.PORT -> R.string.screen_end_port to R.string.screen_help_port
         Ending.SERVER_FAILED -> R.string.screen_end_server_failed to R.string.screen_help_server_failed
         Ending.WRONG_LAPTOP -> R.string.screen_end_wrong_laptop to R.string.screen_help_wrong_laptop

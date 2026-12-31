@@ -20,8 +20,8 @@ class KNotification;
 /**
  * Shows this laptop's screen on the phone and lets the phone control it.
  *
- * Being paired is only enough to ask. A session needs a signature that the phone makes with a
- * fingerprint, by a key that was accepted on this laptop. Nothing runs or listens without a session.
+ * Being paired is only enough to ask. A session needs a signature from the phone's
+ * Keystore, by a key that was accepted on this laptop. Nothing runs or listens without a session.
  */
 class LaptopScreenPlugin : public KdeConnectPlugin
 {
@@ -37,7 +37,7 @@ public:
     /** This phone has a session: its picture is on, or about to be */
     bool active() const;
 
-    /** This phone was accepted once, so its fingerprint is enough from then on */
+    /** This phone was accepted once, so a tap there is enough from then on */
     bool allowed() const;
 
     Q_SCRIPTABLE void stop();

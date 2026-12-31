@@ -13,7 +13,7 @@
 #include <QTimer>
 
 /**
- * One phone on this laptop's screen, from the accepted fingerprint to the end. There is never more
+ * One phone on this laptop's screen, from the accepted signature to the end. There is never more
  * than one. It outlives a short loss of the connection, but nothing else.
  */
 class ScreenSession : public QObject
