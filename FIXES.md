@@ -1,5 +1,15 @@
 # Fixes
 
+## 2026-12-31 "Allow" could accept a key that never signed
+- Cause: while the laptop asked about one key of the paired phone, a new request replaced it, and Allow kept the new one. Found before any release.
+- Fix: a new request takes the question back, and the answer counts for the signed key only.
+- Test: `laptopscreenplugintest`, `allowingNeverKeepsAKeyThatHasNotSigned`.
+
+## 2026-12-31 Zooming the laptop's screen clicked on the laptop
+- Cause: the first finger of a pinch was passed on, and GNOME ends a withdrawn touch like a tap. FreeRDP also sent the withdrawal in a form that GNOME ignores.
+- Fix: the first finger waits up to 70 ms for a second one. The withdrawal goes out in the right form.
+- Test: `GesturesTest`.
+
 ## 2026-12-31 The pairing key could be read from the process list
 - Cause: `phonesudo pair` gave the link with the channel key to `adb` as an argument, which every user on the laptop can read. The key can ring the phone, not approve.
 - Fix: the command goes to `adb shell` on standard input.

@@ -1,0 +1,21 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "See and control this laptop from the phone, after its fingerprint",
+        "EnabledByDefault": true,
+        "Icon": "computer-laptop",
+        "License": "GPL",
+        "Name": "Laptop screen"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.remoteitup.screen"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.remoteitup.screen.request"
+    ]
+}

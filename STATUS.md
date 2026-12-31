@@ -1,5 +1,11 @@
 # Status
 
+## [2026-12-31 17:45] — The laptop's screen is in both apps
+**What:** Stages 2 to 5 of the laptop screen, and most of 6. A Screen button on the phone's laptop page, fingerprint for each session, one question on the laptop the first time, touch, touchpad mode, zoom, keyboard with extra keys, look only, lock, unlock and go on. Stop in the notification, the laptop app and the desktop panel. Package version 0.7.0.
+**Why:** Asked for by Lebi: one app for everything, and better than the trial.
+**State:** Works end to end between a headless GNOME and an emulator, also after 5 s of airplane mode, a killed server, lock and sleep (login service played by a stand-in). All 18 laptop test programs pass. Not merged: the sign-in needs Lebi's approval. Not tried: a real phone, its video chip, delay over Wi-Fi, battery, a real lock screen, an external monitor. Not built: sound, picture quality.
+**Next:** Lebi's approval, then the real phone.
+
 ## [2026-12-31 16:50] — Laptop screen on the phone: the first trial works
 **What:** Stage 1 of the plan. `gnome-remote-desktop` in a private network, a gate that only lets the paired phone in, and FreeRDP in a bare Android test app. Design, numbers and traps in `docs/laptop-screen.md`. No code in the apps yet.
 **Why:** Asked for by Lebi: see and control the laptop from the phone, and only from the paired phone.

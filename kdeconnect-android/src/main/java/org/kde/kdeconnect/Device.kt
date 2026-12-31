@@ -35,6 +35,7 @@ import org.kde.kdeconnect.DeviceStats.countSent
 import org.kde.kdeconnect.PairingHandler.PairingCallback
 import org.kde.kdeconnect.backends.BaseLink
 import org.kde.kdeconnect.backends.BaseLink.PacketReceiver
+import org.kde.kdeconnect.backends.lan.LanLink
 import org.kde.kdeconnect.helpers.DeviceHelper
 import org.kde.kdeconnect.helpers.NotificationHelper
 import org.kde.kdeconnect.helpers.TrustedDevices
@@ -44,6 +45,7 @@ import org.kde.kdeconnect.plugins.PluginFactory
 import org.kde.kdeconnect.ui.MainActivity
 import org.kde.kdeconnect_tp.R
 import java.io.IOException
+import java.net.InetAddress
 import java.security.cert.Certificate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentMap
@@ -85,6 +87,9 @@ class Device private constructor(
 
     /** Names of the link providers that currently reach this device, so the UI can show the route. */
     val linkNamesFlow: StateFlow<Set<String>> = _linkNamesFlow.asStateFlow()
+
+    /** The device's address on the network we share with it, or null if there is only Bluetooth. */
+    val lanAddress: InetAddress? get() = links.firstNotNullOfOrNull { (it as? LanLink)?.address }
 
     /**
      * Same as [name], but observable, so the UI can follow renames of the remote device.

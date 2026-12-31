@@ -1,6 +1,6 @@
 # Laptop screen on the phone
 
-See and control the laptop's display from the phone. **Being built, not in any release yet.**
+See and control the laptop's display from the phone. Built in both apps; not tested on a real phone yet.
 This page has the design and what the first trial (31 December 2026) showed.
 
 ## Design
@@ -40,8 +40,8 @@ A killed server ended the session on both sides within a second.
   Loading them with `_mm_loadl_epi64` fixed it: two crashes in two tries before, none in 12 window changes after. The ARM code loads 8. So this matters for the emulator only.
 - FreeRDP reaches the gate through a unix socket: a host name that starts with `/` is taken as a path.
 
-## Not tried yet
-- A real phone: its video chip, the delay over Wi-Fi, battery. Some phones are said to show black or garbled pictures.
-- Locking during a session. GNOME's code ends remote sessions then; the headless test session has no lock screen.
-- Several fingers at once, sound, an external monitor.
-- The fingerprint signature. It comes with the laptop and phone plugins.
+## Not tried or built yet
+- A real phone: its video chip, the delay over Wi-Fi, battery, and the fingerprint signature on real hardware. Some phones are said to show black or garbled pictures.
+- Locking during a session on a real desktop. GNOME's code and the plugin both end remote sessions then; the headless test session has no lock screen.
+- Emoji cannot be typed.
+- Sound, picture quality choice, and a second monitor are not built yet.

@@ -38,8 +38,11 @@ kotlin {
 android {
     namespace = "org.kde.kdeconnect_tp"
     compileSdk = 37
+    // "Laptop screen" needs this library, see rdp/build.sh. Without it the app has everything else.
+    val screenLibrary = file("rdp/out/arm64-v8a/libriurdp.so").exists()
     defaultConfig {
         applicationId = "dev.remoteitup"
+        buildConfigField("boolean", "HAS_LAPTOP_SCREEN", screenLibrary.toString())
         minSdk = 31 // needed by plugins/approve
         targetSdk = 37
         versionCode = 13708
@@ -54,6 +57,7 @@ android {
 
     sourceSets.getByName("main") {
         res.directories += licenseResDir
+        jniLibs.directories += "$projectDir/rdp/out"
     }
 
     compileOptions {
@@ -227,6 +231,9 @@ ksp {
 }
 
 androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.add("lib/x86_64/libriurdp.so") // only for the emulator
+    }
     onVariants { variant ->
         variant.instrumentation.transformClassesWith(
             FixPosixFilePermissionClassVisitorFactory::class.java,

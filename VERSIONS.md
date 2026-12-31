@@ -2,6 +2,10 @@
 
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
+## Unreleased: 0.7.0
+- See and control the laptop's screen from the phone, after its fingerprint. Needs `gnome-remote-desktop`, GNOME and the new phone app
+- Stop it from the notification, the app or the desktop panel
+
 ## 0.6.1 (2026-12-31)
 - `phonesudo pair` no longer shows the channel key in the process list
 - Bug and source links lead to this project, also in the phone app
