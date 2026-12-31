@@ -7,6 +7,26 @@
 **Next:** Lebi tries it and approves the PR.
 
 ## [2026-12-31 21:47] — Design for other networks, over Cloudflare Mesh
+
+## [2026-12-31 22:01] — Relay merged, pause until January
+**What:** PR #39 merged with Lebi's approval. Work goes on on 4 or 5 January 2027.
+**Why:** The next steps need the campus Wi-Fi and Lebi.
+**State:** Relay not deployed. PR #36 is open: tests pass, not tried on the phone, not installed.
+**Next:** `HANDOVER.md`, step 6.
+
+## [2026-12-31 21:59] — The relay works on the laptop
+**What:** `away/relay/`: two seats, client certificates, newest call wins, nothing from an old link reaches a new one. A picture of the whole design in `docs/away/architecture.svg`.
+**Why:** Stage 0 of `docs/away/`.
+**State:** 22 tests pass in Cloudflare's local engine: strangers, wrong settings, takeover, limits, and TLS 1.3 from device to device through the relay. Not deployed. The certificate check itself is Cloudflare's and was only simulated. No carrier yet, so neither app uses it. `npm audit` reports two problems in `ws`, which only the test tools use.
+**Next:** Lebi's approval, then deploying to a subdomain and measuring.
+
+## [2026-12-31 21:53] — Design changed: an own relay on a subdomain
+**What:** `docs/away/` now uses a small relay in Lebi's Cloudflare account instead of Cloudflare Mesh. `tools/away-check` only needs TCP 443 now, and can try the own subdomain.
+**Why:** Lebi's idea. No second app and no VPN on the phone.
+**State:** Design only, not reviewed by anybody else. Checked in Cloudflare's documentation: client certificates work on every plan, and the free limits are enough for one relay. Nothing was created on the domain.
+**Next:** Build and test the relay on the laptop.
+
+## [2026-12-31 22:30] — Design for other networks, over Cloudflare Mesh
 **What:** `docs/away/`: architecture, network, features and rights, security, about 60 failures, setup, stages. `tools/away-check` tests whether a network lets the Mesh through. The "no relay, no account" rule now has this one exception. Replaces `docs/remote-access.md`.
 **Why:** Asked for by Lebi, who also chose Cloudflare.
 **State:** Design only. An earlier version with an own tunnel and server was tested in a simulated network and reviewed by two other models; the Cloudflare version was not. Nothing has run over Cloudflare. `away-check` was run on a phone hotspot (both ways open, 33 to 43 ms) and without a network. The old prototype is in `~/.local/share/remote-it-up/away-proof/`.

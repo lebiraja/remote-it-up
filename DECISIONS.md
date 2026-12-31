@@ -67,3 +67,6 @@ A shared Wi-Fi can span a campus, so it no longer counts as near. Bluetooth, the
 
 ## 2026-12-31 Other networks go through Lebi's own Cloudflare Mesh
 Changes "no relay, no server, no account". Lebi chose it over an own server and over Tailscale: nothing to rent or look after, and it works over port 443. The price: no direct path, a second app on the phone, a company in between, and terms that could change. Our own encryption stays inside, and the code only knows an interface and an address, so the way in can be replaced.
+
+## 2026-12-31 An own relay on a subdomain, instead of Cloudflare Mesh
+Replaces the Mesh decision of the same day. Lebi's idea: use a subdomain that only their phone can reach. No second app, no VPN slot, our app switches it on and off, and port 443 is enough. The price: we write the relay and the carrier. A client certificate guards the door, TLS between the paired devices guards the content.

@@ -2,7 +2,7 @@
 
 ## 1. What must always hold
 1. Cloudflare can delay or cut the connection. It can never read, change or approve anything.
-2. From away, being paired or being in the Mesh is never enough. What sees or changes the laptop needs a fingerprint signature from the phone's Keystore. Only state, ping, ring, lock and Off are free.
+2. From away, being paired or having a seat at the relay is never enough. What sees or changes the laptop needs a fingerprint signature from the phone's Keystore. Only state, ping, ring, lock and Off are free.
 3. `sudo` is never approved from away.
 4. The password always works at the laptop.
 5. If a check cannot be made, the answer is no.
@@ -18,15 +18,15 @@
 ## 3. Layers from outside to inside
 | Layer | Stops |
 |---|---|
-| Lebi's Cloudflare account: only one e-mail address may add devices | Strangers in the Mesh |
-| Cloudflare rules: phone to laptop and laptop to phone on our ports, everything else blocked | Other devices, other services |
-| Laptop firewall on the Mesh interface: only the phone's address, only our ports | The same, if the Cloudflare account is taken over. Also Docker ports |
-| Pairing certificate and TLS (as today) | Cloudflare itself, and a stolen Mesh membership |
+| Client certificate, checked by a Cloudflare rule on this subdomain | Everybody without one of the two certificates, before our code runs |
+| The relay checks the two fingerprints itself | A wrong or missing rule in the dashboard. Without its two settings the relay lets **nobody** in |
+| TLS 1.3 between phone and laptop with the pairing certificates | The relay, Cloudflare, and a stolen certificate for the relay |
+| Only ports that the app announced for this link | Docker ports, other services of the laptop |
 | Place rules: away is closed at first | A stolen pairing alone |
 | Fingerprint signature, bound to this connection | An unlocked phone in the wrong hands |
 | The screen's gate and one-time password (as today) | Other programs, a second connection |
 
-**Checked per feature before it is switched on over the Mesh:** is every byte inside our own encryption? The links, file transfers, approvals and the laptop's screen are. The very first hello is not: it shows the device name and id. adb on port 5555 is not at all.
+The local ports that the carrier hands out can be reached by other programs on the same device. So each works once, for a few seconds, and what runs inside still checks the other side's certificate.
 
 ## 4. Rights in situation A
 The list is in [features.md](features.md), section 1. What is not listed is refused.
@@ -49,9 +49,10 @@ Nobody can touch the phone, so the permission is given before leaving, with a fi
 ## 6. Keys and accounts
 | What | Kept where | Who has it |
 |---|---|---|
-| Cloudflare account, with two-factor sign-in | Lebi | Lebi |
-| Mailbox that receives Cloudflare's codes | Lebi | **Whoever has it can add devices.** Two-factor sign-in there too |
-| Mesh membership of each device | Cloudflare's client | That device |
+| Cloudflare account, with two-factor sign-in | Lebi | Lebi. It also holds the whole domain |
+| Relay key of the phone | Keystore, cannot be read out. Only a signing request leaves the phone | Phone |
+| Relay key of the laptop | File that only the carrier's user can read | Laptop |
+| Fingerprints of both certificates | Secret settings of the relay | Not secret by nature, but not in the repo |
 | Pairing certificates | As today | Both |
 | Permission key | Phone's Keystore, cannot be read out | Phone; the laptop has the public half |
 | Campus password | systemd credential on the laptop | Sign-in helper only |
@@ -61,11 +62,11 @@ The permission key is made while both devices are near and paired, after a finge
 ## 7. If something is lost
 | Lost | Danger | Do this |
 |---|---|---|
-| **Phone, locked** | Small | From any browser: remove it from the Cloudflare account. Later on the laptop: "Remove phone" |
-| **Phone, unlocked** | State is visible. Everything else asks for the finger | Same, soon. How fast Cloudflare acts is not documented and gets measured. An open permission ends after 4 hours at most |
-| **Laptop, locked** | Without disk encryption, files can be read | Remove it from the account. Change passwords, also the campus one |
+| **Phone, locked** | Small | From any browser: revoke its certificate in the Cloudflare dashboard. Later on the laptop: "Remove phone" |
+| **Phone, unlocked** | State is visible. Everything else asks for the finger | Same, soon. Revoking may not cut a connection that is already open, so the relay also has an off switch (`ENABLED`). How fast both act is measured |
+| **Laptop, locked** | Without disk encryption, files can be read, also the relay key | Revoke its certificate. Change passwords, also the campus one |
 | **Laptop, unlocked** | In B it may reach the phone | "Block this laptop" on the phone, and the same |
-| **Cloudflare account or mailbox** | Someone can add a device or cut the connection. They still lack the pairing and the finger | Change the password, remove unknown devices |
+| **Cloudflare account** | Someone can cut the connection, replace the relay, or change the domain's other sites. They still lack the pairing keys and the finger | Change the password, end all sessions, deploy the relay again |
 
 ## 8. A laptop alone in a room
 | Danger | Answer |
@@ -78,9 +79,9 @@ The permission key is made while both devices are near and paired, after a finge
 | Somebody else's phone or adb device is attached | Mirroring checks the device before every start |
 
 ## 9. What Cloudflare knows
-Both internet addresses, both device names, the account's e-mail address, when, how much and on which ports. On the free plan it keeps network logs for 24 hours, and they can be switched off **[doc]**. Opening encrypted traffic ("TLS decryption") stays off. With the normal mode it also sees which names both devices look up.
+Both internet addresses, when, how much, the size and rhythm of the messages, and that the two belong together. Not which feature is in use, no device names, no contents. The relay writes no logs of its own.
 
 ## 10. Rules for this work
 - Every stage that touches sign-in, keys, `phonesudo`, `approve`, `lockdevice` or PAM waits for Lebi's approval before merging.
-- Never in the repo: Mesh addresses, team name, keys, account names, the campus's name, network addresses.
+- Never in the repo: the subdomain, fingerprints, keys, account names, the campus's name, network addresses.
 - No Cloudflare password, token or code goes through chat, scripts or logs. Lebi signs in by hand.

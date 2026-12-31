@@ -5,9 +5,9 @@ Each stage is useful alone, is its own small set of PRs, and ends with a yes or 
 
 | # | Stage | Built | Done when |
 |---|---|---|---|
-| **0** | **Try Cloudflare Mesh by hand** | Only `tools/away-check`. The steps are in [setup.md](setup.md) | The table in section 2 is filled in |
+| **0** | **Relay** | `away/relay/`, tested on the laptop first, then on the subdomain. Two small test programs instead of the apps | Tests pass, strangers are refused, the table in section 2 is filled in |
 | **1** | **`sudo` only near** | The phone wants Bluetooth, cable or its hotspot | On a shared network without Bluetooth, `sudo` approval is refused on both routes, with a clear message |
-| **2** | **Away** | Place of a link, the rights table, fingerprint permission, Away page, state card, sign in the laptop's top bar, "Ready to leave", time limits, all messages | Lebi's phone on mobile data for 30 minutes |
+| **2** | **Away** | Carrier on both sides, place of a link, the rights table, fingerprint permission, Away page, state card, sign in the laptop's top bar, "Ready to leave", time limits, all messages | Lebi's phone on mobile data for 30 minutes |
 | **3** | **Guardian** | Reconnect, stay awake, sign in to the network, log | Router switched off for 1, 10 and 60 minutes: back each time without a hand. Three days on the charger, with one power cut |
 | **4** | **Files** | Laptop files, resume, outbox | 1 GB each way with 5 breaks, checksums equal |
 | **5** | **Screen from away** | Picture steps, going on after a break, lock at the end, private screen | 30 minutes from class, with one dead spot |
@@ -19,34 +19,31 @@ After stage 2 the basics work. After stage 3 the laptop can be left alone.
 ## 2. Stage 0: what to measure
 | Question | How | Decides |
 |---|---|---|
-| Does UDP 443 or TCP 443 reach Cloudflare from the campus? Is encrypted traffic opened? | `tools/away-check` | Whether it works at all |
+| Does TCP 443 reach Cloudflare and the subdomain from the campus? Is encrypted traffic opened? | `tools/away-check` | Whether it works at all |
 | How does the login end: after a time or when unused? | `tools/away-check --watch` for two days | The sign-in helper |
 | How long are the drops, and does it return by itself? | Same log | The guardian's steps |
-| Do links, a file each way and the laptop's screen work over the Mesh? | By hand, laptop in sight | Stage 2 |
-| Does an open connection survive Wi-Fi to mobile data, and 25 s without Wi-Fi? | By hand | Time limits |
+| Speed and delay from end to end, with 100 MB each way | Test programs, one on mobile data | Whether the screen is usable |
+| How often does Cloudflare cut a line that is open for a day? | Test program | Time limits |
 | Delay and speed, and which Cloudflare city | `tools/away-check`, then a file | Picture steps |
-| Does it work with "Traffic only", so that name lookups stay as they are? | By hand | Settings |
-| Does the laptop join before anybody logs in? | One restart | The state card |
-| Battery with the phone's Cloudflare app on, for a day | By hand | On demand or always on |
-| How fast does removing a device in the dashboard cut it off? | By hand | [security.md](security.md), section 7 |
+| How fast does revoking a certificate, and the off switch, cut a device off? | By hand | [security.md](security.md), section 7 |
 
-**Stop if** neither port gets out, or the campus rules forbid it. If only Cloudflare disappoints, look at plan B in [architecture.md](architecture.md).
+**Stop if** port 443 does not reach it, or the campus rules forbid it. If only Cloudflare disappoints, look at plan B in [architecture.md](architecture.md).
 
 ## 3. Tests
 | Level | What |
 |---|---|
 | **Unit** | Each rule in [security.md](security.md) packet by packet, near or away for every kind of link |
-| **Lab** | Two private copies of the service, joined by a plain tunnel in place of the Mesh: loss 3 and 5%, delay 50 to 1000 ms, outages of 5, 50 and 600 s, small packets only, clock wrong by a year |
+| **Lab** | Two private copies of the service, joined by both carriers and a local relay: loss 3 and 5%, delay 50 to 1000 ms, outages of 5, 50 and 600 s, small packets only, clock wrong by a year |
 | **Login page** | A stand-in page: normal, keepalive needed, wrong password, changed form, wrong certificate, wrong host. Never against the real one in tests |
-| **Must be refused** | `sudo` from away on both routes, pairing from away, a used signature, a Docker port over the Mesh, a path out of the chosen folders, a screen without a finger |
-| **Emulator** | Other VPN, restart, app stopped, forced deep sleep |
+| **Must be refused** | `sudo` from away on both routes, pairing from away, a used signature, a port that was not announced, a third device at the relay, a relay that changes a byte, a path out of the chosen folders, a screen without a finger |
+| **Emulator** | Restart, app stopped, forced deep sleep |
 | **Real, with Lebi** | Cloudflare itself, campus, mobile data, a day of battery, lock, lid, charger |
 
 Each lab run also contains a case that **must fail** (a filter with no way open), or a broken lab would look like a success.
 
 ## 4. Decided by Lebi on 31 December 2026
-1. The rule "no relay, no account" now has one exception: Lebi's own Cloudflare Mesh.
-2. Cloudflare Mesh instead of an own server or Tailscale.
+1. The rule "no relay, no account" now has one exception: an own relay in Lebi's Cloudflare account.
+2. A relay on a subdomain, instead of an own server, Tailscale or Cloudflare Mesh. Only the phone and the laptop may use it.
 3. `sudo` is approved only near: Bluetooth, cable or hotspot.
 4. After the campus login the browser tab can be closed.
 5. Only the laptop is registered on the campus Wi-Fi. The phone uses mobile data.
@@ -75,6 +72,6 @@ Read on 31 December 2026, partly through summaries.
 5. [PEAP without certificate check](https://sensepost.com/blog/2019/understanding-peap-in-depth/)
 6. [Sleep at GNOME's login screen](https://bugzilla.redhat.com/show_bug.cgi?id=2190021), a bug report; [logind](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html); [stored credentials](https://man.archlinux.org/man/core/systemd/systemd-creds.1.en)
 7. Android: [one VPN at a time](https://developer.android.com/develop/connectivity/vpn), [local network permission](https://developer.android.com/privacy-and-security/local-network-permission), [the WireGuard library's service](https://raw.githubusercontent.com/WireGuard/wireguard-android/master/tunnel/src/main/java/com/wireguard/android/backend/GoBackend.java)
-8. Cloudflare Mesh: [how it works](https://developers.cloudflare.com/mesh/concepts/), [two devices](https://developers.cloudflare.com/mesh/guides/connect-client-devices/), [ports](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/firewall/), [login pages](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/settings/captive-portals/), [modes](https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/modes/), [log times](https://developers.cloudflare.com/cloudflare-one/insights/logs/)
+8. Cloudflare: [relay with sleeping connections](https://developers.cloudflare.com/durable-objects/best-practices/websockets/), [limits and prices](https://developers.cloudflare.com/durable-objects/platform/pricing/), [place](https://developers.cloudflare.com/durable-objects/reference/data-location/), [client certificates](https://developers.cloudflare.com/ssl/client-certificates/) and [on which plans](https://developers.cloudflare.com/api-shield/security/mtls/), [Mesh](https://developers.cloudflare.com/mesh/concepts/)
 9. [Cloudflare's terms](https://www.cloudflare.com/terms/), section 2.2.1
 10. Tailscale: [how NAT traversal works](https://tailscale.com/blog/how-nat-traversal-works), [time limits in its code](https://github.com/tailscale/tailscale/blob/main/wgengine/magicsock/magicsock.go)
