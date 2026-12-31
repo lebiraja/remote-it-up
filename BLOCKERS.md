@@ -3,7 +3,9 @@
 Nothing blocks work right now.
 
 ## Needs Lebi
-- Answer the five decisions in `docs/remote-access.md`, section 12, before anything for other networks is built (since 2026-12-31).
+- Find out whether the campus allows VPNs, remote access and automatic sign-in (since 2026-12-31). Use there and the sign-in helper wait for it.
+- Run `tools/away-check` on the campus Wi-Fi (since 2026-12-31).
+- Create the Cloudflare organisation and join both devices, steps 3 and 4 in `docs/away/setup.md` (since 2026-12-31).
 - Check that the notes arrive and how the mirrored screen looks.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.

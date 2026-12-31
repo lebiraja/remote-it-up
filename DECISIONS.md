@@ -64,3 +64,6 @@ Replaces "a fingerprint for every session" of the same day. Lebi wants it to ope
 
 ## 2026-12-31 `sudo` is approved only near the laptop
 A shared Wi-Fi can span a campus, so it no longer counts as near. Bluetooth, the cable or the phone's hotspot does. The phone decides, not the laptop. Lebi accepts the price: with Bluetooth off on a shared Wi-Fi, only the password works.
+
+## 2026-12-31 Other networks go through Lebi's own Cloudflare Mesh
+Changes "no relay, no server, no account". Lebi chose it over an own server and over Tailscale: nothing to rent or look after, and it works over port 443. The price: no direct path, a second app on the phone, a company in between, and terms that could change. Our own encryption stays inside, and the code only knows an interface and an address, so the way in can be replaced.

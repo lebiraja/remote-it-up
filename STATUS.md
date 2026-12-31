@@ -1,5 +1,17 @@
 # Status
 
+## [2026-12-31 21:47] — `sudo` is approved only when the laptop is near
+**What:** The phone wants a live Bluetooth link, the USB cable or its own hotspot before it shows a `sudo` request. Before, any private address was enough. The laptop says "turn on its Bluetooth" and keeps asking for 25 s. Unlocking the screen is unchanged.
+**Why:** Stage 1 of `docs/away/`. On a campus Wi-Fi another building counted as near.
+**State:** 208 phone tests and 8 helper tests pass. The refusal is tested end to end with a stand-in laptop. The interface name of the real phone's hotspot was read and fits. Not tried on the real phone, not installed, not merged.
+**Next:** Lebi tries it and approves the PR.
+
+## [2026-12-31 21:47] — Design for other networks, over Cloudflare Mesh
+**What:** `docs/away/`: architecture, network, features and rights, security, about 60 failures, setup, stages. `tools/away-check` tests whether a network lets the Mesh through. The "no relay, no account" rule now has this one exception. Replaces `docs/remote-access.md`.
+**Why:** Asked for by Lebi, who also chose Cloudflare.
+**State:** Design only. An earlier version with an own tunnel and server was tested in a simulated network and reviewed by two other models; the Cloudflare version was not. Nothing has run over Cloudflare. `away-check` was run on a phone hotspot (both ways open, 33 to 43 ms) and without a network. The old prototype is in `~/.local/share/remote-it-up/away-proof/`.
+**Next:** Stage 0 with Lebi, then stage 2.
+
 ## [2026-12-31 18:40] — Plan for using everything from another network
 **What:** `docs/remote-access.md`: one WireGuard tunnel for all features, the problem and fix for each feature, 17 problems, error messages, edge cases, stages.
 **Why:** Asked for by Lebi.
