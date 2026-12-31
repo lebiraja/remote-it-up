@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Lebi
+ * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL */
 /* pam_phonesudo: type the password or touch the phone, whichever comes first.
  *
  * Runs `phonesudo auth` next to a normal password prompt. A verified approval

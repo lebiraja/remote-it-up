@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Lebi
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 //! What is being approved, taken from the sudo process itself.
 pub struct SudoCall {
     pub command: String,
