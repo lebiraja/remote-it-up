@@ -90,6 +90,7 @@ int main(int argc, char **argv)
     aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), {}, QStringLiteral("aleixpol@kde.org"));
     aboutData.addAuthor(i18n("Albert Vaca Cintora"), {}, QStringLiteral("albertvaka@kde.org"));
     aboutData.setProgramLogo(QIcon::fromTheme(QStringLiteral("kdeconnect")));
+    aboutData.setBugAddress("https://github.com/lebiraja/remote-it-up/issues");
     KAboutData::setApplicationData(aboutData);
 
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)

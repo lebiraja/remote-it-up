@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Lebi
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 //! phonesudo: approve sudo with the fingerprint reader on your phone.
 //! There is no laptop daemon. PAM starts `phonesudo auth` for each sudo and
 //! `phonesudo unlock` when the lock screen asks for a password. The password works
@@ -478,12 +480,29 @@ fn printable(s: &str) -> String {
 // --- setup commands -----------------------------------------------------------
 
 fn adb(user: &str, args: &[&str]) -> Res<String> {
-    let out = Command::new("/usr/bin/runuser").args(["-u", user, "--", "/usr/bin/adb"]).args(args)
-        .output().map_err(|e| format!("adb: {e}"))?;
+    adb_with_input(user, args, "")
+}
+
+fn adb_with_input(user: &str, args: &[&str], input: &str) -> Res<String> {
+    let run = || -> io::Result<std::process::Output> {
+        let mut child = Command::new("/usr/bin/runuser").args(["-u", user, "--", "/usr/bin/adb"]).args(args)
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+        // adb may end without reading; its exit code says what went wrong.
+        let _ = child.stdin.take().unwrap().write_all(input.as_bytes());
+        child.wait_with_output()
+    };
+    let out = run().map_err(|e| format!("adb: {e}"))?;
     if !out.status.success() {
         return Err(format!("adb {}: {}", args[0], String::from_utf8_lossy(&out.stderr).trim()));
     }
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// adb's arguments and input that open the pairing screen. The link holds the channel key,
+/// and anyone on this laptop can read a program's arguments, so it goes in the input.
+fn open_pair_screen(serial: &str, link: &str) -> (Vec<String>, String) {
+    let start = format!("am start -n {PAIR_SCREEN} -a android.intent.action.VIEW -d '{link}'\n");
+    (["-s", serial, "shell", "sh"].map(String::from).to_vec(), start)
 }
 
 fn pair(serial: Option<&str>) -> Res<()> {
@@ -499,7 +518,8 @@ fn pair(serial: Option<&str>) -> Res<()> {
     let key: [u8; 32] = random();
     let link = format!("phonesudo://pair?k={}&h={}", B64.encode(key),
         hostname().chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect::<String>());
-    adb(&user, &["-s", serial, "shell", &format!("am start -n {PAIR_SCREEN} -a android.intent.action.VIEW -d '{link}'")])?;
+    let (args, input) = open_pair_screen(serial, &link);
+    adb_with_input(&user, &args.iter().map(String::as_str).collect::<Vec<_>>(), &input)?;
     println!("Unlock the phone and tap Pair.");
 
     let addrs = adb(&user, &["-s", serial, "shell", "ip -4 -o addr show"])?;
@@ -749,6 +769,12 @@ mod tests {
         }
         assert!(matches!(run(|_, _| Value::Null, [2; 32]), Some(Outcome::Lost(_))), "connection dropped");
         assert!(matches!(run(|_, _| json!("junk"), [1; 32]), Some(Outcome::Denied(_))), "nonsense reply");
+    }
+    #[test]
+    fn pairing_key_is_not_in_the_arguments() {
+        let (args, input) = open_pair_screen("abc", "phonesudo://pair?k=SECRET&h=pc");
+        assert!(!args.iter().any(|a| a.contains("SECRET")), "{args:?}");
+        assert!(input.contains("-d 'phonesudo://pair?k=SECRET&h=pc'"), "{input}");
     }
     #[test]
     fn pam_edit_round_trips() {

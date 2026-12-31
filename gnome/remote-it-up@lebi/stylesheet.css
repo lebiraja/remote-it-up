@@ -1,3 +1,5 @@
+/* SPDX-FileCopyrightText: 2026 Lebi
+ * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL */
 /* The look of Lebi's Ship Console on the right side (ship-console@lebi, lib/theme.js), so that both sides are one set.
    St takes one font family only. */
 .riu-backdrop { width: 290px; spacing: 16px; }

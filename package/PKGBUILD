@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Lebi
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 # One package for the whole laptop side: the KDE Connect fork and the fingerprint helper.
 # Packages what is already built, see README.md.
 pkgname=remote-it-up
@@ -5,7 +7,7 @@ pkgver=0.6.0
 pkgrel=1
 pkgdesc="Phone and laptop link: KDE Connect fork with fingerprint sudo and unlock"
 arch=(x86_64)
-license=(GPL-2.0-only GPL-3.0-only)
+license=('GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL' ISC MIT OFL-1.1)
 depends=(breeze breeze-icons kcolorscheme kcrash kdeclarative kguiaddons kio kirigami kirigami-addons kitemmodels knotifications kpeople
          kstatusnotifieritem kwindowsystem libei libevdev libfakekey modemmanager-qt pam pulseaudio-qt
          qqc2-desktop-style qt6-connectivity qt6-multimedia solid sshfs)
@@ -31,4 +33,6 @@ package() {
   install -Dm644 -t "$pkgdir/usr/share/applications" "$_top/mirror/org.kde.remoteitup.mirror.desktop"
   install -Dm644 "$startdir/remote-it-up-modprobe.conf" "$pkgdir/usr/lib/modprobe.d/remote-it-up.conf"
   install -Dm644 "$startdir/remote-it-up-modules.conf" "$pkgdir/usr/lib/modules-load.d/remote-it-up.conf"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/remote-it-up" "$_top"/LICENSES/*.txt \
+    "$_top/kdeconnect-kde/LICENSES/ISC-Lucide.txt" "$_top/kdeconnect-kde/app/theme/IBMPlex-OFL.txt"
 }

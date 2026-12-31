@@ -54,7 +54,8 @@ int main(int argc, char *argv[])
     aboutData.addAuthor(i18n("Aleix Pol Gonzalez"), {}, QStringLiteral("aleixpol@kde.org"));
     aboutData.addAuthor(i18n("Albert Vaca Cintora"), {}, QStringLiteral("albertvaka@kde.org"));
     aboutData.setTranslator(i18nc("NAME OF TRANSLATORS", "Your names"), i18nc("EMAIL OF TRANSLATORS", "Your emails"));
-    aboutData.setBugAddress("https://bugs.kde.org/enter_bug.cgi?product=kdeconnect&component=common");
+    aboutData.setHomepage(QStringLiteral("https://github.com/lebiraja/remote-it-up"));
+    aboutData.setBugAddress("https://github.com/lebiraja/remote-it-up/issues");
     aboutData.setProgramLogo(QIcon::fromTheme(QStringLiteral("kdeconnect")));
     KAboutData::setApplicationData(aboutData);
 

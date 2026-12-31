@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Lebi
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 # CachyOS' ananicy rules give kdeconnectd the lowest priority there is, so on a busy laptop
 # notifications and fingerprint approvals had to wait. This file is read later and wins.
 { "name": "kdeconnectd", "nice": 0, "ioclass": "best-effort", "sched": "normal" }

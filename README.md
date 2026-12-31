@@ -36,4 +36,6 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 Start with [docs/build.md](docs/build.md) to build and install, [docs/architecture.md](docs/architecture.md) for how it fits together, and [HANDOVER.md](HANDOVER.md) for where the work stands.
 
 ## Licence
-The forks keep KDE Connect's licences (GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL), and so do the files added to them. IBM Plex is under the SIL Open Font License, Lucide icons under ISC. This project is not affiliated with KDE.
+GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL, the same as KDE Connect, for everything in this repo unless a file says otherwise. The texts are in [LICENSES](LICENSES), and [LICENSE](LICENSE) is version 3. Upstream's authors keep their copyright; `docs/build.md` names the commits the forks start from.
+
+IBM Plex is under the SIL Open Font License. Lucide icons are under ISC, some of them under MIT (`ISC-Lucide.txt` in each fork's `LICENSES`). This project is not affiliated with KDE.

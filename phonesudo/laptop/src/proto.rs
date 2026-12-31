@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Lebi
+// SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 //! Wire protocol, shared shape with the Android app (Protocol.kt).
 //!
 //! phone -> laptop : 16 random bytes ("hello"), fresh per connection
