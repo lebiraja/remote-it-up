@@ -62,21 +62,23 @@ class DirectListener(private val context: Context, private val approver: Approve
 
     private fun accept(socket: Socket) {
         try {
-            if (!isNearby(socket.inetAddress)) throw SecurityException("not a local address")
+            if (!isLocal(socket.inetAddress)) throw SecurityException("not a local address")
             socket.soTimeout = 5_000
             socket.tcpNoDelay = true
-            approver.handle(SocketWire(socket))
+            approver.handle(SocketWire(context, socket))
         } catch (e: Exception) {
             socket.close()
         }
     }
 
-    /** Local networks and the USB cable only, never the mobile network's public side. */
-    private fun isNearby(a: InetAddress) = a.isSiteLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress
+    /** Local networks and the USB cable only, never the mobile network's public side. Says nothing about being near. */
+    private fun isLocal(a: InetAddress) = a.isSiteLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress
 
-    private class SocketWire(private val socket: Socket) : Wire {
+    private class SocketWire(private val context: Context, private val socket: Socket) : Wire {
         override val input = socket.getInputStream()!!
         override val output = socket.getOutputStream()!!
+
+        override fun isNear() = Proximity.ofSocket(context, socket.localAddress, socket.inetAddress)
 
         /** If the laptop drops off the network, clear the popup instead of blocking the next request. */
         override fun waitForPerson() {

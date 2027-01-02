@@ -30,6 +30,10 @@ package() {
   install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$_top/phonesudo/laptop/phonesudo-return.socket" "$_top/phonesudo/laptop/phonesudo-return@.service"
   install -d "$pkgdir/usr/lib/systemd/system/sockets.target.wants"
   ln -s ../phonesudo-return.socket "$pkgdir/usr/lib/systemd/system/sockets.target.wants/phonesudo-return.socket"
+  # Away, docs/away/: the carrier is started by kdeconnectd, the guardian only after `systemctl enable`
+  install -Dm755 -t "$pkgdir/usr/bin" "$_top/away/carrier/target/release/remote-it-up-away" "$_top/away/guardian/target/release/remote-it-up-guardian"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/user" "$_top/away/carrier/remote-it-up-away.service"
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" "$_top/away/guardian/remote-it-up-guardian.service"
   install -Dm755 "$_top/mirror/mirrored" "$pkgdir/usr/bin/mirrored"
   install -Dm644 -t "$pkgdir/usr/share/applications" "$_top/mirror/org.kde.remoteitup.mirror.desktop"
   install -Dm644 "$startdir/remote-it-up-modprobe.conf" "$pkgdir/usr/lib/modprobe.d/remote-it-up.conf"

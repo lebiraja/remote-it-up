@@ -11,6 +11,7 @@
 /package/src/
 /package/*.pkg.tar.zst
 /phonesudo/laptop/target/
+/away/*/target/
 /phonesudo/android/**/build/
 /phonesudo/android/.gradle/
 .kotlin/

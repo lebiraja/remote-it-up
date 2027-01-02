@@ -45,9 +45,12 @@ Release builds are signed with `~/.android/debug.keystore`. A build signed with 
 ## Tests
 | Part | Command | Count on 2026-12-31 |
 |---|---|---|
-| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 164 |
+| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 208 |
 | Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 16 |
 | Helper | `cargo test` in `phonesudo/laptop` | 8 |
+| Away, carrier | `cargo test` in `away/carrier` | 13 |
+| Away, guardian | `cargo test` in `away/guardian` | 16 |
+| Away, both carriers through the real relay code | `away/lab/carriers.sh` | 3 |
 | Relay | `npm ci --ignore-scripts && npm test` in `away/relay` | 22 |
 
 `lanipv6test` and `lanratelimittest` abort outside the isolated network when a running service is visible through Avahi. The tests skip a D-Bus type registration that the real service does in `core/daemon.cpp`.

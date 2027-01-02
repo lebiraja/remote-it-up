@@ -78,6 +78,7 @@ class BackgroundService : Service() {
         linkProviders.add(LanLinkProvider(this))
         //linkProviders.add(org.kde.kdeconnect.backends.loopback.LoopbackLinkProvider(this))
         linkProviders.add(BluetoothLinkProvider(this))
+        linkProviders.add(org.kde.kdeconnect.away.AwayLinkProvider(this))
     }
 
     private fun onNetworkChange(network: Network?) {

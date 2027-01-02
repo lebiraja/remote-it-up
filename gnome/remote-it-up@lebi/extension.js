@@ -9,6 +9,7 @@ import St from 'gi://St';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {AwayMenu} from './away.js';
 import {blurredWallpaper, forgetOthers} from './backdrop.js';
 import {Mirrors} from './mirror.js';
 import {Notes} from './notes.js';
@@ -33,6 +34,8 @@ export default class RemoteItUpExtension extends Extension {
         this._panel = new PhonePanel(this._phone);
         this._webcam = new WebcamMenu(this._phone);
         Main.panel.addToStatusArea(this.uuid, this._webcam);
+        this._away = new AwayMenu();
+        Main.panel.addToStatusArea(`${this.uuid}-away`, this._away);
         this._notes = new Notes(state => this._notesPanel?.update(state));
         this._notesPanel = new NotesPanel(this._notes);
         this._panels = {backdrop: this._panel, notes: this._notesPanel};
@@ -69,6 +72,8 @@ export default class RemoteItUpExtension extends Extension {
         Main.layoutManager.disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         this._webcam.destroy();
+        this._away.destroy();
+        this._away = null;
         this._phone.destroy();
         this._notes.destroy();
         for (const panel of Object.values(this._panels)) {

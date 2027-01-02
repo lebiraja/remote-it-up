@@ -66,6 +66,9 @@ interface Wire : Closeable {
     val input: InputStream
     val output: OutputStream
 
+    /** Whether the laptop is beside this phone right now. */
+    fun isNear(): Boolean
+
     /** From here on a silent laptop is normal, because a person is deciding. */
     fun waitForPerson()
 }
@@ -118,6 +121,7 @@ class Approver(private val context: Context) {
     }
 
     private fun ask(wire: Wire, channel: Channel, pending: Pending): JSONObject {
+        if (needsNear(pending.json) && !wire.isNear()) return JSONObject().put("t", "deny").put("why", "far")
         if (!Pending.current.compareAndSet(null, pending)) return JSONObject().put("t", "deny").put("why", "busy")
         try {
             if (!Settings.canDrawOverlays(context) && !notifications.areNotificationsEnabled()) {
@@ -164,6 +168,10 @@ class Approver(private val context: Context) {
 
     companion object {
         const val TAG = "KDE/Approve"
+
+        /** Only opening the lock screen may be asked for from farther away. */
+        internal fun needsNear(request: JSONObject) = request.optString("service") != "unlock"
+
         private const val CHANNEL_ID = "approve"
         private const val NOTIFICATION_ID = 0x5D0
     }

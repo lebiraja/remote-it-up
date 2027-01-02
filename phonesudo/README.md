@@ -21,8 +21,9 @@ Typing the password takes the popup off the phone. Ctrl-C cancels.
    box opens; an approval unlocks the session through logind. There is no laptop daemon.
 2. It finds the phone: last addresses, the default gateway (phone hotspot), mDNS, or `adb forward` over a cable.
 3. It sends the exact command and a one-time nonce, encrypted with a key only the two devices have.
-4. The phone shows the command in the system fingerprint sheet. A fingerprint unlocks a Keystore key for one signature over that request.
-5. The laptop verifies the signature. Anything else leaves the password prompt as it was.
+4. The phone approves `sudo` only near the laptop: linked by Bluetooth, on the cable, or the laptop on its hotspot.
+5. The phone shows the command in the system fingerprint sheet. A fingerprint unlocks a Keystore key for one signature over that request.
+6. The laptop verifies the signature. Anything else leaves the password prompt as it was.
 
 The phone app waits in a blocked `accept()`: no polling, keepalives or held locks.
 
@@ -35,6 +36,7 @@ The password works from the first moment in every case below.
 | Case | What happens |
 |---|---|
 | Phone off, out of range or on another network | Plain password prompt. It keeps looking for 25 s and adds "or touch your phone" if the phone appears |
+| Same Wi-Fi, but Bluetooth is off or out of range | "phone: turn on its Bluetooth" in the prompt. It keeps asking for 25 s, so switching it on is enough. The lock screen does not need it |
 | Lid just opened, Wi-Fi still connecting | The lock screen keeps trying for 40 s |
 | Connection drops during a request | Noticed within about 10 s on both sides, then asked again |
 | Two sudos at once | The second waits for the first |

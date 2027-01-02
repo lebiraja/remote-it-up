@@ -2,6 +2,7 @@ add_definitions(-DTRANSLATION_DOMAIN=\"kdeconnect-core\")
 
 add_subdirectory(backends/lan)
 add_subdirectory(backends/loopback)
+add_subdirectory(backends/away)
 
 option(BLUETOOTH_ENABLED "Bluetooth support for kdeconnect" ON)
 if(BLUETOOTH_ENABLED)
@@ -34,6 +35,7 @@ target_sources(kdeconnectcore PRIVATE
     daemon.cpp
     device.cpp
     sslhelper.cpp
+    phoneauth.cpp
     core_debug.cpp
     notificationserverinfo.cpp
     openconfig.cpp

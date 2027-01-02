@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.kde.kdeconnect.ui.compose.KdeButton
 import org.kde.kdeconnect.ui.compose.KdeTheme
 import org.kde.kdeconnect.ui.compose.components.KdeBodyLargeText
 import org.kde.kdeconnect.ui.compose.components.KdeThemePreviews
@@ -31,13 +32,15 @@ fun DeviceErrorScreen(
     name: String,
     message: String,
     isRefreshing: Boolean,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onAway: (() -> Unit)? = null,
 ) {
     DeviceErrorScreenContent(
         name = name,
         message = message,
         isRefreshing = isRefreshing,
-        onRefresh = onRefresh
+        onRefresh = onRefresh,
+        onAway = onAway,
     )
 }
 
@@ -46,7 +49,8 @@ private fun DeviceErrorScreenContent(
     name: String,
     message: String,
     isRefreshing: Boolean,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onAway: (() -> Unit)? = null,
 ) {
     PullToRefreshBox(
         isRefreshing = isRefreshing,
@@ -66,6 +70,13 @@ private fun DeviceErrorScreenContent(
                     text = message,
                     modifier = Modifier.padding(top = 24.dp)
                 )
+                if (onAway != null) {
+                    KdeButton(
+                        onClick = onAway,
+                        text = stringResource(R.string.away_connect_from_anywhere),
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                }
             }
         }
     }

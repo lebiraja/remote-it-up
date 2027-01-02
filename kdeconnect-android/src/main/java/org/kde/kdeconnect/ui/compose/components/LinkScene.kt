@@ -51,16 +51,19 @@ enum class Route(@StringRes val label: Int) {
     WIFI(R.string.link_wifi),
     BLUETOOTH(R.string.link_bluetooth),
     BOTH(R.string.link_both),
+    AWAY(R.string.link_away),
     NONE(R.string.link_none);
 
     companion object {
         fun of(linkNames: Set<String>): Route {
             val bluetooth = "BluetoothLinkProvider" in linkNames
-            val network = linkNames.any { it != "BluetoothLinkProvider" }
+            val away = "AwayLinkProvider" in linkNames
+            val network = linkNames.any { it != "BluetoothLinkProvider" && it != "AwayLinkProvider" }
             return when {
                 network && bluetooth -> BOTH
                 network -> WIFI
                 bluetooth -> BLUETOOTH
+                away -> AWAY
                 else -> NONE
             }
         }

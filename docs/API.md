@@ -104,7 +104,7 @@ Same bytes over TCP 47123 and over the packet above. Source of truth: `phonesudo
 | `pair` | `pub`: `pub` public key, `name` phone name |
 | `auth`: request with `host`, `cmd`, `service` and a nonce | `shown` once visible, then `approve` with `sig`, or `deny` with `why` |
 
-`why` is one of `user`, `lockout`, `nokey`, `timeout`, `closed`.
+`why` is one of `user`, `lockout`, `nokey`, `noui`, `timeout`, `closed`, `cancelled`, `busy` or `far`. After `busy` and `far` the laptop asks again. `far`: only `service` `unlock` is answered without a sign that the laptop is beside the phone.
 `sig` is ECDSA P-256 with SHA-256 over `"phonesudo-approve-v1\0"` + the exact request bytes.
 
 ## Local socket

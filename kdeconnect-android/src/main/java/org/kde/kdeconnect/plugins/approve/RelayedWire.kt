@@ -12,7 +12,11 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /** A byte stream carried in packets. [send] gets each chunk to send, or null once this side closes. */
-class RelayedWire(private val idleSeconds: Long = 5, private val send: (ByteArray?) -> Unit) : Wire {
+class RelayedWire(
+    private val idleSeconds: Long = 5,
+    private val near: () -> Boolean = { false },
+    private val send: (ByteArray?) -> Unit,
+) : Wire {
     private val chunks = LinkedBlockingQueue<ByteArray>(MAX_CHUNKS)
     @Volatile private var patient = false
     @Volatile private var ended = false
@@ -27,6 +31,8 @@ class RelayedWire(private val idleSeconds: Long = 5, private val send: (ByteArra
         ended = true
         chunks.offer(END)
     }
+
+    override fun isNear() = near()
 
     override fun waitForPerson() {
         patient = true

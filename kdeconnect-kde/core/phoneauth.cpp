@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
  */
 
-#include "screenauth.h"
+#include "phoneauth.h"
 
 #include <QCryptographicHash>
 #include <QRandomGenerator>
@@ -31,12 +31,17 @@ static Key readKey(const QByteArray &der)
     return key;
 }
 
-bool ScreenAuth::isKey(const QByteArray &key)
+PhoneAuth::PhoneAuth(const QByteArray &purpose)
+    : m_purpose(purpose)
+{
+}
+
+bool PhoneAuth::isKey(const QByteArray &key)
 {
     return readKey(key) != nullptr;
 }
 
-QByteArray ScreenAuth::newChallenge(int validMs)
+QByteArray PhoneAuth::newChallenge(int validMs)
 {
     m_challenge.resize(32);
     QRandomGenerator::system()->fillRange(reinterpret_cast<quint32 *>(m_challenge.data()), m_challenge.size() / sizeof(quint32));
@@ -44,12 +49,12 @@ QByteArray ScreenAuth::newChallenge(int validMs)
     return m_challenge;
 }
 
-QByteArray ScreenAuth::message(const QByteArray &challenge, const QSslCertificate &laptop, const QSslCertificate &phone)
+QByteArray PhoneAuth::message(const QByteArray &purpose, const QByteArray &challenge, const QSslCertificate &laptop, const QSslCertificate &phone)
 {
-    return QByteArrayLiteral("remote-it-up screen v1\n") + challenge + laptop.digest(QCryptographicHash::Sha256) + phone.digest(QCryptographicHash::Sha256);
+    return "remote-it-up " + purpose + " v1\n" + challenge + laptop.digest(QCryptographicHash::Sha256) + phone.digest(QCryptographicHash::Sha256);
 }
 
-bool ScreenAuth::check(const QByteArray &key, const QByteArray &signature, const QSslCertificate &laptop, const QSslCertificate &phone)
+bool PhoneAuth::check(const QByteArray &key, const QByteArray &signature, const QSslCertificate &laptop, const QSslCertificate &phone)
 {
     const QByteArray challenge = std::exchange(m_challenge, {});
     if (challenge.isEmpty() || m_valid.hasExpired() || laptop.isNull() || phone.isNull()) {
@@ -57,7 +62,7 @@ bool ScreenAuth::check(const QByteArray &key, const QByteArray &signature, const
     }
     const Key parsed = readKey(key);
     const std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> context(EVP_MD_CTX_new(), &EVP_MD_CTX_free);
-    const QByteArray signedBytes = message(challenge, laptop, phone);
+    const QByteArray signedBytes = message(m_purpose, challenge, laptop, phone);
     return parsed && context && EVP_DigestVerifyInit(context.get(), nullptr, EVP_sha256(), nullptr, parsed.get()) == 1
         && EVP_DigestVerify(context.get(),
                             reinterpret_cast<const unsigned char *>(signature.constData()),

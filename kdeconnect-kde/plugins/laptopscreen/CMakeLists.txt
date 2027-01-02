@@ -1,4 +1,4 @@
-kdeconnect_add_plugin(kdeconnect_laptopscreen SOURCES laptopscreenplugin.cpp screenauth.cpp screensession.cpp)
+kdeconnect_add_plugin(kdeconnect_laptopscreen SOURCES laptopscreenplugin.cpp screensession.cpp)
 target_compile_definitions(kdeconnect_laptopscreen PRIVATE SCREEN_HELPER="${KDE_INSTALL_FULL_LIBEXECDIR}/remote-it-up-screen")
 target_link_libraries(kdeconnect_laptopscreen
     kdeconnectcore

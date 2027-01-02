@@ -1,7 +1,7 @@
 # Architecture
 
 ## Overview
-A phone app and a laptop service, both forks of KDE Connect, talk directly over Wi-Fi and Bluetooth. A separate root helper on the laptop asks the phone for fingerprint approval of `sudo` and screen unlock. There is no server. The actors are one person, one laptop and one phone.
+A phone app and a laptop service, both forks of KDE Connect, talk directly over Wi-Fi and Bluetooth. A separate root helper on the laptop asks the phone for fingerprint approval of `sudo` and screen unlock. There is no server, except a relay of your own if you set up [Away](away/README.md). The actors are one person, one laptop and one phone.
 
 ## Tech stack
 - Phone: Kotlin, Compose and XML views, Android Keystore, BiometricPrompt. minSdk 31
@@ -47,10 +47,14 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 1. PAM starts `phonesudo`. The password prompt is usable from the first moment.
 2. The helper looks for the phone on the service's sockets, last known addresses, the default gateway, mDNS and USB.
 3. It sends the exact command and a one-time nonce, encrypted with AES-256-GCM.
-4. The phone shows the command. A fingerprint unlocks a P-256 key for one signature over that request.
-5. The helper verifies the signature. For `sudo` PAM succeeds; for the lock screen it calls `loginctl activate` and `unlock-session`.
+4. The phone checks that the laptop is near: a live Bluetooth link to it, the USB cable, or a connection over the phone's own hotspot (`Proximity.kt`). The same Wi-Fi is not enough. Unlocking the screen skips this check.
+5. The phone shows the command. A fingerprint unlocks a P-256 key for one signature over that request.
+6. The helper verifies the signature. For `sudo` PAM succeeds; for the lock screen it calls `loginctl activate` and `unlock-session`.
 
 `kdeconnectd` relays bytes it cannot read or forge. It can drop an approval, not make one.
+
+### Away: from other networks
+Optional. The laptop's carrier (`away/carrier`, user unit `remote-it-up-away`) and the phone's (`away/Carrier.kt`) both call the relay (`away/relay`, a Cloudflare Worker). Inside runs TLS 1.3 with the pairing certificates, split into streams for the link, the screen and files. `AwayLinkProvider` and `AwayLink` hand the link to KDE Connect only after the fingerprint, and `awayrules.cpp` and `AwayRules.kt` decide about every packet. The guardian (`away/guardian`) looks after the Wi-Fi and is off by default. Start at [away/README.md](away/README.md), the contract is [away/protocol.md](away/protocol.md).
 
 ### Bluetooth and walk-away lock
 - The laptop calls phones BlueZ already knows, 3 s after a change and then less and less often, up to every 5 minutes. It never scans.

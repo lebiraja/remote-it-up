@@ -4,6 +4,7 @@
 import GLib from 'gi://GLib';
 import System from 'system';
 
+import {awayView, since} from './remote-it-up@lebi/awayview.js';
 import {cropBehind} from './remote-it-up@lebi/backdrop.js';
 import {barTop, cornerAt, fit, revealsBar} from './remote-it-up@lebi/frame.js';
 import {length, parseDone, parseNotes, parseTodos, when} from './remote-it-up@lebi/notes.js';
@@ -49,4 +50,21 @@ same('twelve hours', when(at(2026, 1, 1, 0, 5), {now, twelve: true}), '12:05 AM'
 same('yesterday was last year', when(at(2025, 12, 31, 23, 50), {now}), 'Yesterday');
 same('another year', when(at(2025, 12, 12, 9, 0), {now}), '12 Dec 2025');
 same('lengths', [20000, 240000, 3780000].map(length), ['under 1 min', '4 min', '1 h 3 min']);
+const away = {configured: true, enabled: true, state: 'waiting', deviceName: 'Pixel', open: false, since: at(2026, 1, 1, 0, 5)};
+const view = more => awayView({...away, ...more}, {now});
+same('away is not shown', [awayView(null), view({configured: false}), view({enabled: false}), view({state: 'off'}), awayView({})], [null, null, null, null, null]);
+same('away waiting', view({}), {level: 'alone', icon: 'network-server-symbolic', title: 'Away is on', detail: ['No phone is connected', 'since 00:05'],
+    what: 'A private connection between the owner\'s own two devices', items: ['off']});
+const linked = view({state: 'connected'});
+const opened = view({state: 'connected', open: true});
+same('away connected', [linked.level, linked.title, linked.detail, linked.items], ['connected', 'Pixel is connected from far away', ['since 00:05'], ['hangUp', 'off']]);
+same('away open', [opened.level, opened.detail], ['open', ['It can see and change things on this laptop', 'since 00:05']]);
+same('away icons differ', new Set([view({}).icon, linked.icon, opened.icon]).size, 3);
+same('away, open without a phone is not open', [view({open: true}).level, view({open: true}).items], ['alone', ['off']]);
+same('away without a name', view({state: 'connected', deviceName: ''}).title, 'The phone is connected from far away');
+same('away, every state has words', ['connecting', 'offline', 'refused', 'limit', 'not-set-up'].map(state => view({state}).detail[0]),
+    ['Connecting', 'This laptop cannot reach the relay', 'The relay refused this laptop', 'The relay takes no more calls for now', 'The setup is not complete']);
+same('away, a state from later', [view({state: 'new', since: 0}).title, view({state: 'new', since: 0}).detail], ['Away is on', []]);
+same('since another day, and twelve hours', [since(at(2025, 12, 31, 23, 50), {now}), since(at(2026, 1, 1, 14, 5), {now, twelve: true}), since(0)],
+    ['since 31 Dec, 23:50', 'since 2:05 PM', '']);
 System.exit(failed ? 1 : 0);

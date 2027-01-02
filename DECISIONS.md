@@ -62,8 +62,14 @@ No grace time after a session. Only a dropped connection of the same session may
 ## 2026-12-31 Laptop screen: one tap, no fingerprint for each session
 Replaces "a fingerprint for every session" of the same day. Lebi wants it to open like `mirrored`. The laptop still asks once, and the phone still signs each start with its Keystore key, which only works while the phone is unlocked. The price: whoever holds the unlocked phone can control the unlocked laptop. Unlocking the laptop and `sudo` keep the fingerprint.
 
+## 2026-12-31 `sudo` is approved only near the laptop
+A shared Wi-Fi can span a campus, so it no longer counts as near. Bluetooth, the cable or the phone's hotspot does. The phone decides, not the laptop. Lebi accepts the price: with Bluetooth off on a shared Wi-Fi, only the password works.
+
 ## 2026-12-31 Other networks go through Lebi's own Cloudflare Mesh
 Changes "no relay, no server, no account". Lebi chose it over an own server and over Tailscale: nothing to rent or look after, and it works over port 443. The price: no direct path, a second app on the phone, a company in between, and terms that could change. Our own encryption stays inside, and the code only knows an interface and an address, so the way in can be replaced.
 
 ## 2026-12-31 An own relay on a subdomain, instead of Cloudflare Mesh
 Replaces the Mesh decision of the same day. Lebi's idea: use a subdomain that only their phone can reach. No second app, no VPN slot, our app switches it on and off, and port 443 is enough. The price: we write the relay and the carrier. A client certificate guards the door, TLS between the paired devices guards the content.
+
+## 2027-01-02 Away opens with one fingerprint, and only a broken line may return without one
+KDE Connect learns about the connection only after the fingerprint, so nothing of it can act before. The price: "free" features such as locking the laptop need the finger too. A call that is started anew always needs it. Only a call whose line broke may come back for 60 s, and the phone has to say so.

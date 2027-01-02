@@ -1,5 +1,35 @@
 # Status
 
+## [2027-01-02 14:20] — Away and "`sudo` only near" are merged
+**What:** PR #41 merged with Lebi's approval. It contains PR #36. All merged branches are deleted, here and on GitHub. `SECURITY.md` and `docs/architecture.md` now cover Away.
+**Why:** Lebi tried Away on the real phone and it works.
+**State:** Code is the same as in the last full test run. `sudo` with Bluetooth off was not tried on the real phone. The old branches are in a git bundle on the laptop.
+**Next:** A button to switch Away on, then picture steps for a slow line.
+
+## [2027-01-02 14:00] — Away works on the real phone
+**What:** Lebi used the laptop from mobile data, with the laptop on another network, through the relay at Cloudflare. New: `docs/away/guide.md` for everyday use, and `docs/away/setup.md` as a full guide for anybody's own Cloudflare account, with example names.
+**Why:** Stage 2 of `docs/away/`.
+**State:** Seen in the laptop's log: call to open in 3 s including the finger, two screen sessions, unlocking from away, hanging up and signing in again. Lebi says everything works. Not tried: a campus network, a slow line, 30 minutes at a stretch, the guardian on a real Wi-Fi, the sign in the real top bar (the installed extension is older).
+**Next:** Lebi's OK to merge PR #41. Then a button to switch Away on, and picture steps for a slow line.
+
+## [2027-01-02 13:10] — The relay is online, and both devices have the new version
+**What:** Relay deployed on its subdomain, certificate rule in place, laptop's certificate signed. New package on the laptop, new app on the phone.
+**Why:** Stage 0 and steps 3 to 8 of `docs/away/setup.md`.
+**State:** Tried from the laptop: no certificate and a foreign one are stopped by Cloudflare's rule, the laptop's own gets through to the relay. The relay still refuses everybody, because its settings wait for the phone's certificate. Nothing of Away was used on the real phone yet.
+**Next:** Set up Away on the phone, sign its certificate, open the relay, then try it on mobile data.
+
+## [2027-01-02 12:50] — Away works from end to end, on an emulator
+**What:** The phone's and the laptop's side of Away: setup, two Keystore keys, sign-in by fingerprint, the rules, the page, files from the laptop, the laptop's screen through the relay, a guardian for the Wi-Fi.
+**Why:** Stages 2 to 5 of `docs/away/`.
+**State:** Tried with the real app on an emulator, the real service, carrier and relay code, and a stand-in for Cloudflare's door that asks for certificates. Works: setup, wrong and right finger, files both ways with equal checksums, a 40 MB file over a cut, screen, touch and typing, Wi-Fi to mobile data and back. 20 laptop suites and 239 phone tests pass. Not tried: Cloudflare itself, a real phone, a slow line, the sign in a real GNOME, the guardian on a real Wi-Fi. One open question: the very first picture on a fresh test desktop was incomplete, and it did not happen again.
+**Next:** Lebi's approval, then the real phone and `docs/away/setup.md`.
+
+## [2026-12-31 21:47] — `sudo` is approved only when the laptop is near
+**What:** The phone wants a live Bluetooth link, the USB cable or its own hotspot before it shows a `sudo` request. Before, any private address was enough. The laptop says "turn on its Bluetooth" and keeps asking for 25 s. Unlocking the screen is unchanged.
+**Why:** Stage 1 of `docs/away/`. On a campus Wi-Fi another building counted as near.
+**State:** 208 phone tests and 8 helper tests pass. The refusal is tested end to end with a stand-in laptop. The interface name of the real phone's hotspot was read and fits. Not tried on the real phone, not installed, not merged.
+**Next:** Lebi tries it and approves the PR.
+
 ## [2026-12-31 22:01] — Relay merged, pause until January
 **What:** PR #39 merged with Lebi's approval. Work goes on on 4 or 5 January 2027.
 **Why:** The next steps need the campus Wi-Fi and Lebi.

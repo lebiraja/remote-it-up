@@ -189,6 +189,9 @@ fn find_phone(cfg: &Config, key: [u8; 32], stop: &mut dyn FnMut() -> bool) -> Op
 
 // --- approval ---------------------------------------------------------------
 
+/// The phone only approves `sudo` when Bluetooth, a cable or its hotspot shows that it is near.
+const FAR: &str = "the phone cannot tell that it is near, its Bluetooth may be off";
+
 #[derive(Debug, PartialEq)]
 enum Outcome {
     Approved,
@@ -248,6 +251,8 @@ fn ask(c: Channel, phone_key: &VerifyingKey, what: Value, stop: &mut dyn FnMut()
         let why = match reply["why"].as_str() {
             // Another sudo is on screen, or one whose connection just died.
             Some("busy") => return Outcome::Lost("phone busy".into()),
+            // Bluetooth may still be connecting, or is switched on now.
+            Some("far") => return Outcome::Lost(FAR.into()),
             Some("lockout") => "too many wrong fingers, unlock the phone with its PIN first",
             Some("nokey") => "fingerprints changed, run: sudo phonesudo pair",
             Some("noui") => "allow notifications or display over other apps for Phone Sudo",
@@ -377,7 +382,7 @@ fn approve(cfg: &mut Config, mut what: Value, window: Duration, stop: &mut dyn F
                     }
                     Outcome::Stopped => return false,
                     Outcome::Lost(w) => {
-                        status("");
+                        status(if w == FAR { " (phone: turn on its Bluetooth)" } else { "" });
                         why = w;
                     }
                 }
@@ -764,6 +769,7 @@ mod tests {
     fn only_a_users_answer_is_final() {
         let why = |w: &'static str| run(move |_, _| json!({"t": "deny", "why": w}), [1; 32]).unwrap();
         assert!(matches!(why("busy"), Outcome::Lost(_)));
+        assert_eq!(why("far"), Outcome::Lost(FAR.into()));
         for w in ["user", "lockout", "nokey", "noui", "something new"] {
             assert!(matches!(why(w), Outcome::Denied(_)), "{w}");
         }

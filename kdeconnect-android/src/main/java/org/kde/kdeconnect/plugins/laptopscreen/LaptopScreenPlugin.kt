@@ -12,6 +12,7 @@ import android.os.Looper
 import android.util.Base64
 import android.util.Log
 import org.kde.kdeconnect.NetworkPacket
+import org.kde.kdeconnect.away.AwayManager
 import org.kde.kdeconnect.helpers.security.SslHelper
 import org.kde.kdeconnect.plugins.Plugin
 import org.kde.kdeconnect.plugins.PluginFactory.LoadablePlugin
@@ -46,8 +47,9 @@ class LaptopScreenPlugin : Plugin() {
                 }
 
                 override fun connect(door: ScreenSession.Door, events: ScreenSession.Events): ScreenSession.Connection? {
-                    val address = device.lanAddress ?: return null
-                    return RdpConnection(context, door, InetSocketAddress(address, door.port), device.certificate, events).also { it.start() }
+                    val address = device.lanAddress?.let { InetSocketAddress(it, door.port) }
+                        ?: AwayManager.of(context).address(device.deviceId, door.port) ?: return null
+                    return RdpConnection(context, door, address, device.certificate, events).also { it.start() }
                 }
             },
             ::after,

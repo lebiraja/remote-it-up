@@ -1,0 +1,9 @@
+set(backends_kdeconnect_SRCS
+    ${backends_kdeconnect_SRCS}
+    backends/away/awayrules.cpp
+    backends/away/awaydoor.cpp
+    backends/away/awaydevicelink.cpp
+    backends/away/awaylinkprovider.cpp
+    backends/away/laptopstate.cpp
+    PARENT_SCOPE
+)

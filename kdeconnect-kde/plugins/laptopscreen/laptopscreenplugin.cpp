@@ -20,6 +20,7 @@
 #include <QUdpSocket>
 
 #include "plugin_laptopscreen_debug.h"
+#include <core/backends/away/awaylinkprovider.h>
 #include <core/device.h>
 #include <core/kdeconnectconfig.h>
 
@@ -178,7 +179,13 @@ bool LaptopScreenPlugin::findAddresses()
 {
     m_phone = device()->getLocalIpAddress();
     if (m_phone.isNull()) {
-        return false;
+        // Through the relay the phone arrives at loopback, from our own carrier. The gate still checks who it is.
+        const auto away = AwayLinkProvider::instance();
+        if (!away || !away->open() || !away->knows(device()->id())) {
+            return false;
+        }
+        m_phone = m_local = QHostAddress(QHostAddress::LocalHost);
+        return true;
     }
     // Connecting UDP sends nothing. It tells which of our addresses faces the phone.
     QUdpSocket probe;
@@ -240,7 +247,7 @@ void LaptopScreenPlugin::ask(const NetworkPacket &np)
         return;
     }
     m_offeredKey = QByteArray::fromBase64(np.get<QString>(QStringLiteral("key")).toLatin1());
-    if (!ScreenAuth::isKey(m_offeredKey)) {
+    if (!PhoneAuth::isKey(m_offeredKey)) {
         m_offeredKey.clear();
         sendEnd(QStringLiteral("bad-signature"));
         return;

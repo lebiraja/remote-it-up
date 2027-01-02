@@ -1,6 +1,6 @@
 # Remote It Up
 
-Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetooth or USB. No server, no account.
+Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetooth or USB. No server, no account. If you want, also from other networks, through a small relay in your own Cloudflare account.
 
 ![Laptop page on the phone](design/phone-dark.png) ![Media page](design/media-dark.png)
 
@@ -13,6 +13,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 - Notes and recordings from Edge Notes, copied to the laptop.
 - Touchpad and keyboard, media and speakers, clipboard, files both ways, notifications, SMS, saved commands, slide clicker.
 - Bluetooth takes over when Wi-Fi drops.
+- **Away**, optional: the laptop's screen and files from another network, after a fingerprint. [How to use it](docs/away/guide.md), [how to set it up](docs/away/setup.md).
 
 ## Before you use it
 - **Experimental.** It adds a module to PAM, which decides who gets `sudo` and past the lock screen. No independent person has reviewed it. Keep a root shell open the first time you run `sudo phonesudo enable`, and read [SECURITY.md](SECURITY.md).
@@ -29,6 +30,7 @@ Phone and laptop, linked while they are near each other. Wi-Fi, hotspot, Bluetoo
 | `kdeconnect-kde/` | Laptop service and app, a fork of KDE Connect |
 | `phonesudo/laptop/` | Root helper and PAM module for fingerprint approval |
 | `phonesudo/android/` | The first, separate phone app. Replaced by `plugins/approve`, kept for reference |
+| `away/` | The relay for Cloudflare, the laptop's line to it, and a guardian for its Wi-Fi |
 | `mirror/` | `mirrored`, the script behind mirroring and the webcam |
 | `gnome/` | GNOME extension: the phone panel and the notes on the desktop |
 | `package/` | One Arch package for the whole laptop side |

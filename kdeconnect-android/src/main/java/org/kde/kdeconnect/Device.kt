@@ -91,6 +91,9 @@ class Device private constructor(
     /** The device's address on the network we share with it, or null if there is only Bluetooth. */
     val lanAddress: InetAddress? get() = links.firstNotNullOfOrNull { (it as? LanLink)?.address }
 
+    /** Our own address on that network. */
+    val lanLocalAddress: InetAddress? get() = links.firstNotNullOfOrNull { (it as? LanLink)?.localAddress }
+
     /**
      * Same as [name], but observable, so the UI can follow renames of the remote device.
      */

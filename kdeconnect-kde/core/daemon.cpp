@@ -23,6 +23,9 @@
 #endif
 
 #include "backends/devicelink.h"
+#ifdef Q_OS_LINUX
+#include "backends/away/awaylinkprovider.h"
+#endif
 #include "backends/lan/lanlinkprovider.h"
 #include "backends/linkprovider.h"
 #include "backends/loopback/loopbacklinkprovider.h"
@@ -81,6 +84,10 @@ void Daemon::init()
     } else {
         d->m_linkProviders.insert(new LanLinkProvider(false, disabledLinkProviders.contains(QStringLiteral("lan"))));
         qCDebug(KDECONNECT_CORE) << "Constructed LanLinkProvider Backend";
+#ifdef Q_OS_LINUX
+        d->m_linkProviders.insert(new AwayLinkProvider());
+        qCDebug(KDECONNECT_CORE) << "Constructed AwayLinkProvider Backend";
+#endif
 #ifdef KDECONNECT_BLUETOOTH
         d->m_linkProviders.insert(new BluetoothLinkProvider(disabledLinkProviders.contains(QStringLiteral("bluetooth"))));
         qCDebug(KDECONNECT_CORE) << "Constructed BluetoothLinkProvider Backend";
