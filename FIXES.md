@@ -1,5 +1,10 @@
 # Fixes
 
+## 2027-01-02 Away said "This phone has no internet" on a phone with internet
+- Cause: a relay that is not found, for example while a network still remembers that the name did not exist, counted as no internet.
+- Fix: Android is asked whether the network reaches the internet. If it does, the relay is what does not answer.
+- Test: `CarrierProblemTest`, which fails without the fix.
+
 ## 2027-01-02 After "Hang up", the next call from away needed no fingerprint
 - Cause: the phone's goodbye got lost in three places: the phone cancelled the line with the goodbye still waiting, the carrier dropped the connection before reading it, and did not tell the service. So it looked like a broken line, which may return for 60 s. Found before any release.
 - Fix: all three, and a call now says whether its line broke. A new one always needs a finger, whatever got lost.

@@ -18,6 +18,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -42,6 +43,8 @@ internal class Carrier(
     private val client: OkHttpClient,
     private val pairing: Pairing,
     private val events: Events,
+    /** Whether Android reached the internet on the network in use */
+    private val online: () -> Boolean = { false },
 ) {
     class Pairing(val key: PrivateKey, val own: Certificate, val laptop: Certificate, val ownId: String, val laptopId: String)
 
@@ -211,16 +214,7 @@ internal class Carrier(
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
             val code = response?.code
             val body = if (code != null && code != 403 && code != 429) runCatching { response.peekBody(4096).string() }.getOrDefault("") else ""
-            mine(webSocket) {
-                failed(
-                    when {
-                        code == 403 -> AwayState.Problem.NOT_ALLOWED
-                        code == 429 || "1027" in body -> AwayState.Problem.DAILY_LIMIT
-                        t is UnknownHostException || t is java.net.ConnectException -> AwayState.Problem.NO_INTERNET
-                        else -> AwayState.Problem.RELAY_SILENT
-                    },
-                )
-            }
+            mine(webSocket) { failed(problemOf(code, body, t, online)) }
         }
     }
 
@@ -319,4 +313,12 @@ internal class Carrier(
         const val PATIENCE_S = 15L
         const val MAX_QUEUE = 32 * 1024L
     }
+}
+
+/** Why the call to the relay failed. [code] and [body] are what it answered, if it did. */
+internal fun problemOf(code: Int?, body: String, t: Throwable, online: () -> Boolean): AwayState.Problem = when {
+    code == 403 -> AwayState.Problem.NOT_ALLOWED
+    code == 429 || "1027" in body -> AwayState.Problem.DAILY_LIMIT
+    (t is UnknownHostException || t is ConnectException) && !online() -> AwayState.Problem.NO_INTERNET
+    else -> AwayState.Problem.RELAY_SILENT
 }

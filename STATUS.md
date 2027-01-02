@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 13:49] — 0.8.1: version number, a wrong message, test tools
+**What:** The phone app shows the project's version. "No internet" only when there is none. `ws` in the relay's test tools is pinned to a version without known holes.
+**Why:** Left over from the first day with Away.
+**State:** 242 phone tests pass (3 more are skipped without the lab), and 22 relay tests. The laptop's code did not change.
+**Next:** 0.9.0: switch Away on with a button, and the laptop's screen on a slow line.
+
 ## [2027-01-02 13:43] — 0.8.0 installed, README rewritten
 **What:** Package 0.8.0 and the newer GNOME extension are on the laptop. The phone already had the newest app. The README covers everything there is now. `docs/build.md` names the two Away programs that have to be built before packing.
 **Why:** Asked for by Lebi.
