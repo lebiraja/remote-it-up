@@ -7,7 +7,7 @@ Nothing blocks work right now.
 - Run `tools/away-check` on the campus Wi-Fi (since 2026-12-31).
 - Try PR #36 (`sudo` only near) on the real phone and approve it (since 2026-12-31).
 - Review and approve Away (since 2027-01-02). It touches keys and sign-in, so it is not merged.
-- Choose the subdomain for the relay and sign in to Cloudflare, `docs/away/setup.md` (since 2026-12-31).
+- Press "Set up" in Away on the phone and "Allow" on the laptop (since 2027-01-02). Then the phone's certificate can be signed.
 - Check that the notes arrive and how the mirrored screen looks.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.

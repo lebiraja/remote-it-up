@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 13:10] — The relay is online, and both devices have the new version
+**What:** Relay deployed on its subdomain, certificate rule in place, laptop's certificate signed. New package on the laptop, new app on the phone.
+**Why:** Stage 0 and steps 3 to 8 of `docs/away/setup.md`.
+**State:** Tried from the laptop: no certificate and a foreign one are stopped by Cloudflare's rule, the laptop's own gets through to the relay. The relay still refuses everybody, because its settings wait for the phone's certificate. Nothing of Away was used on the real phone yet.
+**Next:** Set up Away on the phone, sign its certificate, open the relay, then try it on mobile data.
+
 ## [2027-01-02 12:50] — Away works from end to end, on an emulator
 **What:** The phone's and the laptop's side of Away: setup, two Keystore keys, sign-in by fingerprint, the rules, the page, files from the laptop, the laptop's screen through the relay, a guardian for the Wi-Fi.
 **Why:** Stages 2 to 5 of `docs/away/`.

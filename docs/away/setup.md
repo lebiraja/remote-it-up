@@ -15,7 +15,7 @@ Lebi signs in to Cloudflare by hand. No password, token or private key goes thro
 | 4 | Lebi | `npx wrangler login` in `away/relay/`, in the browser | |
 | 5 | *Tool* | Makes the laptop's key and signing request. The phone makes its own in its Keystore | No key leaves its device |
 | 6 | Lebi | Dashboard, SSL/TLS, Client Certificates: sign both requests, and add the subdomain to the list of names that ask for a certificate | Two certificates |
-| 7 | Lebi | Dashboard, Security rules: on this subdomain, block every request without a verified certificate | **Only this subdomain** in the rule, or the other sites close too |
+| 7 | Lebi | Dashboard, Security rules: on this subdomain, block every request without a verified certificate, **and with a revoked one**: Cloudflare still calls those verified. `(http.host eq "<subdomain>" and (not cf.tls_client_auth.cert_verified or cf.tls_client_auth.cert_revoked))` | **Only this subdomain** in the rule, or the other sites close too |
 | 8 | *Tool* | Puts the two fingerprints into the relay's secret settings and deploys it | |
 | 9 | *Tool* | Tries the door: without a certificate, and with a foreign one. Then with each device | First two refused, last two let in |
 
