@@ -60,6 +60,9 @@ if (LINUX)
     ecm_add_test(notesstoretest.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesstoretest LINK_LIBRARIES Qt::Core Qt::Test)
     ecm_add_test(notestodostest.cpp ../app/notes/notestodos.cpp ../plugins/notes/notesstore.cpp TEST_NAME notestodostest LINK_LIBRARIES Qt::Core Qt::Qml Qt::Test)
     ecm_add_test(notesplugintest.cpp testdevice.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesplugintest LINK_LIBRARIES ${kdeconnect_libraries})
+    ecm_add_test(laptopfilesplugintest.cpp testdevice.cpp ../plugins/laptopfiles/safefolder.cpp
+        TEST_NAME laptopfilesplugintest LINK_LIBRARIES ${kdeconnect_libraries})
+    add_dependencies(laptopfilesplugintest kdeconnect_laptopfiles)
     ecm_add_test(awaylinktest.cpp ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
         TEST_NAME awaylinktest LINK_LIBRARIES ${kdeconnect_libraries} OpenSSL::Crypto)
     target_include_directories(awaylinktest PRIVATE ${PROJECT_BINARY_DIR}/core ${PROJECT_SOURCE_DIR}/core ${PROJECT_SOURCE_DIR})
