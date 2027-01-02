@@ -4,7 +4,7 @@
 import GLib from 'gi://GLib';
 import System from 'system';
 
-import {awayView, since} from './remote-it-up@lebi/awayview.js';
+import {awaySwitch, awayView, since} from './remote-it-up@lebi/awayview.js';
 import {cropBehind} from './remote-it-up@lebi/backdrop.js';
 import {barTop, cornerAt, fit, revealsBar} from './remote-it-up@lebi/frame.js';
 import {length, parseDone, parseNotes, parseTodos, when} from './remote-it-up@lebi/notes.js';
@@ -53,6 +53,9 @@ same('lengths', [20000, 240000, 3780000].map(length), ['under 1 min', '4 min', '
 const away = {configured: true, enabled: true, state: 'waiting', deviceName: 'Pixel', open: false, since: at(2026, 1, 1, 0, 5)};
 const view = more => awayView({...away, ...more}, {now});
 same('away is not shown', [awayView(null), view({configured: false}), view({enabled: false}), view({state: 'off'}), awayView({})], [null, null, null, null, null]);
+same('no switch before the setup', [awaySwitch(null), awaySwitch({}), awaySwitch({...away, configured: false})], [null, null, null]);
+same('switch', [{enabled: false, state: 'off'}, {}, {state: 'connected'}, {state: 'offline'}, {state: 'new'}].map(more => awaySwitch({...away, ...more})),
+    [{on: false, text: 'Off'}, {on: true, text: 'Ready for your phone'}, {on: true, text: 'Phone connected'}, {on: true, text: 'This laptop cannot reach the relay'}, {on: true, text: 'On'}]);
 same('away waiting', view({}), {level: 'alone', icon: 'network-server-symbolic', title: 'Away is on', detail: ['No phone is connected', 'since 00:05'],
     what: 'A private connection between the owner\'s own two devices', items: ['off']});
 const linked = view({state: 'connected'});

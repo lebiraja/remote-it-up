@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier as Ui
@@ -63,9 +64,16 @@ import org.kde.kdeconnect.ui.compose.KdeTheme
 import org.kde.kdeconnect.ui.compose.PlexMono
 import org.kde.kdeconnect_tp.R
 
-class BarState(val keyboard: Boolean, val onlyLook: Boolean, val asTouchpad: Boolean, val crowded: Boolean)
+class BarState(
+    val keyboard: Boolean,
+    val onlyLook: Boolean,
+    val asTouchpad: Boolean,
+    val crowded: Boolean,
+    val saving: Boolean,
+    val traffic: Traffic,
+)
 
-enum class BarButton { KEYBOARD, MODE, LOOK, LOCK, END }
+enum class BarButton { KEYBOARD, MODE, LOOK, SAVE, LOCK, END }
 
 /** Dark whatever the phone uses: a white page around a picture is hard to look at. */
 @Composable
@@ -91,17 +99,30 @@ fun LaptopScreenUi(
         AndroidView({ screen }, Ui.fillMaxSize())
         if (shown) {
             Controls(screen.typing, bar, onPress)
-            if (state is ScreenSession.State.Returning) {
-                Surface(
-                    Ui.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(12.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text(stringResource(R.string.screen_returning), Ui.padding(horizontal = 16.dp, vertical = 10.dp))
+            val slow = bar.traffic.slow
+            var saySlow by remember { mutableStateOf(false) }
+            var said by rememberSaveable { mutableStateOf(false) } // a line in between changes its mind often
+            LaunchedEffect(slow) {
+                if (slow && !said) {
+                    said = true
+                    saySlow = true
+                    delay(5000)
                 }
+                saySlow = false
             }
+            val place = Ui.align(Alignment.TopCenter)
+            if (state is ScreenSession.State.Returning) Sign(R.string.screen_returning, place)
+            else if (saySlow) Sign(R.string.screen_slow, place)
         } else {
             Status(state, laptop, onHelp)
         }
+    }
+}
+
+@Composable
+private fun Sign(@StringRes text: Int, place: Ui) {
+    Surface(place.windowInsetsPadding(WindowInsets.displayCutout).padding(12.dp), shape = RoundedCornerShape(10.dp)) {
+        Text(stringResource(text), Ui.padding(horizontal = 16.dp, vertical = 10.dp))
     }
 }
 
@@ -184,7 +205,11 @@ private fun Controls(typing: Typing, state: BarState, onPress: (BarButton) -> Un
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     val buttons = @Composable { BarButtons(state, press) }
-                    if (wide) Column(Ui.padding(4.dp)) { buttons() } else Row(Ui.padding(4.dp)) { buttons() }
+                    if (wide) {
+                        Column(Ui.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) { buttons() }
+                    } else {
+                        Row(Ui.padding(4.dp), verticalAlignment = Alignment.CenterVertically) { buttons() }
+                    }
                 }
             } else {
                 val label = stringResource(R.string.screen_bar_show)
@@ -218,8 +243,36 @@ private fun BarButtons(state: BarState, onPress: (BarButton) -> Unit) {
         ) { onPress(BarButton.MODE) }
     }
     if (!narrow) BarIcon(R.drawable.riu_eye, if (state.onlyLook) R.string.screen_bar_control else R.string.screen_bar_look, state.onlyLook) { onPress(BarButton.LOOK) }
+    if (!narrow) SaveButton(state) { onPress(BarButton.SAVE) }
     if (!narrow) BarIcon(R.drawable.riu_lock, R.string.power_lock) { onPress(BarButton.LOCK) }
     BarIcon(R.drawable.riu_close, R.string.screen_bar_end) { onPress(BarButton.END) }
+}
+
+/** With what this visit has used so far below it */
+@Composable
+private fun SaveButton(state: BarState, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val tint = if (state.saving) colors.primary else colors.onSurface
+    Column(
+        Ui.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onClick),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painterResource(R.drawable.riu_gauge),
+            stringResource(if (state.saving) R.string.screen_bar_save_off else R.string.screen_bar_save),
+            Ui.size(20.dp),
+            tint = tint,
+        )
+        Text(
+            stringResource(R.string.screen_used, state.traffic.megabytes),
+            color = if (state.saving) tint else colors.onSurfaceVariant,
+            fontFamily = PlexMono,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            maxLines = 1,
+        )
+    }
 }
 
 @Composable

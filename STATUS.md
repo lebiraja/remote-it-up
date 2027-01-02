@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 14:24] — 0.9.0: a button for Away, and the laptop's screen on a slow line
+**What:** "Away" on the GNOME desktop panel switches it on and off. On a slow line the phone pauses the laptop's output and asks for one picture at a time. New in the bar: "Save data" and the data used.
+**Why:** The two parts of Away that were missing most in daily use.
+**State:** Measured on an emulator through the whole Away path, full-screen scrolling, in ms behind the laptop, before and after: 8 Mbit/s 3820 and 233, 4 Mbit/s 9295 and 600, 2 Mbit/s 16264 and 1371, 1 Mbit/s 23334 and 2592. Without a limit it stays at 13 pictures a second or comes back to that. Save data: 1200 down to 51 kB/s. The last change always arrived. 244 phone tests pass (3 more are skipped without the lab), the simulation in `pace_test.c`, 38 extension checks. The button was clicked in a headless GNOME. Not tried: a real phone, a real slow line.
+**Next:** Install on both devices, then sound and picture quality (#28).
+
 ## [2027-01-02 13:49] — 0.8.1: version number, a wrong message, test tools
 **What:** The phone app shows the project's version. "No internet" only when there is none. `ws` in the relay's test tools is pinned to a version without known holes.
 **Why:** Left over from the first day with Away.

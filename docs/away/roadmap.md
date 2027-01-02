@@ -10,7 +10,7 @@ Each stage is useful alone, is its own small set of PRs, and ends with a yes or 
 | **2** | **Away** | Carrier on both sides, place of a link, the rights table, fingerprint permission, Away page, state card, sign in the laptop's top bar, "Ready to leave", time limits, all messages | Lebi's phone on mobile data for 30 minutes |
 | **3** | **Guardian** | Reconnect, stay awake, sign in to the network, log | Router switched off for 1, 10 and 60 minutes: back each time without a hand. Three days on the charger, with one power cut |
 | **4** | **Files** | Laptop files, resume, outbox | 1 GB each way with 5 breaks, checksums equal |
-| **5** | **Screen from away** | Picture steps, going on after a break, lock at the end, private screen | 30 minutes from class, with one dead spot |
+| **5** | **Screen from away** | Fewer pictures on a slow line, going on after a break, lock at the end, private screen | 30 minutes from class, with one dead spot |
 | **6** | **Phone left behind** | "Left behind", its switches, `mirrored --away` over encrypted adb, notifications, SMS | Phone at home used from another network for a day |
 | **7** | **Comfort** | Commands with output, watch list, local web pages, sound | Each on its own |
 
@@ -24,7 +24,7 @@ After stage 2 the basics work. After stage 3 the laptop can be left alone.
 | How long are the drops, and does it return by itself? | Same log | The guardian's steps |
 | Speed and delay from end to end, with 100 MB each way | Test programs, one on mobile data | Whether the screen is usable |
 | How often does Cloudflare cut a line that is open for a day? | Test program | Time limits |
-| Delay and speed, and which Cloudflare city | `tools/away-check`, then a file | Picture steps |
+| Delay and speed, and which Cloudflare city | `tools/away-check`, then a file | How the laptop's screen looks |
 | How fast does revoking a certificate, and the off switch, cut a device off? | By hand | [security.md](security.md), section 7 |
 
 **Stop if** port 443 does not reach it, or the campus rules forbid it. If only Cloudflare disappoints, look at plan B in [architecture.md](architecture.md).

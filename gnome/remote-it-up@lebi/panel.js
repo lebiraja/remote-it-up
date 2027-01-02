@@ -292,8 +292,11 @@ class RiuNotesPanel extends Column {
 
 export const PhonePanel = GObject.registerClass(
 class RiuPhonePanel extends Column {
-    /** @param phone where state and actions come from; it calls update() */
-    constructor(phone) {
+    /**
+     * @param phone where state and actions come from; it calls update()
+     * @param switchAway called with true or false
+     */
+    constructor(phone, switchAway) {
         super();
         this._phone = phone;
         this._camera = 'back';
@@ -369,11 +372,26 @@ class RiuPhonePanel extends Column {
         this._actions = new Pane(actions);
         this.add_child(this._actions);
 
+        this._away = new Pill({title: 'Away', icon: 'network-server-symbolic', onClick: () => switchAway(!this._awayOn)});
+        const away = column({style_class: 'riu-actions'});
+        away.add_child(this._away);
+        this._awayPane = new Pane(away);
+        this.add_child(this._awayPane);
+        this.updateAway(null);
+
         this._notifications = column({style_class: 'riu-notifications'});
         this._inbox = new Pane(this._notifications);
         this.add_child(this._inbox);
 
         this.update(phone.state);
+    }
+
+    /** Also shown while the phone is out of reach */
+    updateAway(view) {
+        this._awayOn = Boolean(view?.on);
+        this._awayPane.visible = Boolean(view);
+        this._away.setOn(this._awayOn);
+        this._away.setText('Away', view?.text ?? '');
     }
 
     update(state) {

@@ -66,16 +66,10 @@ Hidden files, links that lead out of the chosen folders, and everything outside 
 Above 20 MB on mobile data the phone asks first.
 
 ## 3. Laptop screen on a slow line
-| Step | Picture | Rate | Used when |
-|---|---|---|---|
-| Sharp | 1920 | 30 | Direct and fast |
-| Normal | 1280 | 30 | Start |
-| Saving | 960 | 15 | Slow, or by choice |
-| Still | One picture per change | | Very slow, for reading |
+Built, but not as planned. `gnome-remote-desktop` cannot change size or quality during a session, so there are no picture steps. On a slow line the phone asks for **fewer** pictures instead, and always for the newest. How, and what it brings: [laptop-screen.md](../laptop-screen.md#on-a-slow-line).
 
-- Down after two bad measurements in a row, up after ten good ones. "Bad" means the delay is 150 ms above the best recent delay. RustDesk uses the same idea.
-- Whether `gnome-remote-desktop` can change size and rate during a session is **not known**. If not, a step means a quick reconnect with the last picture shown.
-- The data used is always visible, with a warning at 500 MB.
+- "Save data" in the bar limits it to about 50 kB a second.
+- The data used is always visible in the bar, with a note every 500 MB.
 
 ## 4. New features
 | Priority | Feature | Use | Stage |

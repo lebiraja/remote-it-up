@@ -73,3 +73,6 @@ Replaces the Mesh decision of the same day. Lebi's idea: use a subdomain that on
 
 ## 2027-01-02 Away opens with one fingerprint, and only a broken line may return without one
 KDE Connect learns about the connection only after the fingerprint, so nothing of it can act before. The price: "free" features such as locking the laptop need the finger too. A call that is started anew always needs it. Only a call whose line broke may come back for 60 s, and the phone has to say so.
+
+## 2027-01-02 A slow line gets fewer pictures of the laptop's screen, not smaller ones
+Replaces the four picture steps planned in `docs/away/features.md`. `gnome-remote-desktop` has a fixed quality and the monitor's size, and confirming pictures late does not slow it down enough: that was built, measured and dropped. Pausing its output does work, and it then keeps only the newest picture. The phone does it alone, without a reconnect or a change on the laptop. The price: one full picture of a busy screen has 100 to 300 kB, so below 2 Mbit/s it still takes more than a second.

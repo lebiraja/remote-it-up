@@ -42,6 +42,8 @@ class LaptopScreenActivity : ComponentActivity() {
     private var crowded by mutableStateOf(false)
     private var onlyLook by mutableStateOf(false)
     private var asTouchpad by mutableStateOf(false)
+    private var saving by mutableStateOf(false)
+    private var traffic by mutableStateOf(Traffic())
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = finish()
@@ -68,8 +70,9 @@ class LaptopScreenActivity : ComponentActivity() {
         screen.onCrowded = { crowded = it }
         asTouchpad = plugin.preferences.getBoolean(TOUCHPAD, false)
         screen.asTouchpad = asTouchpad
+        saving = plugin.preferences.getBoolean(SAVING, false)
         setContent {
-            LaptopScreenUi(screen, session, plugin.device.name, BarState(keyboard, onlyLook, asTouchpad, crowded), ::press, ::help)
+            LaptopScreenUi(screen, session, plugin.device.name, BarState(keyboard, onlyLook, asTouchpad, crowded, saving, traffic), ::press, ::help)
         }
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { view, insets ->
             keyboard = insets.isVisible(WindowInsetsCompat.Type.ime())
@@ -87,7 +90,7 @@ class LaptopScreenActivity : ComponentActivity() {
                 Toast.makeText(this@LaptopScreenActivity, R.string.screen_back_again, Toast.LENGTH_SHORT).show()
             }
         }
-        lifecycleScope.launch { session.connection.collect { screen.connection = it as RdpConnection? } }
+        lifecycleScope.launch { session.connection.collect { use(it as RdpConnection?) } }
         lifecycleScope.launch { session.state.collect(::follow) }
         if (session.isOver) begin()
     }
@@ -110,6 +113,18 @@ class LaptopScreenActivity : ComponentActivity() {
         }
     }
 
+    private fun use(connection: RdpConnection?) {
+        screen.connection = connection
+        connection?.saving = saving
+        connection?.onLine = { bytes, slow ->
+            val before = traffic
+            traffic = before.with(bytes, slow)
+            if (traffic.isMuchSince(before) && plugin.device.lanAddress == null) {
+                Toast.makeText(this, getString(R.string.screen_much_data, traffic.megabytes), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun follow(state: ScreenSession.State) {
         val live = state is ScreenSession.State.Live
         if (live) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -128,6 +143,12 @@ class LaptopScreenActivity : ComponentActivity() {
                 asTouchpad = !asTouchpad
                 screen.asTouchpad = asTouchpad
                 plugin.preferences.edit().putBoolean(TOUCHPAD, asTouchpad).apply()
+            }
+            BarButton.SAVE -> {
+                saving = !saving
+                screen.connection?.saving = saving
+                plugin.preferences.edit().putBoolean(SAVING, saving).apply()
+                Toast.makeText(this, if (saving) R.string.screen_saving_on else R.string.screen_saving_off, Toast.LENGTH_SHORT).show()
             }
             BarButton.LOOK -> {
                 onlyLook = !onlyLook
@@ -173,6 +194,7 @@ class LaptopScreenActivity : ComponentActivity() {
         const val KEYS_HEIGHT_DP = 52
         private const val DEVICE_ID = "deviceId"
         private const val TOUCHPAD = "touchpad"
+        private const val SAVING = "save_data"
         private const val BACK_MS = 2500L
         private const val TAG = "KDE/LaptopScreen"
 

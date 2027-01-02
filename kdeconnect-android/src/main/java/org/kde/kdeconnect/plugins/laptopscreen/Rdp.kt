@@ -18,6 +18,9 @@ internal object Rdp {
         fun onSize(width: Int, height: Int)
         fun onPicture(width: Int, height: Int)
         fun onEnd(reason: Int, unused: Int)
+
+        /** About once a second while pictures come: how much came, and 1 if the line is too slow for all of them. */
+        fun onLine(bytes: Int, slow: Int)
     }
 
     // Keep in sync with riu_rdp.c
@@ -30,6 +33,7 @@ internal object Rdp {
     const val KIND_KEY = 2
     const val KIND_UNICODE = 3
     const val KIND_WATCH = 4
+    const val KIND_SAVE = 6
 
     /** Connects to the unix socket at [socketPath] and accepts only the certificate with this SHA-256 (hex). */
     external fun open(home: String, socketPath: String, user: String, password: String, fingerprint: String, width: Int, height: Int, listener: Listener): Long
