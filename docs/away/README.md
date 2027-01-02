@@ -32,7 +32,7 @@
 | Laptop in the hostel room on campus Wi-Fi and charger, phone in class | **Yes** | Campus lets TCP 443 out to Cloudflare, like any website |
 | Laptop in the lab, phone elsewhere on the same campus | **Yes**, by way of Cloudflare | Same |
 | A lab computer that the laptop can reach | **Yes, through the laptop's screen**. The relay itself never opens the lab network | Lab rules |
-| File from laptop to phone while the laptop is in the hostel | **Yes.** Pick it on the page with the laptop\'s folders. It goes on after a break | |
+| File from laptop to phone while the laptop is in the hostel | **Yes.** Pick it on the page with the laptop's folders. It goes on after a break | |
 | File from phone to laptop | **Yes.** After a break it has to be sent again: going on is not built yet | |
 | Laptop's Wi-Fi drops for a while | **Comes back by itself.** After more than a minute the laptop has locked itself: one fingerprint and you go on | The Wi-Fi itself returns |
 | The network's login page appears | **Signs in again by itself**, if Lebi allows it and the rules do. If the password changed or a captcha appears, someone has to go there | Stage 3 |
