@@ -8,7 +8,7 @@ Started as a rebuild (`IDEA.md`), then became a fork of KDE Connect plus Lebi's 
 
 ## Current state
 - **Working on the real devices:** pairing over Wi-Fi and Bluetooth together, fingerprint `sudo`, fingerprint lock-screen unlock, Super+L, the laptop's screen on the phone, and Away: all of `docs/away/guide.md` from mobile data.
-- **Installed:** laptop package 0.8.0-1, and the phone app and GNOME extension from the same day (0.9.0 is released, but not installed yet), the relay on Lebi's subdomain, Edge Notes with the notes provider, and the desktop widgets.
+- **Installed:** laptop package 0.8.0-1 (the service has not changed since), phone app and GNOME extension 0.9.0, the relay on Lebi's subdomain, Edge Notes with the notes provider, and the desktop widgets.
 - **Tested on an emulator only:** copying notes; the redesigned touchpad, media and speakers pages.
 - **Not tested for real:** `sudo` with Bluetooth off, Away on a campus network, the laptop's screen on a real slow line, the guardian, the top bar sign and the Away button, mouse movement, two-finger gestures, switching speakers, walk-away lock, clipboard from the phone, mounting phone files, a day of battery.
 - **Old layout still:** commands and settings pages on the phone; inner pages of the laptop app.
