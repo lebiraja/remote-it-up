@@ -84,6 +84,9 @@
 .riu-notification-text { font-size: 12px; color: #a3c9d1; }
 .riu-notes .riu-empty { padding: 4px 9px; }
 
+/* In the top bar: the phone can see and change things from far away */
+.riu-away-open { color: #d4f25a; }
+
 /* The mirrored phone */
 .riu-phone-body { background-color: #050607; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.5); }
 .riu-phone-bar { background-color: rgba(10, 16, 19, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 22px; padding: 0 7px; spacing: 2px; }
