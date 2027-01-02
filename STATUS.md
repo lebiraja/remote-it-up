@@ -1,18 +1,24 @@
 # Status
 
-## [2027-01-02 14:20] — Away and "`sudo` only near" are merged
+## [2027-01-02 13:43] — 0.8.0 installed, README rewritten
+**What:** Package 0.8.0 and the newer GNOME extension are on the laptop. The phone already had the newest app. The README covers everything there is now. `docs/build.md` names the two Away programs that have to be built before packing.
+**Why:** Asked for by Lebi.
+**State:** Everything built from `main` and tested: 20 laptop suites, 239 phone tests, helper 8, carrier 13, guardian 16, relay 22, extension. Installed files checked, the laptop waits at the relay, the phone is linked. The extension loads at the next login. `sudo` with Bluetooth off still not tried on the real phone.
+**Next:** A button to switch Away on, then picture steps for a slow line.
+
+## [2027-01-02 13:32] — Away and "`sudo` only near" are merged
 **What:** PR #41 merged with Lebi's approval. It contains PR #36. All merged branches are deleted, here and on GitHub. `SECURITY.md` and `docs/architecture.md` now cover Away.
 **Why:** Lebi tried Away on the real phone and it works.
 **State:** Code is the same as in the last full test run. `sudo` with Bluetooth off was not tried on the real phone. The old branches are in a git bundle on the laptop.
 **Next:** A button to switch Away on, then picture steps for a slow line.
 
-## [2027-01-02 14:00] — Away works on the real phone
+## [2027-01-02 13:31] — Away works on the real phone
 **What:** Lebi used the laptop from mobile data, with the laptop on another network, through the relay at Cloudflare. New: `docs/away/guide.md` for everyday use, and `docs/away/setup.md` as a full guide for anybody's own Cloudflare account, with example names.
 **Why:** Stage 2 of `docs/away/`.
 **State:** Seen in the laptop's log: call to open in 3 s including the finger, two screen sessions, unlocking from away, hanging up and signing in again. Lebi says everything works. Not tried: a campus network, a slow line, 30 minutes at a stretch, the guardian on a real Wi-Fi, the sign in the real top bar (the installed extension is older).
 **Next:** Lebi's OK to merge PR #41. Then a button to switch Away on, and picture steps for a slow line.
 
-## [2027-01-02 13:10] — The relay is online, and both devices have the new version
+## [2027-01-02 13:03] — The relay is online, and both devices have the new version
 **What:** Relay deployed on its subdomain, certificate rule in place, laptop's certificate signed. New package on the laptop, new app on the phone.
 **Why:** Stage 0 and steps 3 to 8 of `docs/away/setup.md`.
 **State:** Tried from the laptop: no certificate and a foreign one are stopped by Cloudflare's rule, the laptop's own gets through to the relay. The relay still refuses everybody, because its settings wait for the phone's certificate. Nothing of Away was used on the real phone yet.

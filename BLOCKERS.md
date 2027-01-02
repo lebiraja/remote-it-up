@@ -6,7 +6,7 @@ Nothing blocks work right now.
 - Find out whether the campus allows VPNs, remote access and automatic sign-in (since 2026-12-31). Use there and the sign-in helper wait for it.
 - Run `tools/away-check` on the campus Wi-Fi (since 2026-12-31).
 - Try `sudo` with the phone's Bluetooth on, then off: off must ask for the password (since 2026-12-31). Merged and installed, this part is only tested with stand-ins.
-- Say whether the newer GNOME extension may be installed, for the "Away is on" sign (since 2027-01-02).
+- Log out and in once, then look at the "Away is on" sign in the top bar (since 2027-01-02).
 - Check that the notes arrive and how the mirrored screen looks.
 - Try the touchpad on the real phone: mouse movement, two-finger scroll and tap. GNOME may ask once to allow remote control.
 - Walk away with the phone once and come back, to confirm the lock and the ring.
