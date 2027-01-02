@@ -53,6 +53,9 @@ A phone app and a laptop service, both forks of KDE Connect, talk directly over 
 
 `kdeconnectd` relays bytes it cannot read or forge. It can drop an approval, not make one.
 
+### Away: from other networks
+Optional. The laptop's carrier (`away/carrier`, user unit `remote-it-up-away`) and the phone's (`away/Carrier.kt`) both call the relay (`away/relay`, a Cloudflare Worker). Inside runs TLS 1.3 with the pairing certificates, split into streams for the link, the screen and files. `AwayLinkProvider` and `AwayLink` hand the link to KDE Connect only after the fingerprint, and `awayrules.cpp` and `AwayRules.kt` decide about every packet. The guardian (`away/guardian`) looks after the Wi-Fi and is off by default. Start at [away/README.md](away/README.md), the contract is [away/protocol.md](away/protocol.md).
+
 ### Bluetooth and walk-away lock
 - The laptop calls phones BlueZ already knows, 3 s after a change and then less and less often, up to every 5 minutes. It never scans.
 - Bluetooth stays connected beside Wi-Fi. Approval packets go over every link, numbered so copies are ignored.

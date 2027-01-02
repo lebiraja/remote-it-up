@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 14:20] — Away and "`sudo` only near" are merged
+**What:** PR #41 merged with Lebi's approval. It contains PR #36. All merged branches are deleted, here and on GitHub. `SECURITY.md` and `docs/architecture.md` now cover Away.
+**Why:** Lebi tried Away on the real phone and it works.
+**State:** Code is the same as in the last full test run. `sudo` with Bluetooth off was not tried on the real phone. The old branches are in a git bundle on the laptop.
+**Next:** A button to switch Away on, then picture steps for a slow line.
+
 ## [2027-01-02 14:00] — Away works on the real phone
 **What:** Lebi used the laptop from mobile data, with the laptop on another network, through the relay at Cloudflare. New: `docs/away/guide.md` for everyday use, and `docs/away/setup.md` as a full guide for anybody's own Cloudflare account, with example names.
 **Why:** Stage 2 of `docs/away/`.
