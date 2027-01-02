@@ -5,6 +5,7 @@
  */
 package org.kde.kdeconnect.away
 
+import android.util.Log
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -17,6 +18,9 @@ import org.json.JSONObject
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.net.UnknownHostException
 import java.nio.ByteBuffer
 import java.security.PrivateKey
@@ -37,7 +41,6 @@ internal class Carrier(
     private val url: String,
     private val client: OkHttpClient,
     private val pairing: Pairing,
-    private val enter: (port: Int, kind: Frame.Kind) -> ((Mux.Stream) -> Unit)?,
     private val events: Events,
 ) {
     class Pairing(val key: PrivateKey, val own: Certificate, val laptop: Certificate, val ownId: String, val laptopId: String)
@@ -61,8 +64,32 @@ internal class Carrier(
     private var pulse: ScheduledFuture<*>? = null
     private var heard = 0L
 
+    private val announced = HashMap<Int, Pair<Frame.Kind, Long>>()
+
     @Volatile var mux: Mux? = null
         private set
+
+    /** The laptop may open a stream to this local port, once. */
+    fun announce(port: Int, kind: Frame.Kind, ms: Long) = synchronized(announced) {
+        val now = System.nanoTime() / 1_000_000
+        announced.values.removeAll { it.second < now }
+        announced[port] = kind to now + ms
+    }
+
+    private fun enter(port: Int, kind: Frame.Kind): ((Mux.Stream) -> Unit)? {
+        val (promised, until) = synchronized(announced) { announced.remove(port) } ?: return null
+        if (promised != kind || until < System.nanoTime() / 1_000_000) return null
+        return { stream ->
+            val socket = Socket()
+            try {
+                socket.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 5000)
+                Mux.bridge(stream, socket)
+            } catch (_: IOException) {
+                stream.close()
+                socket.close()
+            }
+        }
+    }
 
     fun start() = work.execute {
         if (!wanted) {
@@ -74,9 +101,12 @@ internal class Carrier(
 
     /** Ends it for good. The carrier is not used again. */
     fun stop(why: String) {
-        mux?.leave(why)
         work.execute {
             wanted = false
+            mux?.leave(why)
+            // Not cancelled: the goodbye may still be in its queue, and it ends the permission on the laptop
+            socket?.close(1000, null)
+            socket = null
             drop()
             events.onLine(AwayState.Line.IDLE, null)
             work.shutdown()
@@ -86,6 +116,7 @@ internal class Carrier(
     /** Another network: the old line is dead, even if nobody told it yet. */
     fun networkChanged() = run {
         if (wanted) {
+            Log.i(TAG, "another network")
             tries = 0
             drop()
             call()
@@ -117,6 +148,7 @@ internal class Carrier(
     }
 
     private fun failed(problem: AwayState.Problem) {
+        Log.i(TAG, "line lost: $problem")
         drop()
         if (!wanted) return
         if (problem == AwayState.Problem.NOT_ALLOWED || problem == AwayState.Problem.DAILY_LIMIT || problem == AwayState.Problem.WRONG_DEVICE) {
@@ -201,7 +233,8 @@ internal class Carrier(
             try {
                 seal.handshake()
                 lateinit var mine: Mux
-                mine = Mux(seal.input, seal.output, pairing.ownId, pairing.laptopId, enter) { goodbye, _ ->
+                mine = Mux(seal.input, seal.output, pairing.ownId, pairing.laptopId, ::enter) { goodbye, error ->
+                    if (error != null) Log.i(TAG, "connection ended: ${error.javaClass.simpleName}: ${error.message}")
                     if (goodbye != null) events.onGoodbye(goodbye)
                     run {
                         if (mux === mine) {
@@ -281,6 +314,7 @@ internal class Carrier(
     }
 
     private companion object {
+        const val TAG = "KDE/AwayCarrier"
         const val IDLE_PING_S = 60L
         const val PATIENCE_S = 15L
         const val MAX_QUEUE = 32 * 1024L

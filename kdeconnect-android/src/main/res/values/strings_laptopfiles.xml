@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2027 Lebi
+
+SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+-->
+<resources>
+    <string name="laptopfiles_plugin">Laptop files</string>
+    <string name="laptopfiles_plugin_desc">Browse folders on the laptop and fetch files to Downloads</string>
+    <string name="laptopfiles_button">Files</string>
+
+    <string name="laptopfiles_back">Back</string>
+    <string name="laptopfiles_refresh">Refresh</string>
+    <string name="laptopfiles_fetch">Fetch</string>
+    <string name="laptopfiles_selected_count">%1$d selected</string>
+    <string name="laptopfiles_clear_selection">Clear selection</string>
+
+    <string name="laptopfiles_loading">Asking the laptop…</string>
+    <string name="laptopfiles_no_roots">No shared folders</string>
+    <string name="laptopfiles_no_roots_help">Choose folders to share in Remote It Up on your laptop.</string>
+    <string name="laptopfiles_empty_folder">This folder is empty.</string>
+    <string name="laptopfiles_more_items">Showing the first 2,000 items. More items are in this folder.</string>
+
+    <string name="laptopfiles_not_reachable">Laptop is out of reach</string>
+    <string name="laptopfiles_not_reachable_browse">Connect to %1$s to look through its folders.</string>
+    <string name="laptopfiles_not_reachable_waiting">Waiting for %1$s. The file will go on once it is back.</string>
+    <string name="laptopfiles_retry">Try again</string>
+
+    <string name="laptopfiles_error_not_found">File or folder not found on the laptop.</string>
+    <string name="laptopfiles_error_not_allowed">The laptop does not allow reading this path.</string>
+    <string name="laptopfiles_error_changed">The file changed on the laptop. Starting again from the beginning.</string>
+    <string name="laptopfiles_error_unreadable">The laptop could not read this file.</string>
+    <string name="laptopfiles_error_busy">The laptop is busy right now.</string>
+    <string name="laptopfiles_error_no_space">Not enough free space on this phone.</string>
+    <string name="laptopfiles_error_checksum">The downloaded file did not match the laptop\'s checksum.</string>
+    <string name="laptopfiles_error_size_mismatch">The downloaded file size did not match what the laptop sent.</string>
+    <string name="laptopfiles_error_write">Could not save the file in Downloads on this phone.</string>
+    <string name="laptopfiles_error_timeout">The laptop did not answer in time.</string>
+    <string name="laptopfiles_error_unknown">Could not complete the transfer.</string>
+
+    <string name="laptopfiles_metered_title">Use mobile or metered data?</string>
+    <string name="laptopfiles_metered_message">This connection is metered and the download is %1$s. Fetch it anyway?</string>
+    <string name="laptopfiles_metered_confirm">Fetch</string>
+    <string name="laptopfiles_cancel">Cancel</string>
+
+    <string name="laptopfiles_transfer_progress">%1$d%% · %2$s of %3$s</string>
+    <string name="laptopfiles_transfer_waiting">Waiting…</string>
+    <string name="laptopfiles_transfer_waiting_progress">%1$d%%, waiting</string>
+    <string name="laptopfiles_transfer_queue_more">%1$d more waiting</string>
+    <string name="laptopfiles_transfer_done">Saved to Downloads</string>
+    <string name="laptopfiles_open">Open</string>
+    <string name="laptopfiles_dismiss">Dismiss</string>
+    <string name="laptopfiles_no_app_to_open">No app on this phone can open this file.</string>
+
+    <string name="laptopfiles_notif_waiting">Waiting for %1$s</string>
+    <string name="laptopfiles_notif_done_title">Saved %1$s to Downloads</string>
+    <string name="laptopfiles_notif_failed_title">Could not fetch %1$s</string>
+</resources>

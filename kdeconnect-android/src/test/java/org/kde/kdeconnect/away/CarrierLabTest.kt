@@ -14,7 +14,6 @@ import org.junit.Test
 import java.io.File
 import java.net.InetAddress
 import java.net.ServerSocket
-import java.net.Socket
 import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.cert.Certificate
@@ -43,12 +42,10 @@ class CarrierLabTest {
         val lines = LinkedBlockingQueue<Pair<AwayState.Line, AwayState.Problem?>>()
         val links = LinkedBlockingQueue<Pair<Mux, Mux.Stream>>()
         val goodbyes = LinkedBlockingQueue<String>()
-        val announced = HashMap<Int, (Mux.Stream) -> Unit>()
         val carrier = Carrier(
             System.getenv("RIU_LAB_URL")!!,
             OkHttpClient(),
             Carrier.Pairing(key("$identity.key"), certificate("$identity.pem"), certificate("$laptop.pem"), "phone", "laptop"),
-            { port, _ -> announced.remove(port) },
             this,
         )
 
@@ -99,7 +96,7 @@ class CarrierLabTest {
         // The phone offers one, and the laptop fetches it
         val data = ByteArray(3_000_000) { (it * 31 + it / 251).toByte() }
         ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { door ->
-            phone.announced[door.localPort] = { Mux.bridge(it, Socket(InetAddress.getLoopbackAddress(), door.localPort)) }
+            phone.carrier.announce(door.localPort, Frame.Kind.BULK, 10_000)
             thread { door.accept().use { it.getOutputStream().write(data) } }
             link.say("fetch ${door.localPort}")
             assertEquals("fetched ${sha(data)}", link.hear())

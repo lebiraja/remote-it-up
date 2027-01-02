@@ -40,7 +40,7 @@ object Proximity {
         return usb != null && usb.getBooleanExtra("connected", false) && usb.getBooleanExtra("configured", false)
     }
 
-    private fun isOwnHotspot(context: Context, local: InetAddress?): Boolean {
+    internal fun isOwnHotspot(context: Context, local: InetAddress?): Boolean {
         if (local == null || local.isLoopbackAddress) return false
         return try {
             val name = NetworkInterface.getByInetAddress(local)?.name ?: return false

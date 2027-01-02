@@ -39,6 +39,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import org.kde.kdeconnect.BackgroundService
 import org.kde.kdeconnect.Device
+import org.kde.kdeconnect.away.AwayActivity
 import org.kde.kdeconnect.Device.PluginsChangedListener
 import org.kde.kdeconnect.KdeConnect
 import org.kde.kdeconnect.PairingHandler
@@ -114,6 +115,11 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
         return ActivityDeviceBinding.inflate(inflater, container, false)
     }
 
+    /** Also while it is out of reach: that is what Away is for. */
+    private fun canAway(device: Device) = device.isPaired && "AwayPlugin" in device.supportedPlugins
+
+    private fun openAway() = startActivity(AwayActivity.intent(requireContext(), deviceId!!))
+
     private val menuProvider = object : MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
             menu.clear()
@@ -128,6 +134,12 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
             for (p in menuEntries) {
                 menu.add(p.name).setOnMenuItemClickListener {
                     p.onClick(requireActivity())
+                    true
+                }
+            }
+            if (canAway(device)) {
+                menu.add(R.string.away_title).setOnMenuItemClickListener {
+                    openAway()
                     true
                 }
             }
@@ -299,7 +311,8 @@ class DeviceFragment : BaseFragment<ActivityDeviceBinding>() {
                                     name = device.name,
                                     message = stringResource(id = R.string.unreachable_description),
                                     isRefreshing = isRefreshing,
-                                    onRefresh = { refreshDevicesAction() }
+                                    onRefresh = { refreshDevicesAction() },
+                                    onAway = if (canAway(device)) ::openAway else null,
                                 )
                             }
                         }

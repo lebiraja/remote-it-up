@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2027 Lebi
+
+SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+-->
+<resources>
+    <string name="away_title">Away</string>
+
+    <string name="away_place_desk">At your desk</string>
+    <string name="away_place_same_network">Same Wi-Fi</string>
+    <string name="away_place_away">Away, through Cloudflare</string>
+    <string name="away_place_nowhere">Out of reach</string>
+
+    <string name="away_action_set_up">Set up</string>
+    <string name="away_action_connect">Connect</string>
+    <string name="away_action_use_fingerprint">Use fingerprint</string>
+    <string name="away_action_hang_up">Hang up</string>
+
+    <string name="away_headline_not_set_up">Away is not set up for %1$s yet.</string>
+    <string name="away_headline_waiting_for_cert">Waiting for your certificate to be signed at Cloudflare.</string>
+    <string name="away_headline_connecting">Connecting to %1$s.</string>
+    <string name="away_headline_waiting_for_laptop">Waiting for %1$s at Cloudflare.</string>
+    <string name="away_headline_connected_locked">Connected to %1$s, waiting for your fingerprint.</string>
+    <string name="away_headline_connected_open">%1$s is connected and open.</string>
+    <string name="away_headline_idle_desk">%1$s is at your desk.</string>
+    <string name="away_headline_idle_same_network">%1$s is on the same Wi-Fi.</string>
+    <string name="away_headline_idle_away">Ready to connect to %1$s.</string>
+    <string name="away_headline_idle_nowhere">%1$s is offline.</string>
+
+    <string name="away_headline_no_internet">This phone has no internet.</string>
+    <string name="away_headline_not_allowed">This phone is no longer allowed in.</string>
+    <string name="away_headline_daily_limit">Cloudflare daily limit reached.</string>
+    <string name="away_headline_relay_silent">Cloudflare does not answer.</string>
+    <string name="away_headline_laptop_silent">%1$s does not answer.</string>
+    <string name="away_headline_wrong_device">Another device answered instead of %1$s.</string>
+    <string name="away_headline_fingerprint_failed">Fingerprint did not match.</string>
+    <string name="away_headline_key_lost">This phone\'s Away key was lost.</string>
+
+    <string name="away_headline_goodbye_sleep">%1$s is asleep.</string>
+    <string name="away_headline_goodbye_shutdown">%1$s was shut down.</string>
+    <string name="away_headline_goodbye_battery">%1$s slept on low battery.</string>
+    <string name="away_headline_goodbye_off">Away is switched off on %1$s.</string>
+    <string name="away_headline_goodbye_near">%1$s moved to the local link.</string>
+    <string name="away_headline_goodbye_other">%1$s signed off.</string>
+
+    <string name="away_detail_near_to_set_up">Bring your phone near %1$s to set up</string>
+    <string name="away_detail_cert_on_laptop">Request is on %1$s</string>
+    <string name="away_detail_asleep_since">Asleep since %1$s</string>
+    <string name="away_detail_shutdown_at">Shut down at %1$s</string>
+    <string name="away_detail_last_seen">Last seen %1$s</string>
+    <string name="away_detail_no_word_since">No word since %1$s</string>
+    <string name="away_detail_delay_ms">%1$d ms</string>
+    <string name="away_detail_data_mb">%1$.1f MB</string>
+
+    <string name="away_problem_no_internet">Turn off airplane mode or connect to Wi-Fi or mobile data.</string>
+    <string name="away_problem_not_allowed">This phone is no longer allowed in. Set up Away again near %1$s.</string>
+    <string name="away_problem_daily_limit">Daily limit reached. Back at 00:00 UTC (05:30 IST). Nothing to do but wait.</string>
+    <string name="away_problem_relay_silent">Cloudflare does not answer. Nothing to do but wait.</string>
+    <string name="away_problem_laptop_silent">%1$s does not answer. It may be asleep, restarted, or offline.</string>
+    <string name="away_problem_wrong_device">Do not use this connection. Check pairing near %1$s.</string>
+    <string name="away_problem_fingerprint_failed">Use %1$s directly, or try again later.</string>
+    <string name="away_problem_key_lost">The Away key was cleared. Set up Away again near %1$s.</string>
+
+    <string name="away_goodbye_sleep">You cannot wake %1$s from here.</string>
+    <string name="away_goodbye_shutdown">You cannot turn %1$s on from here.</string>
+    <string name="away_goodbye_battery">Plug %1$s in and wake it at the laptop.</string>
+    <string name="away_goodbye_off">Switch Away back on at %1$s.</string>
+    <string name="away_goodbye_near">Use the local link while you are near %1$s.</string>
+    <string name="away_goodbye_other">%1$s ended the connection (%2$s).</string>
+
+    <string name="away_waiting_cert_hint">Sign this phone\'s request under Client Certificates in Cloudflare, then return here.</string>
+
+    <string name="away_section_laptop">Laptop</string>
+    <string name="away_laptop_as_of">As of %1$s</string>
+    <string name="away_laptop_charging_pct">Charging, %1$d%%</string>
+    <string name="away_laptop_battery_pct">On battery, %1$d%%</string>
+    <string name="away_laptop_charging">Charging</string>
+    <string name="away_laptop_on_battery">On battery</string>
+    <string name="away_laptop_locked">Screen is locked</string>
+    <string name="away_laptop_unlocked">Screen is unlocked</string>
+    <string name="away_laptop_lid_closed">Lid is closed: no picture. Files still work.</string>
+    <string name="away_laptop_lid_open">Lid is open</string>
+
+    <string name="away_section_ready_to_leave">Ready to leave</string>
+    <string name="away_checks_empty">Check that the laptop is ready before you head out.</string>
+    <string name="away_checks_run">Check before leaving</string>
+    <string name="away_checks_rerun">Check again</string>
+    <string name="away_check_ok_cd">Passed</string>
+    <string name="away_check_warn_cd">Needs attention</string>
+    <string name="away_check_loading_cd">Checking</string>
+    <string name="away_problem_cd">Problem</string>
+
+    <string name="away_check_away_on_ok">Away is on</string>
+    <string name="away_check_seated_ok">Laptop is waiting at Cloudflare</string>
+    <string name="away_check_charging_ok">Charger is plugged in and charging</string>
+    <string name="away_check_lid_open_ok">Lid is open</string>
+    <string name="away_check_not_on_hotspot_ok">Not on this phone\'s hotspot</string>
+    <string name="away_check_no_restart_waiting_ok">No restart waiting</string>
+    <string name="away_check_screen_allowed_ok">Laptop screen is allowed</string>
+
+    <string name="away_check_away_on_warn">Switch on Away on the laptop before you leave.</string>
+    <string name="away_check_seated_warn">Wait for the laptop to join Cloudflare or check its Wi-Fi.</string>
+    <string name="away_check_charging_warn">Plug in the charger and switch it on at the wall.</string>
+    <string name="away_check_lid_open_warn">Open the laptop lid so it does not go to sleep.</string>
+    <string name="away_check_not_on_hotspot_warn">Move the laptop from this phone\'s hotspot to Wi-Fi.</string>
+    <string name="away_check_no_restart_waiting_warn">Restart the laptop before you leave.</string>
+    <string name="away_check_screen_allowed_warn">Allow Laptop screen once on the laptop.</string>
+
+    <string name="link_away">Cloudflare</string>
+    <string name="away_plugin_desc">Reach this laptop from another network, with a fingerprint</string>
+    <string name="away_connect_from_anywhere">Connect through the internet</string>
+    <string name="away_setup_question">Press Allow on %1$s now.</string>
+    <string name="away_setup_declined">%1$s did not allow it.</string>
+    <string name="away_setup_not_prepared">Away is not prepared on %1$s yet.</string>
+    <string name="away_setup_failed">%1$s could not finish the setup.</string>
+    <string name="away_setup_no_fingerprint">Add a fingerprint in Android\'s settings first.</string>
+    <string name="away_checks_near">This works only near %1$s.</string>
+    <string name="away_refused">This works only near the laptop.</string>
+    <string name="away_finger_title">Open %1$s?</string>
+    <string name="away_finger_text">You can use it from this phone until you hang up.</string>
+</resources>
