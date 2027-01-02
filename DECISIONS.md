@@ -70,3 +70,6 @@ Changes "no relay, no server, no account". Lebi chose it over an own server and 
 
 ## 2026-12-31 An own relay on a subdomain, instead of Cloudflare Mesh
 Replaces the Mesh decision of the same day. Lebi's idea: use a subdomain that only their phone can reach. No second app, no VPN slot, our app switches it on and off, and port 443 is enough. The price: we write the relay and the carrier. A client certificate guards the door, TLS between the paired devices guards the content.
+
+## 2027-01-02 Away opens with one fingerprint, and only a broken line may return without one
+KDE Connect learns about the connection only after the fingerprint, so nothing of it can act before. The price: "free" features such as locking the laptop need the finger too. A call that is started anew always needs it. Only a call whose line broke may come back for 60 s, and the phone has to say so.

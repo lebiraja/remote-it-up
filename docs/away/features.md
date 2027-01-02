@@ -4,6 +4,13 @@
 Rights: **free** = always, **1 fingerprint** = once per connection, **each time** = a fingerprint for every use, **switch** = allowed before leaving, **off**.
 **This table is the only list of rights.** What is not in it is refused, in both directions, also for files waiting in the outbox.
 
+## First version
+Built so far, and stricter than the tables below:
+- **Everything needs the one fingerprint**, also what is marked "free". Before it, the phone only sees the laptop's state.
+- "Each time" does not exist yet, so sleep, restart and shut down are refused. So are commands and links. The phone says "This works only near the laptop".
+- Clipboard: phone to laptop only.
+- A session also counts as "unlocked here" if somebody unlocks the laptop by hand during it. It is locked at the end either way.
+
 ## 1. Existing features
 | Feature | A | B | What changes |
 |---|---|---|---|
@@ -48,7 +55,7 @@ Rights: **free** = always, **1 fingerprint** = once per connection, **each time*
 | Packet | Fields |
 |---|---|
 | `kdeconnect.remoteitup.files.request` | `action` (`list`, `get`, `cancel`), `root`, `path`, `transfer`, `offset` |
-| `kdeconnect.remoteitup.files` | `state` (`list`, `piece`, `done`, `error`), `size`, `modified`, `sha256`, `reason` |
+| `kdeconnect.remoteitup.files` | `state` (`roots`, `list`, `file`, `done`, `error`), `size`, `modified`, `sha256`, `reason` |
 
 **On the phone:** saved in Downloads. Before the start it shows size, free space and the expected time. A running transfer has a notification, goes on with the screen off and during a call, and keeps the connection open.
 

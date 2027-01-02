@@ -3,6 +3,8 @@
 SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
 
 ## Unreleased
+- Away: reach the laptop from another network through an own relay, with a fingerprint. Screen, files, touchpad and keyboard, media, notifications. Needs the new phone app and the setup in `docs/away/setup.md`
+- Look through the laptop's folders on the phone and fetch files. They go on after a break
 - `sudo` is approved only near the laptop: Bluetooth, cable or the phone's hotspot. Needs the new phone app
 
 ## 0.7.1 (2026-12-31)

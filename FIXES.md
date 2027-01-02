@@ -1,5 +1,15 @@
 # Fixes
 
+## 2027-01-02 After "Hang up", the next call from away needed no fingerprint
+- Cause: the phone's goodbye got lost in three places: the phone cancelled the line with the goodbye still waiting, the carrier dropped the connection before reading it, and did not tell the service. So it looked like a broken line, which may return for 60 s. Found before any release.
+- Fix: all three, and a call now says whether its line broke. A new one always needs a finger, whatever got lost.
+- Test: `hangingUpEndsThePermission`, `aNewCallNeedsAFinger`, `a_goodbye_is_heard_even_if_the_phone_is_gone_at_once`, and 8 rounds on an emulator.
+
+## 2027-01-02 Opening a page ended the connection from away
+- Cause: KDE Connect reports "look for devices again" as a network change, and leaves out mobile data.
+- Fix: Away watches the phone's default network itself, only during a call.
+- Test: by hand on an emulator, Wi-Fi to mobile data and back. No automatic test.
+
 ## 2026-12-31 The phone approved `sudo` for a laptop far away on the same network
 - Cause: every private address counted as nearby, so on a large Wi-Fi another building did too. The fingerprint was still needed.
 - Fix: the phone wants a live Bluetooth link, the USB cable or its own hotspot. The laptop says "turn on its Bluetooth" and keeps asking.

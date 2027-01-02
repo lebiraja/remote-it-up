@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 12:50] — Away works from end to end, on an emulator
+**What:** The phone's and the laptop's side of Away: setup, two Keystore keys, sign-in by fingerprint, the rules, the page, files from the laptop, the laptop's screen through the relay, a guardian for the Wi-Fi.
+**Why:** Stages 2 to 5 of `docs/away/`.
+**State:** Tried with the real app on an emulator, the real service, carrier and relay code, and a stand-in for Cloudflare's door that asks for certificates. Works: setup, wrong and right finger, files both ways with equal checksums, a 40 MB file over a cut, screen, touch and typing, Wi-Fi to mobile data and back. 20 laptop suites and 239 phone tests pass. Not tried: Cloudflare itself, a real phone, a slow line, the sign in a real GNOME, the guardian on a real Wi-Fi. One open question: the very first picture on a fresh test desktop was incomplete, and it did not happen again.
+**Next:** Lebi's approval, then the real phone and `docs/away/setup.md`.
+
 ## [2026-12-31 21:47] — `sudo` is approved only when the laptop is near
 **What:** The phone wants a live Bluetooth link, the USB cable or its own hotspot before it shows a `sudo` request. Before, any private address was enough. The laptop says "turn on its Bluetooth" and keeps asking for 25 s. Unlocking the screen is unchanged.
 **Why:** Stage 1 of `docs/away/`. On a campus Wi-Fi another building counted as near.
