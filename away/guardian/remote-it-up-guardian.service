@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2027 Lebi
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+[Unit]
+Description=Keep Wi-Fi connected while Away is on
+Wants=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+ExecStart=/usr/bin/remote-it-up-guardian
+Restart=on-failure
+User=root
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+StateDirectory=remote-it-up
+StateDirectoryMode=0700
+ReadWritePaths=/run
+CapabilityBoundingSet=CAP_SYS_MODULE
+SystemCallFilter=@system-service @module
+
+[Install]
+WantedBy=multi-user.target
