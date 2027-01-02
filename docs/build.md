@@ -10,6 +10,8 @@ Needs the packages in `package/PKGBUILD`, plus `cmake ninja extra-cmake-modules 
     ninja -C kdeconnect-kde/build
     (cd phonesudo/laptop && cargo build --release &&
       gcc -O2 -Wall -fPIC -shared -o target/pam_phonesudo.so pam/pam_phonesudo.c -lpam)
+    (cd away/carrier && cargo build --release)
+    (cd away/guardian && cargo build --release)
     (cd package && makepkg -f)
     sudo pacman -U package/remote-it-up-*.pkg.tar.zst
 
@@ -43,10 +45,10 @@ Release builds are signed with `~/.android/debug.keystore`. A build signed with 
 3. `sudo phonesudo test`, then `sudo phonesudo enable`.
 
 ## Tests
-| Part | Command | Count on 2026-12-31 |
+| Part | Command | Count on 2027-01-02 |
 |---|---|---|
-| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 208 |
-| Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 16 |
+| Phone | `./gradlew testDebugUnitTest` in `kdeconnect-android` | 239, and 3 for the lab below |
+| Laptop | `QT_QPA_PLATFORM=offscreen unshare -rn sh -c 'ip link set lo up; ctest --test-dir kdeconnect-kde/build -j1'` | 20 |
 | Helper | `cargo test` in `phonesudo/laptop` | 8 |
 | Away, carrier | `cargo test` in `away/carrier` | 13 |
 | Away, guardian | `cargo test` in `away/guardian` | 16 |
