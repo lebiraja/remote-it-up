@@ -1,6 +1,11 @@
 # Versions
 
-SemVer for the laptop package. The phone app still reports upstream's version, 1.37.8.
+SemVer. The laptop package and the phone app have the same number since 0.8.1. Before, the app showed upstream's, 1.37.8.
+
+## 0.8.1 (2027-01-02)
+- The phone app shows its own version
+- Away no longer says "This phone has no internet" when only the relay cannot be found
+- The relay's test tools use a `ws` without known security holes. They never run at Cloudflare
 
 ## 0.8.0 (2027-01-02)
 - Away: reach the laptop from another network through an own relay, with a fingerprint. Screen, files, touchpad and keyboard, media, notifications. Needs the new phone app and the setup in `docs/away/setup.md`

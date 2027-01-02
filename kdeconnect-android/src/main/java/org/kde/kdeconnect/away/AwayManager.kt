@@ -11,6 +11,7 @@ import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STR
 import android.hardware.biometrics.BiometricPrompt
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.CancellationSignal
 import android.util.Base64
 import android.util.Log
@@ -267,7 +268,7 @@ internal class AwayManager private constructor(private val context: Context) : A
             synchronized(this@AwayManager) {
                 if (carrier != null) return@launch
                 opened = false
-                carrier = Carrier("wss://$host/v1", client, pairing, events).also {
+                carrier = Carrier("wss://$host/v1", client, pairing, events, ::online).also {
                     events.carrier = it
                     it.start()
                     roaming = Roaming(it).also(Roaming::start)
@@ -370,6 +371,11 @@ internal class AwayManager private constructor(private val context: Context) : A
             if (now != network) of.networkChanged()
             now = network
         }
+    }
+
+    private fun online(): Boolean {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        return manager.getNetworkCapabilities(manager.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
     }
 
     /** For a feature that calls a port of the laptop itself. Null unless Away is open to this laptop. */
