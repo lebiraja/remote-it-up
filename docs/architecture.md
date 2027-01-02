@@ -1,7 +1,7 @@
 # Architecture
 
 ## Overview
-A phone app and a laptop service, both forks of KDE Connect, talk directly over Wi-Fi and Bluetooth. A separate root helper on the laptop asks the phone for fingerprint approval of `sudo` and screen unlock. There is no server. The actors are one person, one laptop and one phone.
+A phone app and a laptop service, both forks of KDE Connect, talk directly over Wi-Fi and Bluetooth. A separate root helper on the laptop asks the phone for fingerprint approval of `sudo` and screen unlock. There is no server, except a relay of your own if you set up [Away](away/README.md). The actors are one person, one laptop and one phone.
 
 ## Tech stack
 - Phone: Kotlin, Compose and XML views, Android Keystore, BiometricPrompt. minSdk 31

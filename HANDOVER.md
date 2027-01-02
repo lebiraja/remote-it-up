@@ -28,12 +28,11 @@ See "Hard rules" and "Testing traps" in `CLAUDE.md`.
 3. Redo the commands page: `kdeconnect-android/src/main/java/org/kde/kdeconnect/plugins/runcommand/`.
 4. Redo the settings pages: `ui/SettingsFragment.kt`, `ui/PluginSettingsActivity`.
 5. Try package 0.3.0 on the real devices: notes, camera window, power, webcam in a call, walking away and back.
-6. **Everything from another network, `docs/away/`.** Built and tried on an emulator, branch `feat/away`, not merged:
-   1. Lebi reviews and approves it. It touches keys and sign-in.
-   2. Install the app on the phone with Lebi's OK. Try PR #36 too: `sudo` with Bluetooth on and off.
-   3. Lebi picks the subdomain and signs in to Cloudflare. Then `docs/away/setup.md`, steps 3 to 9.
-   4. On the campus: `tools/away-check` and the campus rules, then measure (`docs/away/roadmap.md`, section 2).
-   5. Not built yet: picture steps for a slow line, the phone left behind, commands and power with a fingerprint per use, the sign-in helper.
+6. **Everything from another network, `docs/away/`.** Works on the real phone, set up on Lebi's account, branch `feat/away`:
+   1. Merge PR #41 with Lebi's OK. It contains PR #36, so close that one. Try `sudo` with Bluetooth on and off.
+   2. Update the GNOME extension on the laptop, for the sign in the top bar.
+   3. On the campus: `tools/away-check` and the campus rules, then measure (`docs/away/roadmap.md`, section 2).
+   4. Not built yet: a button to switch Away on, picture steps for a slow line, going on with a broken upload, the phone left behind, commands and power with a fingerprint per use, the sign-in helper.
 7. Wi-Fi Direct for mirroring without a shared network. Tried and possible, see `docs/wifi-direct.md`.
 
 ## Cold-start context

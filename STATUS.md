@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 14:00] — Away works on the real phone
+**What:** Lebi used the laptop from mobile data, with the laptop on another network, through the relay at Cloudflare. New: `docs/away/guide.md` for everyday use, and `docs/away/setup.md` as a full guide for anybody's own Cloudflare account, with example names.
+**Why:** Stage 2 of `docs/away/`.
+**State:** Seen in the laptop's log: call to open in 3 s including the finger, two screen sessions, unlocking from away, hanging up and signing in again. Lebi says everything works. Not tried: a campus network, a slow line, 30 minutes at a stretch, the guardian on a real Wi-Fi, the sign in the real top bar (the installed extension is older).
+**Next:** Lebi's OK to merge PR #41. Then a button to switch Away on, and picture steps for a slow line.
+
 ## [2027-01-02 13:10] — The relay is online, and both devices have the new version
 **What:** Relay deployed on its subdomain, certificate rule in place, laptop's certificate signed. New package on the laptop, new app on the phone.
 **Why:** Stage 0 and steps 3 to 8 of `docs/away/setup.md`.
