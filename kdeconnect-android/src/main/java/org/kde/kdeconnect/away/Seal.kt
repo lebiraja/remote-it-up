@@ -53,7 +53,7 @@ internal class Seal(
                 when (engine.handshakeStatus!!) {
                     HandshakeStatus.NEED_WRAP -> wrap(EMPTY.duplicate())
                     HandshakeStatus.NEED_TASK -> runTasks()
-                    HandshakeStatus.NEED_UNWRAP, HandshakeStatus.NEED_UNWRAP_AGAIN -> if (!unwrap()) throw EOFException()
+                    HandshakeStatus.NEED_UNWRAP -> if (!unwrap()) throw EOFException()
                     HandshakeStatus.FINISHED, HandshakeStatus.NOT_HANDSHAKING -> break
                 }
             }
