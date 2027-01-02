@@ -1165,6 +1165,12 @@ Comment=The phone went out of Bluetooth range and the screen is about to lock
 Action=Popup
 Urgency=Critical
 
+[Event/awayAsk]
+Name=Away question
+Comment=A phone wants to reach this laptop from other networks
+Action=Popup
+Urgency=Critical
+
 [Event/laptopScreenAsk]
 Name=Laptop screen question
 Comment=A phone wants to see and control this laptop for the first time

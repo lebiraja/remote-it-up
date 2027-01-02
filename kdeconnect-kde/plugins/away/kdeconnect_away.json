@@ -1,0 +1,22 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "Reach this laptop from another network",
+        "EnabledByDefault": true,
+        "Icon": "network-connect",
+        "License": "GPL",
+        "Name": "Away"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.remoteitup.away",
+        "kdeconnect.remoteitup.away.laptop"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.remoteitup.away.request"
+    ]
+}

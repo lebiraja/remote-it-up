@@ -240,7 +240,7 @@ void LaptopScreenPlugin::ask(const NetworkPacket &np)
         return;
     }
     m_offeredKey = QByteArray::fromBase64(np.get<QString>(QStringLiteral("key")).toLatin1());
-    if (!ScreenAuth::isKey(m_offeredKey)) {
+    if (!PhoneAuth::isKey(m_offeredKey)) {
         m_offeredKey.clear();
         sendEnd(QStringLiteral("bad-signature"));
         return;

@@ -18,6 +18,7 @@ use tokio::time::{sleep, timeout, Instant};
 
 const MAX_LINE: u64 = 4096;
 const ONCE: Duration = Duration::from_secs(5);
+const LATE: Duration = Duration::from_millis(300);
 
 pub fn socket() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("XDG_RUNTIME_DIR")?).join("remote-it-up/away.sock"))
@@ -202,8 +203,17 @@ impl Doors for Desk {
             stream.write_all(role.as_bytes()).await.ok()?;
             return Some(Box::new(stream));
         }
-        // Taken out: it works once.
-        let (promised, until) = self.announced.lock().unwrap().remove(&port)?;
+        // kdeconnectd tells us on one socket and the phone on another, so the phone may be quicker.
+        let asked = Instant::now();
+        let (promised, until) = loop {
+            // Taken out: it works once.
+            let promise = self.announced.lock().unwrap().remove(&port);
+            match promise {
+                Some(promise) => break promise,
+                None if asked.elapsed() > LATE => return None,
+                None => sleep(Duration::from_millis(20)).await,
+            }
+        };
         if promised != kind || until <= Instant::now() {
             return None;
         }

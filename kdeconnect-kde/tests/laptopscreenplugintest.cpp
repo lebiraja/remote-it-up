@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
  */
 
-#include "../plugins/laptopscreen/screenauth.h"
+#include "core/phoneauth.h"
 #include "core/backends/lan/landevicelink.h"
 #include "core/backends/lan/lanlinkprovider.h"
 #include "core/kdeconnectconfig.h"
@@ -181,7 +181,7 @@ class LaptopScreenPluginTest : public QObject
     QString answerWith(EVP_PKEY *key) const
     {
         const QByteArray challenge = QByteArray::fromBase64(last(u"challenge"_s).toLatin1());
-        const QByteArray message = ScreenAuth::message(challenge, KdeConnectConfig::instance().certificate(), m_phoneCertificate);
+        const QByteArray message = PhoneAuth::message("screen", challenge, KdeConnectConfig::instance().certificate(), m_phoneCertificate);
         return QString::fromLatin1(sign(key, message).toBase64());
     }
     void signIn(const QString &signature)

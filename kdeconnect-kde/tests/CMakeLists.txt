@@ -60,18 +60,20 @@ if (LINUX)
     ecm_add_test(notesstoretest.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesstoretest LINK_LIBRARIES Qt::Core Qt::Test)
     ecm_add_test(notestodostest.cpp ../app/notes/notestodos.cpp ../plugins/notes/notesstore.cpp TEST_NAME notestodostest LINK_LIBRARIES Qt::Core Qt::Qml Qt::Test)
     ecm_add_test(notesplugintest.cpp testdevice.cpp ../plugins/notes/notesstore.cpp TEST_NAME notesplugintest LINK_LIBRARIES ${kdeconnect_libraries})
+    ecm_add_test(awaylinktest.cpp ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
+        TEST_NAME awaylinktest LINK_LIBRARIES ${kdeconnect_libraries} OpenSSL::Crypto)
+    target_include_directories(awaylinktest PRIVATE ${PROJECT_BINARY_DIR}/core ${PROJECT_SOURCE_DIR}/core ${PROJECT_SOURCE_DIR})
     set(laptopscreen_dir ../plugins/laptopscreen)
     ecm_add_test(laptopscreentest.cpp
-        ${laptopscreen_dir}/screenauth.cpp
         ${laptopscreen_dir}/screengate.cpp
         ${laptopscreen_dir}/screenserver.cpp
         ${laptopscreen_dir}/screensession.cpp
-        ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
+        ../core/phoneauth.cpp ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
         TEST_NAME laptopscreentest LINK_LIBRARIES Qt::Core Qt::Network Qt::Test OpenSSL::Crypto)
     target_include_directories(laptopscreentest PRIVATE ${PROJECT_BINARY_DIR}/core ${PROJECT_SOURCE_DIR})
     target_compile_definitions(laptopscreentest PRIVATE SCREEN_HELPER="$<TARGET_FILE:remote-it-up-screen>")
     add_dependencies(laptopscreentest remote-it-up-screen)
-    ecm_add_test(laptopscreenplugintest.cpp testdevice.cpp ${laptopscreen_dir}/screenauth.cpp
+    ecm_add_test(laptopscreenplugintest.cpp testdevice.cpp
         ../core/sslhelper.cpp ../core/core_debug.cpp ${PROJECT_BINARY_DIR}/core/kdeconnect_debug.cpp
         TEST_NAME laptopscreenplugintest LINK_LIBRARIES ${kdeconnect_libraries} Qt::Gui OpenSSL::Crypto)
     target_compile_definitions(laptopscreenplugintest PRIVATE NOTIFYRC="${PROJECT_SOURCE_DIR}/plugins/kdeconnect.notifyrc")

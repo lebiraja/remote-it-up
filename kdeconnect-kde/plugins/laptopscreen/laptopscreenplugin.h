@@ -12,7 +12,7 @@
 
 #include <core/kdeconnectplugin.h>
 
-#include "screenauth.h"
+#include <core/phoneauth.h>
 #include "screensession.h"
 
 class KNotification;
@@ -71,7 +71,7 @@ private:
     bool findAddresses();
     void sendEnd(const QString &reason);
 
-    ScreenAuth m_auth;
+    PhoneAuth m_auth{"screen"};
     QByteArray m_offeredKey; // from the phone, proven by nothing yet
     QByteArray m_signedKey; // the one the question is about
     QPointer<KNotification> m_question;

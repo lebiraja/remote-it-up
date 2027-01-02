@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
  */
 
-#include "../plugins/laptopscreen/screenauth.h"
+#include "core/phoneauth.h"
 #include "../plugins/laptopscreen/screengate.h"
 #include "../plugins/laptopscreen/screenserver.h"
 #include "../plugins/laptopscreen/screensession.h"
@@ -140,9 +140,9 @@ private Q_SLOTS:
         EVP_PKEY *other = EVP_EC_gen("P-256");
         const QByteArray pub = publicKey(key);
         const auto answer = [&](EVP_PKEY *with, const QByteArray &challenge, const QSslCertificate &phone) {
-            return sign(with, ScreenAuth::message(challenge, m_laptop.certificate, phone));
+            return sign(with, PhoneAuth::message("screen", challenge, m_laptop.certificate, phone));
         };
-        ScreenAuth auth;
+        PhoneAuth auth("screen");
         const auto check = [&](const QByteArray &signature) {
             return auth.check(pub, signature, m_laptop.certificate, m_phone.certificate);
         };
@@ -172,13 +172,13 @@ private Q_SLOTS:
         QTest::qWait(40);
         QVERIFY(!check(answer(key, late, m_phone.certificate)));
 
-        QVERIFY(ScreenAuth::isKey(pub));
-        QVERIFY(!ScreenAuth::isKey({}));
-        QVERIFY(!ScreenAuth::isKey(pub + 'x'));
+        QVERIFY(PhoneAuth::isKey(pub));
+        QVERIFY(!PhoneAuth::isKey({}));
+        QVERIFY(!PhoneAuth::isKey(pub + 'x'));
         EVP_PKEY *rsa = EVP_RSA_gen(2048);
         EVP_PKEY *larger = EVP_EC_gen("P-384");
-        QVERIFY(!ScreenAuth::isKey(publicKey(rsa)));
-        QVERIFY(!ScreenAuth::isKey(publicKey(larger)));
+        QVERIFY(!PhoneAuth::isKey(publicKey(rsa)));
+        QVERIFY(!PhoneAuth::isKey(publicKey(larger)));
         for (EVP_PKEY *used : {key, other, rsa, larger}) {
             EVP_PKEY_free(used);
         }
