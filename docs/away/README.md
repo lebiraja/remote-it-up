@@ -1,6 +1,6 @@
 # Away: every feature from another network
 
-**Status: works, first version.** Used on 2 January 2027 with a real phone on mobile data, a laptop on another network, and the relay at Cloudflare. Not yet on a campus network. Picture steps for a slow line, the phone left behind and the sign-in to network login pages are not built: [roadmap.md](roadmap.md).
+**Status: works, first version.** Used on 2 January 2027 with a real phone on mobile data, a laptop on another network, and the relay at Cloudflare. Not yet on a campus network. The phone left behind and the sign-in to network login pages are not built: [roadmap.md](roadmap.md).
 
 **To use it, start with [guide.md](guide.md). To set it up with your own Cloudflare account, [setup.md](setup.md).** The other files are the design. Where they differ from the first version, the top of [features.md](features.md) and [protocol.md](protocol.md) count.
 

@@ -31,10 +31,10 @@ export default class RemoteItUpExtension extends Extension {
             this._panel?.update(state);
             this._webcam?.update(state);
         });
-        this._panel = new PhonePanel(this._phone);
+        this._panel = new PhonePanel(this._phone, on => this._away?.setEnabled(on));
         this._webcam = new WebcamMenu(this._phone);
         Main.panel.addToStatusArea(this.uuid, this._webcam);
-        this._away = new AwayMenu();
+        this._away = new AwayMenu(view => this._panel?.updateAway(view));
         Main.panel.addToStatusArea(`${this.uuid}-away`, this._away);
         this._notes = new Notes(state => this._notesPanel?.update(state));
         this._notesPanel = new NotesPanel(this._notes);

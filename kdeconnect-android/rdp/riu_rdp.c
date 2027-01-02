@@ -31,6 +31,9 @@
 #include <freerdp/freerdp.h>
 #include <freerdp/gdi/gdi.h>
 #include <winpr/synch.h>
+#include <winpr/sysinfo.h>
+
+#include "riu_pace.h"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "KDE/Rdp", __VA_ARGS__)
 
@@ -49,7 +52,8 @@ enum
 	KIND_KEY,
 	KIND_UNICODE,
 	KIND_WATCH, /* a: whether somebody is looking, so whether the laptop should send anything */
-	KIND_REPAINT
+	KIND_REPAINT,
+	KIND_SAVE /* a: whether to use less data */
 };
 
 typedef struct
@@ -69,6 +73,19 @@ typedef struct Session
 	char fingerprint[65]; /* SHA-256, lower case hex */
 	rdpContext* context;
 	jobject listener;
+
+	pcRdpgfxStartFrame startFrame;
+	pcRdpgfxSurfaceCommand surfaceCommand;
+	pcRdpgfxEndFrame endFrame;
+	UINT32 stamp;
+	int frameBytes;
+	bool hidden; /* nobody is looking. Only for the connection's own thread */
+
+	pthread_mutex_t paceLock; /* all below */
+	bool pictures; /* whether they can come now */
+	Pace pace;
+	int newBytes, newFrames; /* since the last report */
+	UINT64 reported;
 } Session;
 
 typedef struct
@@ -77,8 +94,13 @@ typedef struct
 	Session* session;
 } Context;
 
+enum
+{
+	ASK_TIMES = 8
+};
+
 static JavaVM* gVm;
-static jmethodID gOnSize, gOnPicture, gOnEnd;
+static jmethodID gOnSize, gOnPicture, gOnEnd, gOnLine;
 
 static Session* sessionOf(rdpContext* context)
 {
@@ -194,13 +216,130 @@ static BOOL desktopResize(rdpContext* context)
 	return TRUE;
 }
 
+/* How many pictures come, see riu_pace.h */
+
+static Session* sessionOfPictures(RdpgfxClientContext* gfx)
+{
+	return sessionOf(((rdpGdi*)gfx->custom)->context);
+}
+
+static UINT pictureStarts(RdpgfxClientContext* gfx, const RDPGFX_START_FRAME_PDU* frame)
+{
+	Session* s = sessionOfPictures(gfx);
+	s->stamp = frame->timestamp;
+	s->frameBytes = 0;
+	return s->startFrame(gfx, frame);
+}
+
+static UINT pictureData(RdpgfxClientContext* gfx, const RDPGFX_SURFACE_COMMAND* command)
+{
+	Session* s = sessionOfPictures(gfx);
+	s->frameBytes += (int)command->length;
+	return s->surfaceCommand(gfx, command);
+}
+
+static UINT pictureEnds(RdpgfxClientContext* gfx, const RDPGFX_END_FRAME_PDU* frame)
+{
+	Session* s = sessionOfPictures(gfx);
+	const UINT error = s->endFrame(gfx, frame);
+	pthread_mutex_lock(&s->paceLock);
+	paceArrived(&s->pace, s->stamp, s->frameBytes, (int64_t)GetTickCount64());
+	s->newBytes += s->frameBytes;
+	s->newFrames++;
+	pthread_mutex_unlock(&s->paceLock);
+	SetEvent(s->wake); /* for pace() */
+	return error;
+}
+
+static void picturesCome(Session* s, bool on)
+{
+	pthread_mutex_lock(&s->paceLock);
+	s->pictures = on;
+	s->pace.whole = on;
+	pthread_mutex_unlock(&s->paceLock);
+}
+
+static void channelConnected(void* c, const ChannelConnectedEventArgs* e)
+{
+	freerdp_client_OnChannelConnectedEventHandler(c, e);
+	Session* s = sessionOf(c);
+	RdpgfxClientContext* gfx = e->pInterface;
+	if (strcmp(e->name, RDPGFX_DVC_CHANNEL_NAME) != 0 || !gfx->custom)
+		return;
+	s->startFrame = gfx->StartFrame;
+	s->surfaceCommand = gfx->SurfaceCommand;
+	s->endFrame = gfx->EndFrame;
+	gfx->StartFrame = pictureStarts;
+	gfx->SurfaceCommand = pictureData;
+	gfx->EndFrame = pictureEnds;
+	picturesCome(s, true);
+}
+
+static void channelDisconnected(void* c, const ChannelDisconnectedEventArgs* e)
+{
+	if (strcmp(e->name, RDPGFX_DVC_CHANNEL_NAME) == 0)
+		picturesCome(sessionOf(c), false);
+	freerdp_client_OnChannelDisconnectedEventHandler(c, e);
+}
+
+static void allowPictures(rdpContext* context, bool on)
+{
+	const RECTANGLE_16 all = { 0, 0, (UINT16)context->gdi->width, (UINT16)context->gdi->height };
+	context->update->SuppressOutput(context, on ? 1 : 0, &all);
+}
+
+/** Opens and pauses the laptop's output as the line allows. Returns how long to wait for the next time. */
+static DWORD pace(Session* s)
+{
+	const UINT64 now = GetTickCount64();
+	UINT64 received = 0;
+	int wait = -1, bytes = 0;
+	bool report = false, slow = false;
+	freerdp_get_stats(s->context->rdp, &received, NULL, NULL, NULL);
+	pthread_mutex_lock(&s->paceLock);
+	for (PaceOrder what; s->pictures && !s->hidden && (what = paceStep(&s->pace, received, (int64_t)now, &wait)) != PACE_NOTHING;)
+	{
+		/* One "yes" and "no" might be over before GNOME looks. All of them arrive in one piece, so no time
+		 * between them can be lost or added on the way, and the last word is "no". */
+		for (int i = 0; what == PACE_ASK && i < ASK_TIMES; i++)
+		{
+			allowPictures(s->context, true);
+			allowPictures(s->context, false);
+		}
+		if (what != PACE_ASK)
+			allowPictures(s->context, what == PACE_OPEN);
+	}
+	if (s->newFrames > 0 && now - s->reported >= 1000)
+	{
+		report = true;
+		bytes = s->newBytes;
+		slow = s->pace.slow;
+		/* adb shell setprop log.tag.RiuPace VERBOSE */
+		if (__android_log_is_loggable(ANDROID_LOG_VERBOSE, "RiuPace", ANDROID_LOG_INFO))
+			__android_log_print(ANDROID_LOG_VERBOSE, "RiuPace", "%d pictures, %d kB, %d ms behind, %s", s->newFrames,
+			                    bytes / 1024, s->pace.age, s->pace.paused ? "paced" : "free");
+		s->newBytes = s->newFrames = 0;
+		s->reported = now;
+	}
+	else if (s->newFrames > 0)
+	{
+		const int next = (int)(1000 - (now - s->reported));
+		if (wait < 0 || next < wait)
+			wait = next;
+	}
+	pthread_mutex_unlock(&s->paceLock);
+	if (report)
+		callback(s, gOnLine, bytes, slow);
+	return wait < 0 ? INFINITE : (DWORD)wait;
+}
+
 /* Connection */
 
 static BOOL preConnect(freerdp* instance)
 {
 	wPubSub* pubSub = instance->context->pubSub;
-	return PubSub_SubscribeChannelConnected(pubSub, freerdp_client_OnChannelConnectedEventHandler) >= 0 &&
-	       PubSub_SubscribeChannelDisconnected(pubSub, freerdp_client_OnChannelDisconnectedEventHandler) >= 0;
+	return PubSub_SubscribeChannelConnected(pubSub, channelConnected) >= 0 &&
+	       PubSub_SubscribeChannelDisconnected(pubSub, channelDisconnected) >= 0;
 }
 
 /**
@@ -312,17 +451,23 @@ static void handleEvents(Session* s)
 				freerdp_input_send_unicode_keyboard_event(context->input, e->b ? 0 : KBD_FLAGS_RELEASE, (UINT16)e->a);
 				break;
 			case KIND_WATCH:
-			{
-				const RECTANGLE_16 all = { 0, 0, (UINT16)context->gdi->width, (UINT16)context->gdi->height };
-				context->update->SuppressOutput(context, e->a ? 1 : 0, &all);
+				s->hidden = !e->a;
+				pthread_mutex_lock(&s->paceLock);
+				const bool open = e->a && !s->pace.paused;
+				pthread_mutex_unlock(&s->paceLock);
+				allowPictures(context, open);
 				break;
-			}
 			case KIND_REPAINT:
 				if (context->gdi && context->gdi->primary_buffer)
 				{
 					fitWindow(s, context->gdi);
 					paint(s, context->gdi, (ARect){ 0, 0, context->gdi->width, context->gdi->height });
 				}
+				break;
+			case KIND_SAVE:
+				pthread_mutex_lock(&s->paceLock);
+				paceSave(&s->pace, e->a != 0);
+				pthread_mutex_unlock(&s->paceLock);
 				break;
 			default:
 				break;
@@ -345,7 +490,7 @@ static void* run(void* argument)
 		{
 			handles[0] = s->wake;
 			const DWORD count = freerdp_get_event_handles(context, &handles[1], MAXIMUM_WAIT_OBJECTS - 1);
-			if (count == 0 || WaitForMultipleObjects(count + 1, handles, FALSE, INFINITE) == WAIT_FAILED)
+			if (count == 0 || WaitForMultipleObjects(count + 1, handles, FALSE, pace(s)) == WAIT_FAILED)
 				break;
 			handleEvents(s);
 			if (!freerdp_check_event_handles(context))
@@ -390,6 +535,7 @@ static void destroy(JNIEnv* env, Session* s)
 		(*env)->DeleteGlobalRef(env, s->listener);
 	free(s->events);
 	pthread_mutex_destroy(&s->lock);
+	pthread_mutex_destroy(&s->paceLock);
 	free(s);
 }
 
@@ -409,6 +555,8 @@ JNIEXPORT jlong JNICALL Java_org_kde_kdeconnect_plugins_laptopscreen_Rdp_open(JN
 	if (!s)
 		return 0;
 	pthread_mutex_init(&s->lock, NULL);
+	pthread_mutex_init(&s->paceLock, NULL);
+	paceStart(&s->pace);
 	s->wake = CreateEvent(NULL, TRUE, FALSE, NULL);
 	s->listener = (*env)->NewGlobalRef(env, listener);
 	copy(env, fingerprint, s->fingerprint, sizeof(s->fingerprint));
@@ -552,5 +700,6 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved)
 	gOnSize = (*env)->GetMethodID(env, listener, "onSize", "(II)V");
 	gOnPicture = (*env)->GetMethodID(env, listener, "onPicture", "(II)V");
 	gOnEnd = (*env)->GetMethodID(env, listener, "onEnd", "(II)V");
-	return gOnSize && gOnPicture && gOnEnd ? JNI_VERSION_1_6 : -1;
+	gOnLine = (*env)->GetMethodID(env, listener, "onLine", "(II)V");
+	return gOnSize && gOnPicture && gOnEnd && gOnLine ? JNI_VERSION_1_6 : -1;
 }

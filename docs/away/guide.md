@@ -50,10 +50,16 @@ A button that does not work from away says "This works only near the laptop." Al
 
 If the laptop was unlocked during the call, it is locked again at the end.
 
-## On and off
-Off: **Switch Away off** in GNOME's top bar, on the laptop. The sign is there while Away is on.
+## The laptop's screen on mobile data
+Scrolling and video cost much: on a good line 1 to 2 MB a second. The bar shows what this visit has used.
 
-There is no button for switching it on again yet. On the laptop:
+- **Save data** (the gauge in the bar) keeps it to about 50 kB a second. Good for reading and typing, slow for anything that moves.
+- On a slow line you see fewer pictures, but the newest. The phone does that by itself and says so once.
+
+## On and off
+On the laptop: the **Away** button on the desktop panel, on and off. It is there once Away is set up. While Away is on, there is also a sign in GNOME's top bar, with **Switch Away off** in its menu.
+
+Without the GNOME extension:
 
     gdbus call --session -d org.kde.kdeconnect -o /modules/kdeconnect/away -m org.kde.kdeconnect.away.setEnabled true
 

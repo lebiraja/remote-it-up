@@ -31,6 +31,16 @@ class RdpConnection(
             field = value
             if (width > 0) value(width, height)
         }
+
+    /** On the main thread, see [Rdp.Listener.onLine] */
+    var onLine: (bytes: Int, slow: Boolean) -> Unit = { _, _ -> }
+
+    /** Fewer pictures for less data */
+    var saving = false
+        set(value) {
+            synchronized(this) { field = value }
+            send(Rdp.KIND_SAVE, if (value) 1 else 0)
+        }
     private var width = 0
     private var height = 0
 
@@ -52,6 +62,10 @@ class RdpConnection(
 
         override fun onPicture(width: Int, height: Int) {
             main.post { events.onPicture() }
+        }
+
+        override fun onLine(bytes: Int, slow: Int) {
+            main.post { this@RdpConnection.onLine(bytes, slow != 0) }
         }
 
         override fun onEnd(reason: Int, unused: Int) = ended(
@@ -77,6 +91,7 @@ class RdpConnection(
                     handle = Rdp.open(folder.path, path.path, door.user, door.password, door.fingerprint, 1920, 1080, listener)
                     if (handle == 0L) throw IOException("no client")
                     Rdp.surface(handle, surface)
+                    if (saving) Rdp.send(handle, Rdp.KIND_SAVE, 1, 0, 0, 0)
                     if (!watched) Rdp.send(handle, Rdp.KIND_WATCH, 0, 0, 0, 0)
                 }
             } catch (_: GateClient.WrongLaptop) {

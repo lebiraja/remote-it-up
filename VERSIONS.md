@@ -2,6 +2,11 @@
 
 SemVer. The laptop package and the phone app have the same number since 0.8.1. Before, the app showed upstream's, 1.37.8.
 
+## 0.9.0 (2027-01-02)
+- Switch Away on and off with a button on the GNOME desktop panel
+- The laptop's screen stays close to what happens on a slow line: fewer pictures, never old ones. Needs the new phone app
+- "Save data" for the laptop's screen, about 50 kB a second while things move. The data used is always visible, with a note every 500 MB from away
+
 ## 0.8.1 (2027-01-02)
 - The phone app shows its own version
 - Away no longer says "This phone has no internet" when only the relay cannot be found

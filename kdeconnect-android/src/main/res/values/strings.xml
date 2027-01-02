@@ -751,6 +751,13 @@ SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted
     <string name="screen_bar_pointer">Use as a touchpad</string>
     <string name="screen_bar_touch">Touch the screen directly</string>
     <string name="screen_bar_end">End</string>
+    <string name="screen_bar_save">Save data</string>
+    <string name="screen_bar_save_off">Stop saving data</string>
+    <string name="screen_used">%1$d MB</string>
+    <string name="screen_saving_on">Saving data. Movement looks less smooth</string>
+    <string name="screen_saving_off">Full speed</string>
+    <string name="screen_slow">Slow line, so movement looks less smooth</string>
+    <string name="screen_much_data">The laptop\'s screen has used %1$d MB so far</string>
     <string name="screen_end_stopped">Stopped on the laptop</string>
     <string name="screen_help_stopped">Someone chose Stop there.</string>
     <string name="screen_end_not_gnome">Only works with GNOME</string>

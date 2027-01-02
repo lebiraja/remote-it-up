@@ -16,6 +16,17 @@ const ALONE = {
     'not-set-up': ['dialog-warning-symbolic', 'Away is on', 'The setup is not complete'],
 };
 
+/** The switch on the panel. Null while Away is not set up, so that nobody sees a button that does nothing. */
+export function awaySwitch(props) {
+    if (!props?.configured)
+        return null;
+    if (!props.enabled)
+        return {on: false, text: 'Off'};
+    if (props.state === 'connected')
+        return {on: true, text: 'Phone connected'};
+    return {on: true, text: props.state === 'waiting' ? 'Ready for your phone' : ALONE[props.state]?.[2] ?? 'On'};
+}
+
 /** "since 14:05", with the day if it is not today. Empty if the time is not known. */
 export function since(ms, {now = GLib.DateTime.new_now_local(), twelve = false} = {}) {
     const then = ms > 0 ? GLib.DateTime.new_from_unix_local(Math.floor(ms / 1000)) : null;

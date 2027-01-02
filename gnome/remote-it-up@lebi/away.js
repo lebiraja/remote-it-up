@@ -9,7 +9,7 @@ import St from 'gi://St';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {awayView} from './awayview.js';
+import {awaySwitch, awayView} from './awayview.js';
 
 const SERVICE = 'org.kde.kdeconnect';
 const PATH = '/modules/kdeconnect/away';
@@ -21,8 +21,10 @@ const IFACE = 'org.kde.kdeconnect.away';
  */
 export const AwayMenu = GObject.registerClass(
 class RiuAwayMenu extends PanelMenu.Button {
-    constructor() {
+    /** @param onSwitch gets what the switch on the panel shows */
+    constructor(onSwitch) {
         super(0.5, 'Away');
+        this._onSwitch = onSwitch;
         this._cancellable = new Gio.Cancellable();
         this._bus = Gio.DBus.session;
         this._clock = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -40,7 +42,7 @@ class RiuAwayMenu extends PanelMenu.Button {
         this._items = {
             hangUp: this.menu.addAction('End this connection', () => this._send('hangUp'), 'call-stop-symbolic'),
             off: this.menu.addAction('Switch Away off',
-                () => this._send('setEnabled', new GLib.Variant('(b)', [false])), 'system-shutdown-symbolic'),
+                () => this.setEnabled(false), 'system-shutdown-symbolic'),
         };
         // The day in "since" may have changed since the last signal
         this.menu.connect('open-state-changed', (_menu, open) => open && this._show());
@@ -64,6 +66,10 @@ class RiuAwayMenu extends PanelMenu.Button {
         super.destroy();
     }
 
+    setEnabled(on) {
+        this._send('setEnabled', new GLib.Variant('(b)', [on]));
+    }
+
     _line() {
         const item = new PopupMenu.PopupMenuItem('', {reactive: false, can_focus: false});
         item.label.clutter_text.line_wrap = true;
@@ -72,6 +78,7 @@ class RiuAwayMenu extends PanelMenu.Button {
     }
 
     _show() {
+        this._onSwitch(awaySwitch(this._props));
         const view = awayView(this._props, {twelve: this._clock.get_string('clock-format') === '12h'});
         this.visible = Boolean(view);
         if (!view) {

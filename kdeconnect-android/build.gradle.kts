@@ -45,8 +45,8 @@ android {
         buildConfigField("boolean", "HAS_LAPTOP_SCREEN", screenLibrary.toString())
         minSdk = 31 // needed by plugins/approve
         targetSdk = 37
-        versionCode = 13709
-        versionName = "0.8.1"
+        versionCode = 13710
+        versionName = "0.9.0"
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
     buildFeatures {
