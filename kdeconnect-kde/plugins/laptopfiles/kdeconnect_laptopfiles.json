@@ -1,0 +1,21 @@
+{
+    "$schema": "../kdeconnect.schema.json",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Lebi"
+            }
+        ],
+        "Description": "Look into chosen folders of this computer from your phone and fetch files",
+        "EnabledByDefault": true,
+        "Icon": "folder-download",
+        "License": "GPL",
+        "Name": "Laptop files"
+    },
+    "X-KdeConnect-OutgoingPacketType": [
+        "kdeconnect.remoteitup.files"
+    ],
+    "X-KdeConnect-SupportedPacketType": [
+        "kdeconnect.remoteitup.files.request"
+    ]
+}
