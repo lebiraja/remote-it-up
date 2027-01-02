@@ -109,6 +109,7 @@ private:
     void bye(const QString &why);
     void finish(bool mayReturn);
     void endSession();
+    void closeSession();
     void checkNear();
     void checkUse(qint64 bytes);
     void stayAwake();

@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2027 Lebi
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# Not enabled: kdeconnectd starts it while Away is switched on, and stops it.
+[Unit]
+Description=The way to this laptop from other networks, while Away is on
+
+[Service]
+ExecStart=/usr/bin/remote-it-up-away run
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallFilter=@system-service

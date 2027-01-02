@@ -168,7 +168,10 @@ async fn keep_seat(folder: &Folder, config: &Config, own_id: &str, tls: Arc<rust
 async fn receive(mut news: mpsc::Receiver<News>, config: &Config, own_id: &str, tls: Arc<rustls::ServerConfig>, desk: &Arc<Desk>) {
     let mut running: Option<Running> = None;
     while let Some(event) = news.recv().await {
-        drop(running.take());
+        if let Some(mut old) = running.take() {
+            // The relay tells at once that the phone is gone. Its goodbye may still be on the way through the seal.
+            let _ = timeout(LAST_WORDS, &mut old.0).await;
+        }
         desk.end();
         desk.state.send_replace("waiting");
         if let News::Linked(line) = event {
@@ -190,13 +193,18 @@ async fn receive(mut news: mpsc::Receiver<News>, config: &Config, own_id: &str, 
                 .await;
                 desk.end();
                 desk.state.send_replace("waiting");
-                if let Err(e) = end {
-                    eprintln!("connection ended: {e}");
+                match end {
+                    Ok(Some(_)) => desk.left.notify_one(),
+                    Ok(None) => {}
+                    Err(e) => eprintln!("connection ended: {e}"),
                 }
             })));
         }
     }
 }
+
+/// To read what had arrived before the phone went
+const LAST_WORDS: Duration = Duration::from_millis(500);
 
 struct Running(JoinHandle<()>);
 

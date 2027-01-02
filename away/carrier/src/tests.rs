@@ -342,3 +342,29 @@ async fn broken_rules_end_it() {
     line.write_all(&bytes).await.unwrap();
     assert!(laptop.task.await.unwrap().is_err());
 }
+
+/// The relay says that the phone is gone right behind its goodbye, which ends the permission.
+#[tokio::test]
+async fn a_goodbye_is_heard_even_if_the_phone_is_gone_at_once() {
+    for _ in 0..20 {
+        let (phone, laptop) = (Id::new(&rcgen::PKCS_ECDSA_P256_SHA256), Id::new(&rcgen::PKCS_ECDSA_P256_SHA256));
+        let tls = server(laptop.0.clone(), laptop.key(), phone.0.clone()).unwrap();
+        let desk = crate::desk::Desk::new("/nonexistent".into(), "phone".into());
+        let config = crate::config::Config { host: String::new(), device: "phone".into() };
+        let (news, heard) = mpsc::channel(2);
+        let (near, far) = duplex(64 * 1024);
+        let at = desk.clone();
+        let carrier = tokio::spawn(async move { crate::receive(heard, &config, "laptop", tls, &at).await });
+        news.send(crate::relay::News::Linked(far)).await.ok().unwrap();
+        let connect = phone_tls(&phone, &laptop, &[&rustls::version::TLS13]);
+        let line = connect.connect(ServerName::try_from("laptop").unwrap(), near).await.unwrap();
+        let phone = start(line, Side::Phone, ["phone", "laptop"]);
+        let mut state = desk.state.subscribe();
+        timeout(Duration::from_secs(5), state.wait_for(|s| *s == "connected")).await.unwrap().unwrap();
+        phone.asks.send(Ask::Bye("hung-up".into())).await.unwrap();
+        let _ = phone.task.await;
+        news.send(crate::relay::News::Alone).await.ok().unwrap();
+        timeout(Duration::from_secs(2), desk.left.notified()).await.expect("the goodbye was lost");
+        carrier.abort();
+    }
+}

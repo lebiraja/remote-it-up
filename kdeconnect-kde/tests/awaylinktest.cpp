@@ -105,7 +105,7 @@ class AwayLinkTest : public QObject
     {
         m_line->write(np.serialize());
     }
-    void call(const QString &id = PHONE)
+    void call(const QString &id = PHONE, bool returning = false)
     {
         m_heard.clear();
         m_line = join("{\"role\":\"link\",\"device\":\"" + PHONE.toLatin1() + "\"}");
@@ -117,8 +117,10 @@ class AwayLinkTest : public QObject
                 }
             }
         });
-        say(DeviceInfo(id, QSslCertificate(), u"Phone"_s, DeviceType::Phone, 8, {u"kdeconnect.ping"_s, u"kdeconnect.sms.request"_s, u"kdeconnect.clipboard"_s}, {u"kdeconnect.battery"_s})
-                .toIdentityPacket());
+        NetworkPacket identity = DeviceInfo(id, QSslCertificate(), u"Phone"_s, DeviceType::Phone, 8, {u"kdeconnect.ping"_s, u"kdeconnect.sms.request"_s, u"kdeconnect.clipboard"_s}, {u"kdeconnect.battery"_s})
+                .toIdentityPacket();
+        identity.set(u"returning"_s, returning);
+        say(identity);
     }
     QString state() const
     {
@@ -278,6 +280,44 @@ private Q_SLOTS:
         QVERIFY(!linked());
     }
 
+    void hangingUpEndsThePermission_data()
+    {
+        QTest::addColumn<bool>("goodbyeFirst");
+        QTest::newRow("goodbye, then the link ends") << true;
+        QTest::newRow("the link ends, then the goodbye") << false;
+    }
+    void hangingUpEndsThePermission()
+    {
+        QFETCH(bool, goodbyeFirst);
+        setUp();
+        open();
+        if (goodbyeFirst) {
+            m_control->write("{\"ev\":\"bye\"}\n");
+            QTRY_VERIFY(!m_provider->open());
+        } else {
+            m_line->disconnectFromServer();
+            QTRY_VERIFY(!m_provider->open());
+            m_control->write("{\"ev\":\"bye\"}\n");
+            QTest::qWait(50);
+        }
+        call(PHONE, true);
+        QTRY_COMPARE(state(), u"locked"_s);
+        QVERIFY(!m_provider->open());
+    }
+
+    void aNewCallNeedsAFinger()
+    {
+        setUp();
+        open();
+        m_line->abort(); // no goodbye, for example as the app was ended
+        QTRY_VERIFY(!m_provider->open());
+        call(); // within the time in which it could return
+        QTRY_COMPARE(state(), u"locked"_s);
+        QVERIFY(!m_provider->open());
+        answer(sign(m_key, message(challenge())));
+        QTRY_VERIFY(m_provider->open());
+    }
+
     void answersWorkOnce()
     {
         setUp();
@@ -368,14 +408,14 @@ private Q_SLOTS:
         open();
         m_line->abort();
         QTRY_VERIFY(!m_provider->open());
-        call();
+        call(PHONE, true);
         QTRY_COMPARE(state(), u"open"_s);
         QTRY_VERIFY(m_provider->open());
         // But after hanging up it does
         m_provider->hangUp();
         QCOMPARE(nextOrder(u"bye"_s).value(u"why"_s).toString(), u"hung-up"_s);
         QVERIFY(!m_provider->open());
-        call();
+        call(PHONE, true);
         QTRY_COMPARE(state(), u"locked"_s);
     }
 

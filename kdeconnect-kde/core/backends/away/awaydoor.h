@@ -32,6 +32,8 @@ public:
     QLocalSocket *takeSocket();
 
 Q_SIGNALS:
+    /** It could have come back without a fingerprint, but it is a new call */
+    void startsAnew();
     void opened(const DeviceInfo &phone);
     void failed();
 
@@ -43,7 +45,7 @@ private:
     QLocalSocket *m_socket;
     DeviceInfo m_phone;
     const QByteArray m_key;
-    const bool m_returning;
+    bool m_returning;
     PhoneAuth m_auth{"away"};
     QTimer m_patience;
     bool m_greeted = false;

@@ -80,6 +80,11 @@ void AwayDoor::handle(const NetworkPacket &np)
         m_greeted = true;
         m_phone = DeviceInfo::FromIdentityPacketAndCert(np, m_phone.certificate);
         m_patience.start(OPENING_MS);
+        // It says so only if its line broke. A call that Lebi starts anew needs a finger, even if the last goodbye got lost.
+        if (m_returning && !np.get<bool>(u"returning"_s, false)) {
+            m_returning = false;
+            Q_EMIT startsAnew();
+        }
         if (m_returning) {
             answer(u"open"_s);
             Q_EMIT opened(m_phone);

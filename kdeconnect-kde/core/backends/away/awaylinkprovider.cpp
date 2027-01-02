@@ -343,6 +343,9 @@ void AwayLinkProvider::heard(const QByteArray &line)
     if (what == "state"_L1) {
         setState(said.value(u"state"_s).toString());
         checkUse(said.value(u"in"_s).toInteger() + said.value(u"out"_s).toInteger());
+    } else if (what == "bye"_L1) {
+        // The phone hung up by itself, so its next call needs a new fingerprint
+        endSession();
     } else if (what == "port"_L1) {
         const Waiting one = m_waiting.take(said.value(u"id"_s).toInt());
         if (one.context) {
@@ -388,6 +391,7 @@ void AwayLinkProvider::begin(QLocalSocket *socket, const QString &deviceId)
     const DeviceInfo phone = KdeConnectConfig::instance().getTrustedDevice(deviceId);
     m_door = new AwayDoor(socket, phone, key, m_session, this);
     connect(m_door, &AwayDoor::opened, this, &AwayLinkProvider::opened);
+    connect(m_door, &AwayDoor::startsAnew, this, &AwayLinkProvider::closeSession);
     connect(m_door, &AwayDoor::failed, this, [this] {
         finish(m_session);
     });
@@ -474,17 +478,23 @@ void AwayLinkProvider::onLinkDestroyed(const QString &, DeviceLink *)
 
 void AwayLinkProvider::endSession()
 {
-    m_sessionEnd.stop();
-    const bool lock = std::exchange(m_session, false) && std::exchange(m_lockAfter, false);
+    closeSession();
     if (m_link || m_door) {
         finish(true); // not again into here: the session is over already
     }
+    Q_EMIT changed();
+}
+
+/** What the fingerprint allowed is over. */
+void AwayLinkProvider::closeSession()
+{
+    m_sessionEnd.stop();
     m_return.stop();
+    const bool lock = std::exchange(m_session, false) && std::exchange(m_lockAfter, false);
     if (lock && !m_laptop->locked()) {
         qCInfo(KDECONNECT_CORE) << "Away: locking, as this connection had unlocked";
         m_laptop->lock();
     }
-    Q_EMIT changed();
 }
 
 void AwayLinkProvider::checkUse(qint64 bytes)

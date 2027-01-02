@@ -35,6 +35,8 @@ pub struct Desk {
     pub meter: Mutex<Arc<Meter>>,
     pub retry: Arc<Notify>,
     pub stop: Notify,
+    /// The phone hung up. Unlike a broken line, this ends what its fingerprint allowed.
+    pub left: Notify,
 }
 
 #[derive(Deserialize)]
@@ -58,6 +60,7 @@ impl Desk {
             meter: Mutex::default(),
             retry: Arc::default(),
             stop: Notify::new(),
+            left: Notify::new(),
         })
     }
 
@@ -116,6 +119,7 @@ impl Desk {
                     line.clear();
                 }
                 Some(answer) = answered.recv() => to.write_all(answer.as_bytes()).await?,
+                _ = self.left.notified() => to.write_all(b"{\"ev\":\"bye\"}\n").await?,
                 _ = state.changed() => { state.borrow_and_update(); to.write_all(self.report().as_bytes()).await? }
                 _ = sleep(Duration::from_secs(5)), if connected => to.write_all(self.report().as_bytes()).await?,
             }
@@ -226,6 +230,28 @@ impl Doors for Desk {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn kdeconnectd_hears_that_the_phone_hung_up() {
+        let path = std::env::temp_dir().join(format!("riu-desk-{}.sock", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let listener = tokio::net::UnixListener::bind(&path).unwrap();
+        let desk = Desk::new(path.clone(), "phone".into());
+        tokio::spawn(desk.clone().talk());
+        let (stream, _) = listener.accept().await.unwrap();
+        desk.left.notify_one();
+        let mut lines = BufReader::new(stream).lines();
+        let heard = timeout(ONCE, async {
+            while let Some(line) = lines.next_line().await.unwrap() {
+                if line == r#"{"ev":"bye"}"# {
+                    return true;
+                }
+            }
+            false
+        });
+        assert!(heard.await.unwrap());
+        let _ = std::fs::remove_file(&path);
+    }
 
     #[tokio::test]
     async fn only_announced_ports_open_and_only_once() {
