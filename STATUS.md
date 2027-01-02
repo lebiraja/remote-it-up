@@ -1,5 +1,11 @@
 # Status
 
+## [2027-01-02 14:28] — 0.9.0 is on both devices
+**What:** Phone app and GNOME extension updated. The laptop package stays at 0.8.0-1, because the service did not change.
+**Why:** Asked for by Lebi.
+**State:** The app starts and is linked to the laptop, and the laptop waits at the relay. The extension loads at the next login. Nothing new was used on the real devices yet.
+**Next:** Try the Away button and the laptop's screen on mobile data.
+
 ## [2027-01-02 14:24] — 0.9.0: a button for Away, and the laptop's screen on a slow line
 **What:** "Away" on the GNOME desktop panel switches it on and off. On a slow line the phone pauses the laptop's output and asks for one picture at a time. New in the bar: "Save data" and the data used.
 **Why:** The two parts of Away that were missing most in daily use.
